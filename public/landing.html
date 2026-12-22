@@ -146,13 +146,6 @@
   .guarantee-line { text-align: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 26px 0 6px; }
   .referral-line { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 36px; }
   .referral-line a { color: var(--ink); font-weight: 600; }
-  .compare-wrap { max-width: 640px; margin: 0 auto; overflow-x: auto; }
-  .compare-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px; }
-  .compare-table th, .compare-table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
-  .compare-table td:first-child, .compare-table th:first-child { text-align: left; color: var(--muted); font-weight: 500; }
-  .compare-table thead th { font-family: "Fraunces", Georgia, serif; font-weight: 600; color: var(--ink); padding-bottom: 12px; }
-  .compare-table .us-col { background: var(--gold-light); font-weight: 600; color: #8a5a10; border-radius: 6px; }
-  .compare-table thead th.us-col { border-radius: 6px 6px 0 0; }
   .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 700px; margin: 0 auto; }
   @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
   .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; position: relative; }
@@ -181,19 +174,6 @@
   .footer-social a { color: var(--muted); display: flex; }
   .footer-social a:hover { color: var(--ink); }
 
-  .sticky-bar {
-    position: fixed; top: -80px; left: 0; right: 0; z-index: 999;
-    background: var(--ink); color: #fff; padding: 12px 24px;
-    display: flex; align-items: center; justify-content: center; gap: 18px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    transition: top 0.3s ease;
-  }
-  .sticky-bar.visible { top: 0; }
-  .sticky-bar span { font-size: 14px; font-weight: 500; }
-  .sticky-bar .btn { padding: 9px 18px; font-size: 13px; }
-  @media (max-width: 560px) {
-    .sticky-bar span { display: none; }
-  }
   .footer-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); margin: 0 0 12px; }
   .footer-col a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 10px; }
   .footer-col a:hover { color: var(--ink); text-decoration: underline; }
@@ -255,11 +235,6 @@
     </div>
   </nav>
 
-  <div id="stickyBar" class="sticky-bar">
-    <span>Ready to stop falling behind on reviews?</span>
-    <a href="/signup.html" class="btn">Start free trial</a>
-  </div>
-
   <section class="hero">
     <div>
       <h1>Never fall behind on Google reviews again.</h1>
@@ -268,7 +243,7 @@
         <a href="/signup.html" class="btn">Start your free 7-day trial</a>
         <a href="#pricing" class="btn secondary">See pricing</a>
       </div>
-      <p class="hero-note">No credit card charged for 7 days. Cancel anytime. &nbsp;&middot;&nbsp; <a href="/demo" style="color:inherit; text-decoration:underline;">Look around a live demo</a></p>
+      <p class="hero-note"><span data-trial-copy>No credit card charged for 7 days. Cancel anytime.</span><span data-waitlist-copy hidden>Free to join the waitlist. No credit card needed.</span> &nbsp;&middot;&nbsp; <a href="/demo" style="color:inherit; text-decoration:underline;">Look around a live demo</a></p>
     </div>
 
     <div class="browser-frame">
@@ -397,14 +372,14 @@
     <p class="samples-note">Illustrative examples written to show the style. These are not real customers or real reviews.</p>
     <div class="sample-grid">
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="sample-status posted">Posted automatically</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="5 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status posted">Posted automatically</span></div>
         <p class="sample-review">&ldquo;The pasta was incredible and our server was so kind. We'll be back for my dad's birthday!&rdquo;</p>
         <p class="sample-label">Your reply</p>
         <p class="sample-reply">Thank you so much! We're thrilled the pasta hit the spot, and I'll pass your kind words along to the team. We'd love to help celebrate your dad's birthday &mdash; just let us know when you're coming in.</p>
         <p class="sample-foot">Good reviews get a warm, specific reply with no typing from you.</p>
       </div>
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" aria-label="2 stars">&#9733;&#9733;</span><span class="sample-status pending">Waiting for your approval</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="2 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status pending">Waiting for your approval</span></div>
         <p class="sample-review">&ldquo;Food was good, but we waited 40 minutes even with a reservation. Pretty frustrating.&rdquo;</p>
         <p class="sample-label">Draft reply</p>
         <p class="sample-reply">Thank you for telling us, and I'm sorry about the wait. A reservation should mean a table, and we fell short of that. I'd like to make it right &mdash; please email us so we can invite you back.</p>
@@ -434,26 +409,10 @@
 
     <p class="guarantee-line">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px; margin-right:4px;"><path d="M5 13l4 4L19 7" stroke="#1F7A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.
+      <span data-trial-copy>Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.</span><span data-waitlist-copy hidden>Early access opens in small groups. Join the waitlist and we'll email you when your spot is ready.</span>
     </p>
     <p class="referral-line">Know another restaurant owner? We would love an introduction - just email <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a>.</p>
 
-    <div class="compare-wrap">
-      <table class="compare-table">
-        <thead>
-          <tr><th></th><th class="us-col">RepAnchor</th><th>Podium</th><th>Birdeye</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Monthly price</td><td class="us-col">$40/mo</td><td>Typically higher</td><td>Typically higher</td></tr>
-          <tr><td>Annual price</td><td class="us-col">$455/yr</td><td>&mdash;</td><td>&mdash;</td></tr>
-          <tr><td>Free trial</td><td class="us-col">7 days</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>AI-drafted replies</td><td class="us-col">Automatic</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>Setup time</td><td class="us-col">~5 minutes</td><td>Often a sales call</td><td>Often a sales call</td></tr>
-          <tr><td>Cancel anytime</td><td class="us-col">Self-serve, 2 clicks</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>Built for</td><td class="us-col">Single &amp; multi-location restaurants</td><td>Larger businesses</td><td>Larger businesses</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <section class="faq">
@@ -562,18 +521,6 @@
 </footer>
 
 <script>
-const stickyBar = document.getElementById('stickyBar');
-const heroSection = document.querySelector('.hero');
-window.addEventListener('scroll', () => {
-  const heroBottom = heroSection ? heroSection.getBoundingClientRect().bottom : 400;
-  if (heroBottom < 0) {
-    stickyBar.classList.add('visible');
-  } else {
-    stickyBar.classList.remove('visible');
-  }
-});
-</script>
-<script>
 // While the site is in waitlist mode, every signup button says "Join the waitlist" (the signup page itself also switches).
 fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
   if (!cfg || !cfg.waitlistMode) return;
@@ -582,6 +529,19 @@ fetch('/api/public/config').then(function (r) { return r.json(); }).then(functio
   });
   document.querySelectorAll('.closing-cta p').forEach(function (el) {
     if (/free 7-day trial today/.test(el.textContent)) el.textContent = "We're opening RepAnchor to restaurants in small groups. Join the waitlist and we'll email you when your spot is ready.";
+  });
+  // Swap trial-only lines (like "No credit card charged for 7 days") for waitlist wording.
+  document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = true; });
+  document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = false; });
+  // FAQ answers about the trial: while signups are closed, explain the waitlist instead.
+  var WAITLIST_FAQ = {
+    'What does the 7-day free trial include?': ['How does the waitlist work?', "Join the waitlist with your business name and email. We're opening RepAnchor to restaurants in small groups and will email you when your spot is ready. Joining is free and nothing is charged."],
+    'What happens after the free trial?': ['What happens when my spot opens?', "We'll email you an invite to create your account. You'll get a 7-day free trial with everything included: automatic replies, drafts for tougher reviews, urgent-review alerts, and your summary email. After the trial, you're charged based on the plan you choose, and you can cancel anytime."]
+  };
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    var h = item.querySelector('h4'), p = item.querySelector('p');
+    var swap = h && WAITLIST_FAQ[h.textContent.trim()];
+    if (swap && p) { h.textContent = swap[0]; p.textContent = swap[1]; }
   });
 }).catch(function () {});
 </script>
