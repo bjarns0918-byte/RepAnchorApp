@@ -49,6 +49,14 @@
 <script>
 const params = new URLSearchParams(window.location.search);
 const businessId = params.get('id');
+function escapeHtml(text) {
+  return String(text == null ? '' : text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 async function loadBadge() {
   const out = document.getElementById('out');
@@ -78,8 +86,8 @@ async function loadBadge() {
       <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
         </svg>
         <div>
-          <p class="biz">${res.businessName}</p>
-          <span class="stars">${res.avgRating} ★</span>
+          <p class="biz">${escapeHtml(res.businessName)}</p>
+          <span class="stars">${escapeHtml(res.avgRating)} ★</span>
           <div class="foot">Powered by <a href="/" target="_blank">RepAnchor</a></div>
         </div>
       </div>
