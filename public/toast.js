@@ -53,7 +53,7 @@ function showSessionExpired() {
     keys.forEach(function (key) { localStorage.removeItem(key); });
   } catch (e) {}
   document.body.innerHTML =
-    '<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:#F5F6F2; text-align:center; font-family:\'IBM Plex Sans\',-apple-system,sans-serif; color:#14213D; padding:24px;">' +
+    '<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:#F8F6F1; text-align:center; font-family:\'IBM Plex Sans\',-apple-system,sans-serif; color:#14213D; padding:24px;">' +
     '<div style="max-width:360px;">' +
     '<svg width="56" height="56" viewBox="0 0 34 34" fill="none" style="margin-bottom:16px;"><circle cx="17" cy="17" r="16" fill="#14213D"/><circle cx="17" cy="9" r="2" stroke="#E8A33D" stroke-width="1.6"/><line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/><line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5,18 Q9.5,23 14,24" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/><path d="M24.5,18 Q24.5,23 20,24" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/></svg>' +
     '<h1 style="font-family:Fraunces,Georgia,serif; font-size:24px; margin:0 0 8px;">Your session expired</h1>' +

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #14213D; --paper: #F5F6F2; --muted: #2C3548; --gold: #E8A33D; }
+  :root { --ink: #14213D; --paper: #F8F6F1; --muted: #2C3548; --gold: #E8A33D; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", -apple-system, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
   .wrap { padding: 24px; }
@@ -37,16 +37,28 @@
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #F5F6F2; }
-  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F5F6F2; }
+  ::-webkit-scrollbar-track { background: #F8F6F1; }
+  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F8F6F1; }
   ::-webkit-scrollbar-thumb:hover { background: #0d1730; }
-  * { scrollbar-width: thin; scrollbar-color: #14213D #F5F6F2; }
+  * { scrollbar-width: thin; scrollbar-color: #14213D #F8F6F1; }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  .site-footer { border-top: 1px solid #E2E4DE; margin-top: 40px; padding: 22px 24px; }
+  .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .footer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6472; }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .footer-links a:hover { color: #14213D; text-decoration: underline; }
+  .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6472; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
+  .skip-link:focus { top: 12px !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#main" style="position:absolute;left:12px;top:-48px;background:#14213D;color:#fff;padding:10px 14px;border-radius:7px;font-weight:600;z-index:10001;text-decoration:none;">Skip to content</a>
+
+<main class="wrap" id="main">
   <svg width="60" height="60" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="17" cy="17" r="16" fill="#14213D"/>
     <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
@@ -63,7 +75,7 @@
   <h1>Looks like this page drifted off</h1>
   <p>The page you're looking for doesn't exist, or may have moved.</p>
   <a href="/" class="btn">Back to home</a>
-</div>
+</main>
 <script src="/cookie-consent.js"></script>
 </body>
 </html>

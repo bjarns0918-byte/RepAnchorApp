@@ -27,7 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
+    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #E2E4DE;
     --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
     --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
@@ -48,7 +48,7 @@
   .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 
   nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand-mark { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
   .brand-mark span { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; color: var(--ink); }
   .nav-links { display: flex; align-items: center; gap: 18px; }
   @media (max-width: 420px) {
@@ -124,20 +124,32 @@
   section.badge-demo { padding: 36px 0 44px; }
   .badge-demo-preview { display: flex; justify-content: center; }
   .badge-demo-copy { max-width: 68ch; margin: 16px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
+  .site-card { width: min(420px, 100%); background: #fff; border: 1px solid #E4DFD4; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 28px rgba(20,33,61,0.08); }
+  .site-card-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #F3F0E8; border-bottom: 1px solid #E4DFD4; font-size: 12px; color: var(--muted); }
+  .site-card-bar span.dot { width: 8px; height: 8px; border-radius: 50%; background: #cfc8ba; display: inline-block; }
+  .site-card-body { padding: 22px 20px 20px; }
+  .site-card-name { font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .site-card-meta { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+  .site-card-foot { display: flex; justify-content: flex-end; }
   .mini-badge { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 12px 16px; box-shadow: 0 4px 16px rgba(20,33,61,0.08); }
   .mini-badge-biz { font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 2px; }
   .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--star); line-height: 1; }
   .mini-badge-foot { font-size: 12px; color: var(--muted); }
 
   section.samples { padding: 56px 24px 64px; background: var(--ink); color: #fff; margin: 20px -24px 0; }
-  section.samples .section-title, section.samples .samples-note, section.samples .sample-grid { max-width: 1040px; margin-left: auto; margin-right: auto; }
+  section.samples .section-title, section.samples .samples-note, section.samples .sample-controls, section.samples .sample-stage { max-width: 1040px; margin-left: auto; margin-right: auto; }
   section.samples .section-label { color: #F3C56B; }
   section.samples .section-title { color: #fff; }
-  section.samples .samples-note { font-size: 13px; color: rgba(255,255,255,0.72); margin: -24px 0 28px; max-width: 68ch; }
-  section.samples .sample-card { background: #fff; color: var(--ink); }
-  .sample-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-  @media (max-width: 720px) { .sample-grid { grid-template-columns: 1fr; } }
-  .sample-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  section.samples .samples-note { font-size: 13px; color: rgba(255,255,255,0.72); margin: -24px 0 22px; max-width: 68ch; }
+  .sample-controls { display: flex; flex-wrap: wrap; gap: 18px 28px; margin: 0 auto 22px; }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.62); margin-right: 4px; }
+  .sample-pill { font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .sample-pill[aria-pressed="true"] { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .sample-stage { max-width: 720px; }
+  .sample-card { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .sample-guard { display: none; margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--gold-light); color: var(--gold-ink); font-size: 13px; font-weight: 600; }
+  .sample-guard.show { display: block; }
   .sample-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .sample-stars { font-family: "Fraunces", Georgia, serif; color: var(--star); font-weight: 700; letter-spacing: 2px; }
   .sample-stars .empty { color: #8A9099; }
@@ -148,7 +160,8 @@
   .sample-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
   .sample-reply { font-size: 14px; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 12px 14px; margin: 0; }
   .sample-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
-  section.features { padding: 60px 0; }
+  section.features { padding: 60px 24px; background: #EFECE4; margin: 28px -24px 0; }
+  section.features .section-label, section.features .section-title, section.features .feature-grid { max-width: 1040px; margin-left: auto; margin-right: auto; }
   .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-ink); font-weight: 700; margin: 0 0 8px; }
   .section-title { font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 700; margin: 0 0 40px; max-width: 560px; }
   .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
@@ -165,13 +178,25 @@
   .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 700px; margin: 0 auto; }
   @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
   .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; position: relative; }
-  .price-card.featured { border-color: var(--gold); box-shadow: 0 8px 24px rgba(232,163,61,0.15); }
-  .price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+  .price-card.featured { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: 0 10px 28px rgba(20,33,61,0.18); }
+  .price-card.featured h3, .price-card.featured .price-amount { color: #fff; }
+  .price-card.featured .price-amount span, .price-card.featured .price-sub { color: rgba(255,255,255,0.72); }
+  .price-card.featured .btn { background: var(--gold); color: var(--ink); }
+  .price-card.featured .btn:hover { background: #f0b459; }
+  .price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
   .price-card h3 { font-family: "Fraunces", Georgia, serif; font-size: 18px; margin: 8px 0 4px; }
   .price-amount { font-family: "Fraunces", Georgia, serif; font-size: 38px; font-weight: 700; margin: 10px 0 2px; }
   .price-amount span { font-size: 14px; color: var(--muted); font-weight: 400; font-family: "IBM Plex Sans", sans-serif; }
   .price-sub { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
   .price-card .btn { width: 100%; }
+  .compare-home { margin: 36px auto 0; max-width: 760px; }
+  .compare-home h3 { font-family: "Fraunces", Georgia, serif; font-size: 18px; text-align: center; margin: 0 0 14px; }
+  .compare-home-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  table.compare-home-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+  table.compare-home-table th, table.compare-home-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  table.compare-home-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #fbfaf6; }
+  table.compare-home-table td.rep, table.compare-home-table th.rep { background: #FBF6EA; font-weight: 600; }
+  table.compare-home-table tr:last-child td { border-bottom: none; }
 
   section.faq { padding: 60px 0 90px; }
   .faq-item { border-bottom: 1px solid var(--line); padding: 18px 0; }
@@ -237,10 +262,10 @@
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #F5F6F2; }
-  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F5F6F2; }
+  ::-webkit-scrollbar-track { background: #F8F6F1; }
+  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F8F6F1; }
   ::-webkit-scrollbar-thumb:hover { background: #0d1730; }
-  * { scrollbar-width: thin; scrollbar-color: #14213D #F5F6F2; }
+  * { scrollbar-width: thin; scrollbar-color: #14213D #F8F6F1; }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 </style>
@@ -250,7 +275,7 @@
 <div class="top-accent"></div>
 <header class="container">
   <nav aria-label="Primary">
-    <div class="brand-mark">
+    <a class="brand-mark" href="/" aria-label="RepAnchor home">
       <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="#14213D"/>
         <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
@@ -265,7 +290,7 @@
       <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
       </svg>
       <span>RepAnchor</span>
-    </div>
+    </a>
     <div class="nav-links">
       <a href="/login.html" class="login">Log in</a>
       <a href="/signup.html" class="btn">Start 7-day free trial</a>
@@ -324,7 +349,7 @@
   <section class="trust-strip">
     <div class="trust-inner">
       <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3v18M6 3c0 3 3 3 3 6s-3 3-3 6M18 3v18M15 3v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V3" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Built for independent restaurants</span>
-      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z" stroke="#8a5a10" stroke-width="1.6" stroke-linejoin="round"/></svg> Connects straight to Google</span>
+      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z" stroke="#8a5a10" stroke-width="1.6" stroke-linejoin="round"/></svg> Connects to your Google Business Profile</span>
       <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8a5a10" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/></svg> Live in 5 minutes</span>
     </div>
   </section>
@@ -410,19 +435,28 @@
     <p class="section-label" style="text-align:center;">See it in action</p>
     <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto; margin-bottom: 20px;">A live rating badge for your own website.</h2>
     <div class="badge-demo-preview">
-      <div class="mini-badge">
-        <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="17" cy="17" r="16" fill="#14213D"/>
-          <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
-          <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-          <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <p class="mini-badge-biz">Demo Restaurant</p>
-          <span class="mini-badge-stars">4.6 ★</span>
-          <div class="mini-badge-foot">Powered by RepAnchor</div>
+      <div class="site-card">
+        <div class="site-card-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> demorestaurant.example</div>
+        <div class="site-card-body">
+          <p class="site-card-name">Demo Restaurant</p>
+          <p class="site-card-meta">Neighborhood pizza · Open until 10pm</p>
+          <div class="site-card-foot">
+            <div class="mini-badge">
+              <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="17" cy="17" r="16" fill="#14213D"/>
+                <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
+                <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <p class="mini-badge-biz">Demo Restaurant</p>
+                <span class="mini-badge-stars">4.6 ★</span>
+                <div class="mini-badge-foot">Powered by RepAnchor</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -433,20 +467,27 @@
     <p class="section-label">See the writing</p>
     <h2 class="section-title">What your replies could sound like.</h2>
     <p class="samples-note">Illustrative examples written to show the style. These are not real customers or real reviews.</p>
-    <div class="sample-grid">
-      <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" role="img" aria-label="5 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status posted">Posted automatically</span></div>
-        <p class="sample-review">&ldquo;The pasta was incredible and our server was so kind. We'll be back for my dad's birthday!&rdquo;</p>
-        <p class="sample-label">Your reply</p>
-        <p class="sample-reply">Thanks so much for coming in! Glad you loved the pasta, and I'll make sure our crew sees this. Give us a heads-up when you book for your dad's birthday so we can take good care of him.</p>
-        <p class="sample-foot">Good reviews get a warm, specific reply with no typing from you.</p>
+    <div class="sample-controls">
+      <div class="pill-group" role="group" aria-label="Review scenario">
+        <span class="pill-label">Scenario</span>
+        <button type="button" class="sample-pill" data-scenario="regular" aria-pressed="true">5★ Regular</button>
+        <button type="button" class="sample-pill" data-scenario="slow" aria-pressed="false">2★ Slow Service</button>
+        <button type="button" class="sample-pill" data-scenario="cold" aria-pressed="false">1★ Cold Food</button>
       </div>
+      <div class="pill-group" role="group" aria-label="Reply tone">
+        <span class="pill-label">Tone</span>
+        <button type="button" class="sample-pill" data-tone="neighborhood" aria-pressed="true">Neighborhood spot</button>
+        <button type="button" class="sample-pill" data-tone="upscale" aria-pressed="false">Upscale dining</button>
+      </div>
+    </div>
+    <div class="sample-stage">
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" role="img" aria-label="2 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status pending">Waiting for your approval</span></div>
-        <p class="sample-review">&ldquo;Food was good, but we waited 40 minutes even with a reservation. Pretty frustrating.&rdquo;</p>
-        <p class="sample-label">Draft reply</p>
-        <p class="sample-reply">I'm really sorry about that wait—when you book a table, you shouldn't be standing around for 40 minutes. Glad the food was still good, but we dropped the ball on timing. Email us so we can make it right on your next visit.</p>
-        <p class="sample-foot">Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.</p>
+        <div class="sample-top"><span class="sample-stars" id="sampleStars" role="img" aria-label="5 out of 5 stars"></span><span class="sample-status posted" id="sampleStatus">Posted automatically</span></div>
+        <p class="sample-review" id="sampleReview">&ldquo;The pasta was incredible and our server was so kind. We'll be back for my dad's birthday!&rdquo;</p>
+        <p class="sample-label" id="sampleLabel">Your reply</p>
+        <p class="sample-reply" id="sampleReply">Thanks so much for coming in! Glad you loved the pasta, and I'll make sure our crew sees this. Give us a heads-up when you book for your dad's birthday so we can take good care of him.</p>
+        <p class="sample-foot" id="sampleFoot">Good reviews get a warm, specific reply with no typing from you.</p>
+        <p class="sample-guard" id="sampleGuard">1–3★ reviews never auto-post. This draft waits for your tap.</p>
       </div>
     </div>
   </section>
@@ -467,6 +508,23 @@
         <div class="price-amount">$455<span>/year</span></div>
         <p class="price-sub">One payment, one less thing to think about.</p>
         <a href="/signup.html?plan=annual" class="btn">Start 7-day free trial</a>
+      </div>
+    </div>
+
+    <div class="compare-home">
+      <h3>How RepAnchor compares</h3>
+      <div class="compare-home-wrap">
+        <table class="compare-home-table">
+          <thead>
+            <tr><th>What to compare</th><th class="rep">RepAnchor</th><th>Typical review suites</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Price</td><td class="rep">$40/month or $455/year</td><td>Often sales-quoted and higher</td></tr>
+            <tr><td>How you start</td><td class="rep">Self-serve, about 5 minutes</td><td>Usually a sales call</td></tr>
+            <tr><td>1–3★ replies</td><td class="rep">Drafts wait for your approval</td><td>Varies by product rules</td></tr>
+            <tr><td>Fit</td><td class="rep">Independent restaurants</td><td>Broader local-business suites</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -640,6 +698,98 @@
   fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
     applyMode(!!(cfg && cfg.waitlistMode));
   }).catch(function () { applyMode(false); });
+})();
+</script>
+<script>
+(function () {
+  var STAR = '<svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
+  var EMPTY = '<svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
+  var SAMPLES = {
+    regular: {
+      neighborhood: {
+        stars: 5, status: 'Posted automatically', posted: true,
+        review: 'The pasta was incredible and our server was so kind. We\'ll be back for my dad\'s birthday!',
+        label: 'Your reply',
+        reply: 'Thanks so much for coming in! Glad you loved the pasta, and I\'ll make sure our crew sees this. Give us a heads-up when you book for your dad\'s birthday so we can take good care of him.',
+        foot: 'Good reviews get a warm, specific reply with no typing from you.'
+      },
+      upscale: {
+        stars: 5, status: 'Posted automatically', posted: true,
+        review: 'A lovely evening. The tasting menu was thoughtful, and the service never felt rushed.',
+        label: 'Your reply',
+        reply: 'Thank you for spending the evening with us. We\'re glad the pacing felt right and that the tasting menu landed well. We look forward to welcoming you back.',
+        foot: 'Good reviews get a warm, specific reply with no typing from you.'
+      }
+    },
+    slow: {
+      neighborhood: {
+        stars: 2, status: 'Waiting for your approval', posted: false,
+        review: 'Food was good, but we waited 40 minutes even with a reservation. Pretty frustrating.',
+        label: 'Draft reply',
+        reply: 'I\'m really sorry about that wait. When you book a table, you shouldn\'t be standing around for 40 minutes. Glad the food was still good, but we dropped the ball on timing. Email us so we can make it right on your next visit.',
+        foot: 'Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.'
+      },
+      upscale: {
+        stars: 2, status: 'Waiting for your approval', posted: false,
+        review: 'We had a reservation and still waited well past our time. The kitchen recovered, but the start of the evening did not.',
+        label: 'Draft reply',
+        reply: 'I\'m sorry your reservation did not begin on time. That is not the welcome we intend. Thank you for staying with us, and please write to me directly so I can follow up personally.',
+        foot: 'Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.'
+      }
+    },
+    cold: {
+      neighborhood: {
+        stars: 1, status: 'Waiting for your approval', posted: false,
+        review: 'Pizza arrived cold and the box was soaked. Not what we ordered for Friday night.',
+        label: 'Draft reply',
+        reply: 'I\'m sorry your pizza showed up cold. That is on us, not on you. Please reach out so we can make Friday right.',
+        foot: 'Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.'
+      },
+      upscale: {
+        stars: 1, status: 'Waiting for your approval', posted: false,
+        review: 'The fish was cold in the center and nobody checked back after we mentioned it.',
+        label: 'Draft reply',
+        reply: 'I\'m sorry the fish was not served as it should have been, and that nobody returned to the table. Please contact me directly so I can look into this with the kitchen.',
+        foot: 'Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.'
+      }
+    }
+  };
+  var scenario = 'regular';
+  var tone = 'neighborhood';
+  function starsHtml(n) {
+    var html = '';
+    for (var i = 1; i <= 5; i++) html += i <= n ? STAR : EMPTY;
+    return html;
+  }
+  function render() {
+    var item = SAMPLES[scenario][tone];
+    var stars = document.getElementById('sampleStars');
+    stars.innerHTML = starsHtml(item.stars);
+    stars.setAttribute('aria-label', item.stars + ' out of 5 stars');
+    var status = document.getElementById('sampleStatus');
+    status.textContent = item.status;
+    status.className = 'sample-status ' + (item.posted ? 'posted' : 'pending');
+    document.getElementById('sampleReview').textContent = '\u201c' + item.review + '\u201d';
+    document.getElementById('sampleLabel').textContent = item.label;
+    document.getElementById('sampleReply').textContent = item.reply;
+    document.getElementById('sampleFoot').textContent = item.foot;
+    document.getElementById('sampleGuard').classList.toggle('show', item.stars <= 3);
+  }
+  document.querySelectorAll('[data-scenario]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      scenario = btn.getAttribute('data-scenario');
+      document.querySelectorAll('[data-scenario]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      render();
+    });
+  });
+  document.querySelectorAll('[data-tone]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tone = btn.getAttribute('data-tone');
+      document.querySelectorAll('[data-tone]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      render();
+    });
+  });
+  render();
 })();
 </script>
 <script src="/cookie-consent.js"></script>

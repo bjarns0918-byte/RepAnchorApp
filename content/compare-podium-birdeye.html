@@ -27,7 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
+    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #E2E4DE;
     --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
     --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
@@ -83,7 +83,10 @@
   .section-copy { font-size: 15px; color: var(--muted); margin: 0 0 22px; max-width: 72ch; }
   .section-copy a, .prose a, .faq-item a, .related a { color: var(--ink); font-weight: 600; text-decoration: underline; }
 
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .table-wrap::after { content: ""; display: none; position: absolute; top: 0; right: 0; bottom: 0; width: 36px; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); }
+  @media (max-width: 760px) { .table-wrap::after { display: block; } }
+  table.compare th.rep, table.compare td.rep { background: #FBF6EA; }
   table.compare { width: 100%; min-width: 720px; border-collapse: collapse; }
   table.compare th, table.compare td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
   table.compare th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #fbfbf8; color: var(--ink); }
@@ -204,7 +207,7 @@
         <thead>
           <tr>
             <th scope="col">What to compare</th>
-            <th scope="col">RepAnchor</th>
+            <th scope="col" class="rep">RepAnchor</th>
             <th scope="col">Podium</th>
             <th scope="col">Birdeye</th>
           </tr>
@@ -212,55 +215,55 @@
         <tbody>
           <tr>
             <td>What it is</td>
-            <td>Focused Google review reply automation for restaurants</td>
+            <td class="rep">Focused Google review reply automation for restaurants</td>
             <td>All-in-one local-business suite: reviews, texting, phones, webchat, payments, and text marketing</td>
             <td>Multi-location reputation and marketing suite: reviews, listings, social, surveys, and related modules</td>
           </tr>
           <tr>
             <td>Pricing structure</td>
-            <td>Published self-serve price: $40/month or $455/year</td>
+            <td class="rep">Published self-serve price: $40/month or $455/year</td>
             <td>Sales-led. Podium’s public pricing pages ask you to talk to sales or request a custom quote</td>
             <td>Sales-led. Birdeye’s pricing page is a configurator that quotes packages per location after you share business details</td>
           </tr>
           <tr>
             <td>How you start</td>
-            <td>Self-serve. No sales call required</td>
+            <td class="rep">Self-serve. No sales call required</td>
             <td>Talk to sales. Public pages list a sales phone number and a demo or quote path</td>
             <td>Request customized pricing. Public pricing is not a self-serve checkout</td>
           </tr>
           <tr>
             <td>Setup</td>
-            <td>About 5 minutes after connecting Google Business Profile</td>
+            <td class="rep">About 5 minutes after connecting Google Business Profile</td>
             <td>Vendor-led onboarding, with customer success support described on Podium’s site</td>
             <td>Configured around locations and the modules in your quote</td>
           </tr>
           <tr>
             <td>Contract</td>
-            <td>No long-term contract. Cancel anytime from account settings</td>
+            <td class="rep">No long-term contract. Cancel anytime from account settings</td>
             <td>Terms are set in the sales quote and agreement, not a published $40 self-serve plan</td>
             <td>Terms are set in the sales quote, typically scoped by location and modules</td>
           </tr>
           <tr>
             <td>Review channels</td>
-            <td>Google reviews only</td>
+            <td class="rep">Google reviews only</td>
             <td>Review collection across Google, Facebook, and other sites, plus messaging channels</td>
             <td>Broad review monitoring, including Google, Facebook, and Yelp workflows described in Birdeye’s help center</td>
           </tr>
           <tr>
             <td>4–5 star replies</td>
-            <td>Warm replies posted automatically</td>
+            <td class="rep">Warm replies posted automatically</td>
             <td>AI-assisted review replies as part of a larger messaging and review product</td>
             <td>AI-assisted review replies as part of a larger reputation product</td>
           </tr>
           <tr>
             <td>1–3 star replies</td>
-            <td>Two editable drafts wait for owner approval. Never auto-posted without a say-so</td>
+            <td class="rep">Two editable drafts wait for owner approval. Never auto-posted without a say-so</td>
             <td>Handled inside the suite’s review tools, with rules set in that product</td>
             <td>Handled inside the suite’s review tools, with rules set in that product</td>
           </tr>
           <tr>
             <td>Restaurant fit</td>
-            <td>Built for independent and local restaurants that want Google reviews handled reliably</td>
+            <td class="rep">Built for independent and local restaurants that want Google reviews handled reliably</td>
             <td>Built as a lead-conversion and messaging platform for local businesses across industries</td>
             <td>Built for multi-location brands that want reputation, listings, and customer-experience tools in one suite</td>
           </tr>

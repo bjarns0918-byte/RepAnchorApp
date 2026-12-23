@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
+    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #E2E4DE;
     --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
     --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
@@ -44,17 +44,20 @@
     .layout-side { position: static; }
   }
 
-  .brand { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; margin-bottom: 8px; }
-  .brand-mark { display: flex; align-items: center; gap: 12px; }
+  .app-bar { background: #fff; border-bottom: 1px solid #E4DFD4; }
+  .brand { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 14px; margin-bottom: 0; }
+  .brand-mark { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
   .brand h1 { font-family: "Fraunces", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
-  .brand-right { display: flex; align-items: center; gap: 14px; }
+  .brand-right { display: flex; align-items: center; gap: 12px; }
+  .voice-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: #FBF6EA; color: var(--ink); border: 1px solid #E8A33D; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .voice-pill:hover { background: #F6E7C8; }
   .brand .tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
   .brand a.logout { font-size: 13px; color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .brand a.logout:hover { color: var(--ink); }
   .wave-divider { height: 20px; margin: 0 0 28px; }
 
   @media (max-width: 640px) {
-    .wrap { padding: 20px 16px 60px; }
+    .wrap { padding: 20px 16px 110px; }
     .brand { flex-wrap: wrap; gap: 10px; align-items: flex-start; }
     .brand-mark svg { width: 28px; height: 28px; }
     .brand h1 { font-size: 20px; }
@@ -130,11 +133,23 @@
 
   .hero-card {
     position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #14213D 0%, #1c2d54 100%);
-    border-radius: 14px; padding: 26px 28px; margin-bottom: 20px;
+    background: #14213D;
+    border-radius: 14px; padding: 26px 28px; margin-bottom: 14px;
     color: #fff; display: flex; align-items: center; justify-content: space-between;
     box-shadow: 0 4px 14px rgba(20,33,61,0.18);
+    flex-wrap: wrap;
   }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; width: 100%; }
+  .hero-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px; font-weight: 600; }
+  .triage-bar { display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #FBF6EA; border: 1px solid #E8A33D; color: var(--ink); font-size: 14px; font-weight: 600; }
+  .triage-bar.show { display: block; }
+  .posted-banner { display: none; margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--teal-light); color: var(--teal); font-size: 14px; font-weight: 600; }
+  .posted-banner.show { display: block; }
+  .posted-now { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 9px; border-radius: 999px; background: var(--teal-light); color: var(--teal); font-size: 12px; font-weight: 700; }
+  .reply-tabs { display: flex; gap: 6px; margin: 12px 0 8px; }
+  .reply-tab { font-family: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--control); background: #fff; color: var(--muted); border-radius: 999px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
+  .reply-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .approve-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .hero-card .hero-left .hero-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.55); margin: 0 0 6px; }
   h3, h4 { letter-spacing: -0.01em; }
   .panel, .review-card { transition: box-shadow 0.18s ease, transform 0.18s ease; }
@@ -248,10 +263,10 @@
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #F5F6F2; }
-  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F5F6F2; }
+  ::-webkit-scrollbar-track { background: #F8F6F1; }
+  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F8F6F1; }
   ::-webkit-scrollbar-thumb:hover { background: #0d1730; }
-  * { scrollbar-width: thin; scrollbar-color: #14213D #F5F6F2; }
+  * { scrollbar-width: thin; scrollbar-color: #14213D #F8F6F1; }
 
   /* --- dashboard polish --- */
   .panel a:not(.small):not(.btn-link):not(.logout) { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
@@ -293,6 +308,8 @@
   .report-row strong { display: block; font-size: 14px; }
   .report-row span { color: var(--muted); font-size: 12px; }
   .report-row a.small { text-decoration: none; white-space: nowrap; }
+  a.report-row { text-decoration: none; color: inherit; }
+  .report-chevron { font-size: 22px; color: var(--muted); line-height: 1; }
   .empty-art { text-align: center; padding: 10px 6px 4px; }
   .empty-art svg { display: block; margin: 0 auto 10px; opacity: .55; }
   .empty-art h4 { font-family: "Fraunces", Georgia, serif; font-size: 14px; margin: 0 0 4px; color: var(--ink); }
@@ -312,9 +329,10 @@
 <div id="initialLoader" style="display:flex; align-items:center; justify-content:center; height:70vh;">
   <div style="width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--gold); border-radius:50%; animation:spin 0.7s linear infinite;"></div>
 </div>
-<div class="wrap" style="display:none;" id="pageWrap">
+<div class="app-bar" id="appBar" style="display:none;">
+<div class="wrap" style="display:none; padding-top:0; padding-bottom:24px;" id="pageWrap">
   <header class="brand">
-    <div class="brand-mark">
+    <a class="brand-mark" href="/" aria-label="RepAnchor dashboard">
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="var(--ink)"/>
         <circle cx="17" cy="9" r="2" fill="none" stroke="var(--gold)" stroke-width="1.6"/>
@@ -331,7 +349,7 @@
       <div>
         <h1 id="bizNameHeader">RepAnchor</h1>
       </div>
-    </div>
+    </a>
     <nav class="brand-right" aria-label="Dashboard">
       <span class="badge admin" id="adminBadge" style="display:none;">Free admin access</span>
       <span class="badge admin" id="staffBadge" style="display:none;">Staff view</span>
@@ -344,15 +362,16 @@
         <span class="pending-count" id="pendingCount" style="display:none;">0</span>
       </button>
       <div class="notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden></div>
+      <a href="/settings.html#replies" class="voice-pill">Reply voice</a>
       <a href="/get-reviews.html" class="logout">Get reviews</a>
       <a href="/settings.html" class="logout">Settings</a>
       <a href="#" class="logout" id="logoutLink">Log out</a>
     </nav>
   </header>
-  <svg class="wave-divider" width="100%" height="20" viewBox="0 0 720 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M0 10 Q 90 2, 180 10 T 360 10 T 540 10 T 720 10" stroke="var(--gold)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
   <div id="banner"></div>
+</div>
+</div>
+<div class="wrap" id="pageBody" style="display:none; padding-top:20px;">
 
   <main id="main">
   <div class="panel" id="checkoutConfirmPanel" style="display:none;" hidden>
@@ -439,7 +458,13 @@
           </span>
         </div>
       </div>
+      <div class="hero-pills" id="heroPills">
+        <span class="hero-pill" id="heroReplyRate">96% replied</span>
+        <span class="hero-pill" id="heroHoursSaved">~4.2 hrs saved</span>
+      </div>
     </div>
+    <div class="triage-bar" id="triageBar"></div>
+    <div class="posted-banner" id="postedBanner" role="status">Reply posted to Google Business Profile</div>
 
     <div class="panel" id="reviewsPanel">
       <h2>Auto-posted & drafted responses</h2>
@@ -494,7 +519,7 @@
   <div class="layout-side">
     <div class="panel">
       <h2>Rating trend</h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:-8px;">Tracks your average rating month over month.</p>
+      <p style="font-size:12px; color:var(--muted); margin-top:-8px;">Average star rating, month over month, on a 1–5 scale.</p>
       <div id="chartOut"><p class="empty">Loading...</p></div>
     </div>
 
@@ -530,14 +555,14 @@
 
     <div class="panel" id="reportsPanel">
       <h2>Reports</h2>
-      <div class="report-row">
+      <a class="report-row" href="/report.html">
         <div><strong>Your results</strong><span>Replies sent, time saved and your best reviews.</span></div>
-        <a href="/report.html" class="small secondary">View</a>
-      </div>
-      <div class="report-row" id="recapLinkPanel" style="display:none;" hidden>
+        <span class="report-chevron" aria-hidden="true">›</span>
+      </a>
+      <a class="report-row" id="recapLinkPanel" href="/recap.html" style="display:none;" hidden>
         <div><strong>Your recap</strong><span>Your rating and review trends, wrapped up.</span></div>
-        <a href="/recap.html" class="small secondary">View</a>
-      </div>
+        <span class="report-chevron" aria-hidden="true">›</span>
+      </a>
     </div>
   </div>
 
@@ -906,6 +931,7 @@ async function loadReviews() {
   renderStats();
   const pendingCount = allReviews.filter(r => r.status === 'pending_approval').length;
   updatePendingCount(pendingCount);
+  updateSummaryPills();
 
   const lastVisitKey = cacheKey('last_visited_reviews');
   previousReviewsVisit = localStorage.getItem(lastVisitKey);
@@ -992,11 +1018,13 @@ function renderFilteredReviews() {
     `;
     if (r.status === 'posted') {
       const postedLabel = r.postedBy === 'google' ? 'Already replied on Google' : (r.postedBy === 'owner' ? 'Posted' : 'Auto-posted');
+      const justPosted = r.postedBy === 'owner' && r.postedAt && (Date.now() - new Date(r.postedAt).getTime()) < 120000;
       return `
         <div class="review-card">
           ${head}
           <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge posted">${postedLabel}</span>
+          ${justPosted ? '<div class="posted-now">Posted to Google ✓ · Just now</div>' : ''}
           <p class="reply-text" style="margin-top:8px;">${escapeHtml(r.postedReply || '')}</p>
         </div>
       `;
@@ -1011,20 +1039,23 @@ function renderFilteredReviews() {
       `;
     }
     if (r.status === 'pending_approval') {
+      const drafts = r.draftReplies || [];
+      const first = drafts[0] || '';
       return `
-        <div class="review-card">
+        <div class="review-card" data-pending-card="${escapeHtml(r.reviewId)}">
           ${head}
           <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge pending">Needs your approval</span>
           ${heldNoteHtml(r.heldReason)}
-          ${(r.draftReplies || []).map((opt, i) => `
-            <div class="reply-opt">
-              <textarea class="reply-edit" aria-label="Reply to ${escapeHtml(r.reviewer || 'a customer')}, option ${i + 1}" data-review-id="${escapeHtml(r.reviewId)}" data-opt-index="${i}" maxlength="4096">${escapeHtml(opt)}</textarea>
-              <div class="char-count quiet" data-char-count>${opt.length} / 4096</div>
-              <button class="small secondary" data-copy-live="1">Copy</button>
-              <button class="small" data-post-live="${escapeHtml(r.reviewId)}" data-demo="${r.isDemo ? '1' : '0'}">Post this reply</button>
-            </div>
-          `).join('')}
+          <div class="reply-tabs" role="tablist" aria-label="Reply options">
+            ${drafts.map((opt, i) => `<button type="button" class="reply-tab${i === 0 ? ' active' : ''}" data-draft-tab="${i}" data-draft-text="${escapeHtml(opt)}">Option ${i + 1}</button>`).join('')}
+          </div>
+          <textarea class="reply-edit" aria-label="Reply to ${escapeHtml(r.reviewer || 'a customer')}" data-review-id="${escapeHtml(r.reviewId)}" maxlength="4096">${escapeHtml(first)}</textarea>
+          <div class="char-count quiet" data-char-count>${first.length} / 4096</div>
+          <div class="approve-row">
+            <button class="small secondary" data-copy-live="1">Copy</button>
+            <button class="small" data-post-live="${escapeHtml(r.reviewId)}" data-demo="${r.isDemo ? '1' : '0'}">Approve &amp; post</button>
+          </div>
         </div>
       `;
     }
@@ -1045,9 +1076,20 @@ function renderFilteredReviews() {
     });
   });
 
+  out.querySelectorAll('[data-draft-tab]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const card = tab.closest('.review-card');
+      card.querySelectorAll('[data-draft-tab]').forEach(t => t.classList.toggle('active', t === tab));
+      const textarea = card.querySelector('.reply-edit');
+      textarea.value = tab.getAttribute('data-draft-text') || '';
+      const counter = textarea.nextElementSibling;
+      updateCharCount(counter, textarea.value.length);
+    });
+  });
+
   out.querySelectorAll('[data-post-live]').forEach(b => {
     b.addEventListener('click', async () => {
-      const textarea = b.closest('.reply-opt').querySelector('.reply-edit');
+      const textarea = b.closest('.review-card').querySelector('.reply-edit');
       const replyText = textarea.value;
       b.disabled = true;
       b.textContent = 'Posting...';
@@ -1060,7 +1102,11 @@ function renderFilteredReviews() {
         body: JSON.stringify({ reviewId, replyText })
       }).then(r => r.json());
       if (res.ok) {
-        showToast('Reply posted');
+        const banner = document.getElementById('postedBanner');
+        if (banner) banner.classList.add('show');
+        showToast('Reply posted to Google Business Profile');
+        const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+        if (allBtn) allBtn.click();
         loadReviews();
       } else {
         b.textContent = 'Failed - retry';
@@ -1072,7 +1118,7 @@ function renderFilteredReviews() {
 
   out.querySelectorAll('[data-copy-live]').forEach(b => {
     b.addEventListener('click', () => {
-      const textarea = b.closest('.reply-opt').querySelector('.reply-edit');
+      const textarea = b.closest('.review-card').querySelector('.reply-edit');
       navigator.clipboard.writeText(textarea.value);
       const orig = b.innerHTML;
       b.innerHTML = '&#10003; Copied';
@@ -1202,7 +1248,7 @@ function renderChart(history) {
     out.innerHTML = emptyState('trend', 'Your trend will appear here', 'After your first month of reviews, or one preview run, your average rating is plotted month by month.');
     return;
   }
-  const W = 260, H = 160, padL = 26, padR = 10, padT = 10, padB = 22;
+  const W = 280, H = 188, padL = 32, padR = 12, padT = 14, padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const minRating = 1, maxRating = 5;
@@ -1218,7 +1264,7 @@ function renderChart(history) {
   const gridLines = [1, 2, 3, 4, 5].map(v => {
     const y = padT + (1 - (v - minRating) / (maxRating - minRating)) * plotH;
     return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" />` +
-           `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+           `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)">${v}★</text>`;
   }).join('');
 
   const dots = points.map(p => `
@@ -1297,6 +1343,25 @@ function renderMentions(mentions) {
 
 
 /* ---- Stats: computed in the browser from the synced reviews ---- */
+function updateSummaryPills() {
+  const reviews = allReviews || [];
+  const posted = reviews.filter(r => r.status === 'posted').length;
+  const rate = reviews.length ? Math.round(posted / reviews.length * 100) : 0;
+  const hours = Math.max(0.1, posted * 0.183);
+  const rateEl = document.getElementById('heroReplyRate');
+  const hoursEl = document.getElementById('heroHoursSaved');
+  const triage = document.getElementById('triageBar');
+  if (rateEl) rateEl.textContent = rate + '% replied';
+  if (hoursEl) hoursEl.textContent = '~' + hours.toFixed(1) + ' hrs saved';
+  const pending = reviews.filter(r => r.status === 'pending_approval').length;
+  if (triage) {
+    triage.textContent = pending
+      ? pending + ' review' + (pending === 1 ? '' : 's') + ' waiting for your approval'
+      : 'No reviews waiting for your approval';
+    triage.classList.add('show');
+  }
+}
+
 function renderStats() {
   const out = document.getElementById('statsOut');
   if (!out) return;
@@ -1509,6 +1574,10 @@ async function loadRatingHistory() {
   document.getElementById('initialLoader').style.display = 'none';
   const pageWrap = document.getElementById('pageWrap');
   if (pageWrap) pageWrap.style.display = 'block';
+  const appBar = document.getElementById('appBar');
+  if (appBar) appBar.style.display = 'block';
+  const pageBody = document.getElementById('pageBody');
+  if (pageBody) pageBody.style.display = 'block';
   if (me && (me.subscriptionStatus === 'active' || me.subscriptionStatus === 'past_due' || me.isAdmin)) {
     loadStatus();
     loadReviews();

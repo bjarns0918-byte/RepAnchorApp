@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
+    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #E2E4DE;
     --gold: #E8A33D; --muted: #5B6472; --coral: #C23B3B; --coral-light: #FBE7E5;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
   }
@@ -26,10 +26,11 @@
   .brand h1 { font-family: "Fraunces", Georgia, serif; font-size: 22px; font-weight: 600; margin: 0; }
   .brand a.back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .brand a.back:hover { color: var(--ink); }
+  .skip-link:focus { top: 12px !important; }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 26px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(20,33,61,0.05); }
 
   @media (max-width: 600px) {
-    .wrap { padding: 24px 16px 60px; }
+    .wrap { padding: 24px 16px 110px; }
     .panel { padding: 18px 16px; }
     .brand h1 { font-size: 19px; }
     #cancelStep2 div[style*="display:flex"] { flex-wrap: wrap; }
@@ -38,10 +39,11 @@
   }
   h2 { font-family: "Fraunces", Georgia, serif; font-size: 17px; font-weight: 600; margin: 0 0 14px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
-  input, select { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; }
+  input, select, textarea { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid #8A9099; border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; }
   input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
   input:disabled { background: #f2f2ef; color: var(--muted); }
   button { font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 18px; background: var(--ink); color: #fff; }
+  @media (max-width: 640px) { #settingsForm button[type="submit"], button[type="submit"] { margin-bottom: 72px; } }
   button:hover { background: #0d1730; }
   button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   button.danger { background: transparent; color: var(--coral); border: 1px solid var(--coral-light); }
@@ -81,15 +83,20 @@
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #F5F6F2; }
-  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F5F6F2; }
+  ::-webkit-scrollbar-track { background: #F8F6F1; }
+  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F8F6F1; }
   ::-webkit-scrollbar-thumb:hover { background: #0d1730; }
-  * { scrollbar-width: thin; scrollbar-color: #14213D #F5F6F2; }
-  .tabs { display: flex; gap: 4px; overflow-x: auto; margin: 0 0 18px; border-bottom: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+  * { scrollbar-width: thin; scrollbar-color: #14213D #F8F6F1; }
+  .tabs-wrap { position: relative; margin: 0 0 18px; }
+  .tabs-wrap::after { content: ""; display: none; position: absolute; top: 0; right: 0; bottom: 1px; width: 48px; pointer-events: none; background: linear-gradient(90deg, rgba(248,246,241,0), #F8F6F1 70%); }
+  @media (max-width: 640px) { .tabs-wrap::after { display: block; } }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; margin: 0; border-bottom: 1px solid var(--line); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex: none; background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); font: 600 14px "IBM Plex Sans", sans-serif; padding: 10px 12px; margin: 0 0 -1px; white-space: nowrap; cursor: pointer; width: auto; min-height: 0; border-radius: 0; }
   .tabs button:hover { color: var(--ink); background: none; }
   .tabs button.active { color: var(--ink); border-bottom-color: var(--gold); background: none; }
   .tab-hidden { display: none !important; }
+  .pane-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
   .tab-intro { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
   .tab-intro-ico { width: 38px; height: 38px; border-radius: 10px; background: var(--gold-light, #FBF0DC); display: flex; align-items: center; justify-content: center; flex: none; }
   .tab-intro-ico svg { width: 20px; height: 20px; stroke: #8a5a10; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -117,9 +124,11 @@
 <div id="impersonationBanner" style="display:none; background:#E8A33D; color:#14213D; text-align:center; font-size:13px; font-weight:600; padding:10px; position:sticky; top:0; z-index:1000;">
   You're viewing this account as an admin. <button type="button" id="stopImpersonatingBtn" style="background:#14213D; color:#fff; border:none; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; margin-left:8px;">Return to admin</button>
 </div>
-<div class="wrap">
+<a class="skip-link" href="#main" style="position:absolute;left:12px;top:-48px;background:#14213D;color:#fff;padding:10px 14px;border-radius:7px;font-weight:600;z-index:10001;">Skip to content</a>
+<header class="wrap" style="padding-bottom:0;">
   <div class="brand">
     <div class="brand-mark">
+    <a href="/" aria-label="RepAnchor home" style="display:flex;">
       <svg width="28" height="28" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="#14213D"/>
         <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
@@ -133,11 +142,14 @@
       <circle cx="19.75" cy="28.3" r="1" fill="#E8A33D"/>
       <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
       </svg>
+    </a>
       <h1>Settings</h1>
     </div>
     <a href="/" class="back">&larr; Back to dashboard</a>
   </div>
-
+</header>
+<main class="wrap" id="main" style="padding-top:0;">
+  <div class="tabs-wrap">
   <nav class="tabs" id="tabBar" role="tablist" aria-label="Settings sections">
     <button type="button" role="tab" data-tab="business" class="active">Business</button>
     <button type="button" role="tab" data-tab="replies">Replies</button>
@@ -146,6 +158,7 @@
     <button type="button" role="tab" data-tab="security">Security</button>
     <button type="button" role="tab" data-tab="data">Your data</button>
   </nav>
+  </div>
 
   <div class="tab-intro" id="tabIntro"><span class="tab-intro-ico" id="tabIntroIco"></span><div><b id="tabIntroTitle"></b><span id="tabIntroText"></span></div></div>
 
@@ -155,7 +168,7 @@
 
     <form id="settingsForm">
       <div data-pane="business">
-        <h2>Business details</h2>
+        <h2 class="pane-title">Business details</h2>
       <label for="email">Email</label>
       <input type="email" id="email" disabled>
       <p class="hint">Email can't be changed here yet - contact support if you need to update it.</p>
@@ -186,7 +199,7 @@
       </div>
 
       <div data-pane="replies">
-        <h2>How your replies sound</h2>
+        <h2 class="pane-title">How your replies sound</h2>
       <label for="replyTone">Reply tone</label>
       <select id="replyTone">
         <option value="warm and casual">Warm and casual</option>
@@ -227,7 +240,7 @@
       </div>
 
       <div data-pane="notifications">
-        <h2>Notifications</h2>
+        <h2 class="pane-title">Notifications</h2>
       <label for="phone">Phone number <span style="font-weight:400;">(optional, for text reminders)</span></label>
       <input type="tel" id="phone" placeholder="(555) 555-5555">
 
@@ -250,7 +263,7 @@
   </div>
 
   <div class="panel" id="billingPanel" data-tab-panel="billing">
-    <h2>Billing</h2>
+    <h2 class="pane-title">Billing</h2>
     <p style="font-size:13px; color:var(--muted); margin-top:-6px;">Update your payment method or cancel your subscription anytime.</p>
     <button id="manageBillingBtn" class="secondary">Update payment method</button>
     <div class="error" id="billingError" style="margin-top:12px;"></div>
@@ -389,7 +402,7 @@
     </div>
     <div class="error" id="deleteError" style="margin-top:12px;"></div>
   </div>
-</div>
+</main>
 
 <script src="/toast.js"></script>
 <script src="/password-toggle.js"></script>
@@ -999,6 +1012,7 @@ window.addEventListener('online', () => {
       var on = b.getAttribute('data-tab') === tab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     });
     try { history.replaceState(null, '', '#' + tab); } catch (e) {}
   }
