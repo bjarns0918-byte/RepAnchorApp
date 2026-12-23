@@ -11,20 +11,20 @@
   function ago(d) { return new Date(now - d * DAY).toISOString(); }
 
   var reviews = [
-    { reviewId: 'd1', reviewer: 'Jordan M.', starRating: 'FIVE', comment: 'Amazing food, in and out fast, best pizza in town.', createTime: ago(0.3), status: 'posted', postedReply: "Thanks so much, Jordan! We're glad the fast service matched the food. See you next time!", postedAt: ago(0.25), postedBy: 'auto' },
+    { reviewId: 'd1', reviewer: 'Jordan M.', starRating: 'FIVE', comment: 'Amazing food, in and out fast, best pizza in town.', createTime: ago(0.3), status: 'posted', postedReply: "Thanks, Jordan! Glad the kitchen got that pie out fast for you—see you next time.", postedAt: ago(0.25), postedBy: 'auto' },
     { reviewId: 'd2', reviewer: 'Alex R.', starRating: 'TWO', comment: 'Waited 40 minutes and nobody told me why. Pizza was fine once it came.', createTime: ago(0.8), status: 'pending_approval', draftReplies: [
-      "I'm sorry about the wait, Alex. That's not the experience we want for anyone, and we should have kept you updated. Please reach out to me directly so I can hear more.",
-      "Thank you for telling us, Alex. A 40 minute wait with no update isn't okay. We're looking at how we handle busy nights. I'd love to hear more if you're willing to contact me." ] },
-    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "That means a lot to us, Priya! I'll pass your kind words to Maria. Come back soon!", postedAt: ago(1.4), postedBy: 'auto' },
+      "Really sorry about that wait, Alex—and even more sorry nobody kept you in the loop. You shouldn't be left guessing for 40 minutes. If you're open to it, email me directly so I can follow up with you.",
+      "Thanks for letting us know, Alex. A 40-minute wait without a heads-up isn't okay, and we're tightening up how we communicate on busy nights. Please reach out to me directly—I'd like to hear what happened and make it right." ] },
+    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "Appreciate that, Priya! Maria's going to love seeing this—and our dough team will too. Hope to see you back soon.", postedAt: ago(1.4), postedBy: 'auto' },
     { reviewId: 'd4', reviewer: 'Sam P.', starRating: 'FIVE', comment: 'Server mentioned the allergy menu without us asking. Felt really looked after.', createTime: ago(2.2), status: 'pending_approval', heldReason: 'sensitive', draftReplies: [
-      "Thank you, Sam! We take allergies seriously and are so glad you felt looked after.",
-      "This made our day, Sam. Keeping guests safe matters a lot to us. Thanks for coming in!" ] },
-    { reviewId: 'd5', reviewer: 'Dana L.', starRating: 'FOUR', comment: 'Great garlic knots. Parking is a pain but worth it.', createTime: ago(3.1), status: 'posted', postedReply: "Thanks, Dana! We agree the garlic knots are special. Sorry about the parking, and we'll see you again!", postedAt: ago(3), postedBy: 'auto' },
-    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "We love hearing the kids enjoyed it! Thanks for bringing the family in.", postedAt: ago(4.3), postedBy: 'auto' },
+      "Thanks so much, Sam—I'm really glad our server caught that right away. Everyone at the table should be able to relax and enjoy their meal.",
+      "Really appreciate you sharing this, Sam. We train the whole floor to stay on top of allergies, so hearing you felt taken care of means a lot. Hope to see you back soon!" ] },
+    { reviewId: 'd5', reviewer: 'Dana L.', starRating: 'FOUR', comment: 'Great garlic knots. Parking is a pain but worth it.', createTime: ago(3.1), status: 'posted', postedReply: "Thanks, Dana! Glad the garlic knots made the parking hunt worth it—we know the lot fills up fast. See you next time!", postedAt: ago(3), postedBy: 'auto' },
+    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "Can't beat a kid-approved margherita! Thanks for bringing the family in, Chris—hope to see you all again soon.", postedAt: ago(4.3), postedBy: 'auto' },
     { reviewId: 'd7', reviewer: 'Morgan B.', starRating: 'THREE', comment: 'Food was good but the dining room was loud and a little crowded.', createTime: ago(5.6), status: 'pending_approval', draftReplies: [
-      "Thanks for the honest feedback, Morgan. We love that the food hit the spot, and we'll think about how to make the dining room more comfortable on busy nights.",
-      "Thank you for coming in, Morgan. Busy nights can get loud, and we appreciate you letting us know. We hope to earn a higher rating next time." ] },
-    { reviewId: 'd8', reviewer: 'Lee H.', starRating: 'FIVE', comment: 'Friendly staff, quick delivery, still hot when it arrived.', createTime: ago(6.8), status: 'posted', postedReply: "Thanks, Lee! We work hard to get every delivery to you hot. Appreciate the kind words!", postedAt: ago(6.7), postedBy: 'auto' }
+      "Thanks for the honest note, Morgan. Glad you enjoyed the food—our dining room definitely gets lively on peak nights. If you come back on a weeknight or ask for a corner booth, it's a lot quieter.",
+      "Appreciate you coming in, Morgan. We're glad the food was good, and fair point on the noise—weekends get packed in here. We're looking at our table spacing and hope to give you a more relaxed visit next time." ] },
+    { reviewId: 'd8', reviewer: 'Lee H.', starRating: 'FIVE', comment: 'Friendly staff, quick delivery, still hot when it arrived.', createTime: ago(6.8), status: 'posted', postedReply: "Thanks, Lee! Nothing beats pizza showing up actually hot—glad our driver got it to you fast.", postedAt: ago(6.7), postedBy: 'auto' }
   ];
 
   var history = [
@@ -94,7 +94,7 @@
     if (path === '/api/public/config') return realFetch(input, init); // tells the demo whether the site is in waitlist mode
     if (path === '/api/sync-now' || path === '/api/digest-now') return json({ ok: true });
     if (path === '/api/review-link') return json({ ok: true, businessName: 'Demo Restaurant', hasLink: true, shortUrl: location.origin + '/r/demo', qrSvg: DEMO_QR, scans: 42, connected: true });
-    if (path === '/api/settings/preview-reply') return json({ ok: true, sampleReview: 'The crust was perfect and the staff were so friendly.', reply: "Thank you so much! We're thrilled you loved the crust, and we'll pass your kind words along to the team. See you next time!" });
+    if (path === '/api/settings/preview-reply') return json({ ok: true, sampleReview: 'The crust was perfect and the staff were so friendly.', reply: "Thanks so much for coming in! Glad the crust hit the mark, and I'll make sure the crew sees this. Hope to have you back soon." });
     return json({ ok: false, error: DEMO_MSG });
   };
 
