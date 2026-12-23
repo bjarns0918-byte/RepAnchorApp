@@ -405,8 +405,78 @@ app.get("/demo", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 app.get("/google-pending", requireLogin, (req, res) => sendPublicPage(req, res, "google-pending"));
-app.get(/^\/(landing|signup|login|about|contact|support)\.html$/, (req, res) => {
+app.get(/^\/(landing|signup|login|about|contact|support|privacy|terms|refunds|changelog|status|forgot-password)\.html$/, (req, res) => {
   sendPublicPage(req, res, req.path.slice(1, -5));
+});
+
+function siteOrigin(req) {
+  return (process.env.BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+}
+
+app.get("/robots.txt", (req, res) => {
+  const origin = siteOrigin(req);
+  res.type("text/plain").send(
+    [
+      "User-agent: *",
+      "Allow: /",
+      "Disallow: /api/",
+      "Disallow: /admin-overview.html",
+      "Disallow: /admin-customer.html",
+      "Disallow: /admin-chats.html",
+      `Sitemap: ${origin}/sitemap.xml`,
+      ""
+    ].join("\n")
+  );
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const origin = siteOrigin(req);
+  const pages = [
+    "/",
+    "/signup.html",
+    "/login.html",
+    "/about.html",
+    "/contact.html",
+    "/support.html",
+    "/privacy.html",
+    "/terms.html",
+    "/refunds.html",
+    "/changelog.html",
+    "/status.html",
+    "/forgot-password.html",
+    "/demo"
+  ];
+  const urls = pages
+    .map((page) => `  <url><loc>${origin}${page === "/" ? "/" : page}</loc></url>`)
+    .join("\n");
+  res.type("application/xml").send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+});
+
+app.get("/favicon.ico", (req, res) => {
+  res.redirect(302, "/favicon.png");
+});
+
+// Account pages are private. Logged-out visitors go to login instead of loading
+// a broken dashboard shell. /demo and /demo/* stay public so the sample
+// dashboard (and later demo sub-pages) keep working without a session.
+const PROTECTED_HTML_PAGES = new Set([
+  "/index.html",
+  "/settings.html",
+  "/get-reviews.html",
+  "/recap.html",
+  "/report.html",
+  "/admin-overview.html",
+  "/admin-customer.html",
+  "/admin-chats.html",
+  "/google-pending.html"
+]);
+app.use((req, res, next) => {
+  if (PROTECTED_HTML_PAGES.has(req.path) && !(req.session && req.session.businessId)) {
+    return res.redirect("/login.html");
+  }
+  next();
 });
 
 app.use(express.static(path.join(__dirname, "public"), {
@@ -1670,6 +1740,12 @@ app.get("/api/review-link", requireLogin, async (req, res) => {
   });
 });
 
+// Sample review links from the public demo should land on the demo dashboard,
+// not a 404. Keep this ahead of /r/:id so "demo" is never treated as a business id.
+app.get("/r/demo", (req, res) => {
+  res.redirect(302, "/demo");
+});
+
 // Public: this is what the QR code points at. Counts the scan, then sends the customer to Google.
 app.get("/r/:id", (req, res) => {
   if (String(req.params.id) === "demo") {
@@ -2146,6 +2222,9 @@ app.post("/api/demo-clear", requireLogin, requireActive, (req, res) => {
 
 // Catch-all 404 - must stay at the very bottom, after every other route.
 app.use((req, res) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ error: "Not found" });
+  }
   res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
 });
 
