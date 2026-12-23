@@ -15,7 +15,9 @@ function showToast(message, type) {
 
   const toast = document.createElement('div');
   toast.style.cssText = 'display:flex; align-items:center; gap:8px; background:' + bg + '; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; font-family:"IBM Plex Sans",-apple-system,sans-serif; opacity:0; transform:translateY(-8px); transition:opacity 0.25s ease, transform 0.25s ease; box-shadow:0 4px 14px rgba(0,0,0,0.18);';
-  toast.innerHTML = icon + '<span>' + message + '</span>';
+  const safeMessage = String(message == null ? '' : message)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  toast.innerHTML = icon + '<span>' + safeMessage + '</span>';
   layer.appendChild(toast);
 
   requestAnimationFrame(() => {
@@ -30,6 +32,14 @@ function showToast(message, type) {
 }
 
 function showSessionExpired() {
+  try {
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && /^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k)) keys.push(k);
+    }
+    keys.forEach(function (key) { localStorage.removeItem(key); });
+  } catch (e) {}
   document.body.innerHTML =
     '<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:#F5F6F2; text-align:center; font-family:\'IBM Plex Sans\',-apple-system,sans-serif; color:#14213D; padding:24px;">' +
     '<div style="max-width:360px;">' +

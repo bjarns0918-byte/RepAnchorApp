@@ -507,7 +507,21 @@ function emptyState(art, title, body) {
 }
 
 let currentBusinessName = "";
+let currentBusinessId = "";
 let lastStatus = null;
+
+function cacheKey(kind) {
+  return currentBusinessId ? `repanchor_${kind}_${currentBusinessId}` : `repanchor_${kind}`;
+}
+
+function clearDashboardCache() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && /^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k)) keys.push(k);
+  }
+  keys.forEach((k) => localStorage.removeItem(k));
+}
 
 function timeAgo(isoString) {
   if (!isoString) return null;
@@ -527,10 +541,12 @@ let currentIsAdmin = false;
 async function loadMe() {
   const res = await fetch('/api/me').then(r => r.json());
   if (!res.ok) {
+    clearDashboardCache();
     showSessionExpired();
     return null;
   }
   currentBusinessName = res.businessName;
+  currentBusinessId = res.id || "";
   currentIsStaff = !!res.isStaff;
   currentIsAdmin = !!res.isAdmin;
   document.getElementById('bizNameHeader').textContent = res.businessName;
@@ -539,7 +555,7 @@ async function loadMe() {
   document.getElementById('adminOverviewLink').style.display = res.isAdmin ? 'inline-block' : 'none';
   document.getElementById('impersonationBanner').style.display = res.isImpersonating ? 'block' : 'none';
 
-  if (res.subscriptionStatus !== 'active' && !res.isAdmin) {
+  if (res.subscriptionStatus !== 'active' && res.subscriptionStatus !== 'past_due' && !res.isAdmin) {
     document.getElementById('paymentPanel').style.display = 'block';
     document.getElementById('mainContent').style.display = 'none';
   } else {
@@ -593,7 +609,16 @@ function avatarHtml(name) {
   let hash = 0;
   for (let i = 0; i < n.length; i++) hash = n.charCodeAt(i) + ((hash << 5) - hash);
   const color = AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-  return `<span class="avatar" style="background:${color};">${initials}</span>`;
+  return `<span class="avatar" style="background:${color};">${escapeHtml(initials)}</span>`;
+}
+
+function escapeHtml(text) {
+  return String(text == null ? '' : text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function starIconsHtml(count) {
@@ -658,7 +683,7 @@ async function loadReviews() {
   // Show last-known data instantly instead of a skeleton flash, then quietly
   // refresh with real data once it arrives - makes the dashboard feel
   // instant on repeat visits instead of reloading from blank every time.
-  const cachedReviews = localStorage.getItem('repanchor_cached_reviews');
+  const cachedReviews = localStorage.getItem(cacheKey('cached_reviews'));
   if (cachedReviews) {
     try {
       allReviews = JSON.parse(cachedReviews);
@@ -677,12 +702,12 @@ async function loadReviews() {
   previewPanel.style.display = (currentIsAdmin || !googleConnected) ? 'block' : 'none';
 
   allReviews = Array.isArray(reviews) ? reviews : [];
-  localStorage.setItem('repanchor_cached_reviews', JSON.stringify(allReviews));
+  localStorage.setItem(cacheKey('cached_reviews'), JSON.stringify(allReviews));
   renderStats();
   const pendingCount = allReviews.filter(r => r.status === 'pending_approval').length;
   updatePendingCount(pendingCount);
 
-  const lastVisitKey = 'repanchor_last_visited_reviews';
+  const lastVisitKey = cacheKey('last_visited_reviews');
   previousReviewsVisit = localStorage.getItem(lastVisitKey);
   localStorage.setItem(lastVisitKey, new Date().toISOString());
 
@@ -754,7 +779,7 @@ function renderFilteredReviews() {
     const head = `
       <div class="review-head">
         ${avatarHtml(reviewerName)}
-        <span class="meta">${starIconsHtml(stars)} &middot; ${reviewerName}${timeStamp ? ` &middot; ${timeStamp}` : ''}${r.locationTitle && lastStatus && lastStatus.locationCount > 1 ? ` &middot; ${String(r.locationTitle).replace(/</g, '&lt;')}` : ''}</span>
+        <span class="meta">${starIconsHtml(stars)} &middot; ${escapeHtml(reviewerName)}${timeStamp ? ` &middot; ${escapeHtml(timeStamp)}` : ''}${r.locationTitle && lastStatus && lastStatus.locationCount > 1 ? ` &middot; ${escapeHtml(r.locationTitle)}` : ''}</span>
         ${isNew ? '<span class="new-pill">New</span>' : ''}
       </div>
     `;
@@ -762,9 +787,9 @@ function renderFilteredReviews() {
       return `
         <div class="review-card">
           ${head}
-          <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+          <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge posted">Auto-posted</span>
-          <p class="reply-text" style="margin-top:8px;">${(r.postedReply || '').replace(/</g, '&lt;')}</p>
+          <p class="reply-text" style="margin-top:8px;">${escapeHtml(r.postedReply || '')}</p>
         </div>
       `;
     }
@@ -772,15 +797,15 @@ function renderFilteredReviews() {
       return `
         <div class="review-card">
           ${head}
-          <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+          <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge pending">Needs your approval</span>
           ${heldNoteHtml(r.heldReason)}
           ${(r.draftReplies || []).map((opt, i) => `
             <div class="reply-opt">
-              <textarea class="reply-edit" aria-label="Reply to ${escapeText(r.reviewer || 'a customer')}, option ${i + 1}" data-review-id="${r.reviewId}" data-opt-index="${i}" maxlength="4096">${opt.replace(/</g, '&lt;')}</textarea>
+              <textarea class="reply-edit" aria-label="Reply to ${escapeHtml(r.reviewer || 'a customer')}, option ${i + 1}" data-review-id="${escapeHtml(r.reviewId)}" data-opt-index="${i}" maxlength="4096">${escapeHtml(opt)}</textarea>
               <div class="char-count" data-char-count>${opt.length} / 4096</div>
               <button class="small secondary" data-copy-live="1">Copy</button>
-              <button class="small" data-post-live="${r.reviewId}" data-demo="${r.isDemo ? '1' : '0'}">Post this reply</button>
+              <button class="small" data-post-live="${escapeHtml(r.reviewId)}" data-demo="${r.isDemo ? '1' : '0'}">Post this reply</button>
             </div>
           `).join('')}
         </div>
@@ -789,7 +814,7 @@ function renderFilteredReviews() {
     return `
       <div class="review-card">
         ${head}
-        <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+        <p class="orig">"${escapeHtml(r.comment || '')}"</p>
         <p class="empty">No draft yet.</p>
       </div>
     `;
@@ -874,6 +899,7 @@ document.getElementById('stopImpersonatingBtn').addEventListener('click', async 
 document.getElementById('logoutLink').addEventListener('click', async (e) => {
   e.preventDefault();
   await fetch('/api/logout', { method: 'POST' });
+  clearDashboardCache();
   window.location.href = '/';
 });
 
@@ -982,11 +1008,11 @@ function renderChart(history) {
 
   const dots = points.map(p => `
     <circle class="chart-point" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--gold)" stroke="#fff" stroke-width="1.5">
-      <title>${p.label}: ${p.avgRating} ★ (${p.reviewCount} reviews)</title>
+      <title>${escapeHtml(p.label)}: ${escapeHtml(p.avgRating)} ★ (${escapeHtml(p.reviewCount)} reviews)</title>
     </circle>
   `).join('');
 
-  const labels = points.map(p => `<text x="${p.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="var(--muted)">${p.label.replace('Month ', 'M')}</text>`).join('');
+  const labels = points.map(p => `<text x="${p.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="var(--muted)">${escapeHtml(String(p.label || '').replace('Month ', 'M').replace('Preview ', 'P'))}</text>`).join('');
 
   out.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${gridLines}<path d="${pathD}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }
@@ -1019,7 +1045,7 @@ function renderThemes(themeHistory) {
     }
     return `
       <div class="theme-item">
-        <span class="theme-name"><span class="theme-dot ${t.sentiment}"></span>${t.theme}</span>
+        <span class="theme-name"><span class="theme-dot ${t.sentiment === 'negative' ? 'negative' : 'positive'}"></span>${escapeHtml(t.theme)}</span>
         ${trendHtml}
       </div>
     `;
@@ -1035,7 +1061,7 @@ function heldNoteHtml(reason) {
 }
 
 function escapeText(text) {
-  return String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escapeHtml(text);
 }
 
 function renderMentions(mentions) {
@@ -1047,7 +1073,7 @@ function renderMentions(mentions) {
   const section = (title, items) => items && items.length
     ? `<p class="digest-label" style="margin:10px 0 6px;">${title}</p>` + items.map(m => `
         <div class="theme-item">
-          <span class="theme-name"><span class="theme-dot ${m.sentiment}"></span>${escapeText(m.name)}</span>
+          <span class="theme-name"><span class="theme-dot ${m.sentiment === 'negative' ? 'negative' : 'positive'}"></span>${escapeText(m.name)}</span>
           <span class="theme-trend" style="color:var(--muted);">${m.mentions} mention${m.mentions === 1 ? '' : 's'}</span>
         </div>`).join('')
     : '';
@@ -1191,7 +1217,7 @@ async function loadBenchmark() {
 }
 
 async function loadRatingHistory() {
-  const cachedHistory = localStorage.getItem('repanchor_cached_history');
+  const cachedHistory = localStorage.getItem(cacheKey('cached_history'));
   if (cachedHistory) {
     try {
       const parsed = JSON.parse(cachedHistory);
@@ -1208,7 +1234,7 @@ async function loadRatingHistory() {
 
   const res = await fetch('/api/rating-history').then(r => r.json());
   if (res.ok) {
-    localStorage.setItem('repanchor_cached_history', JSON.stringify({ history: res.history, themeHistory: res.themeHistory }));
+    localStorage.setItem(cacheKey('cached_history'), JSON.stringify({ history: res.history, themeHistory: res.themeHistory }));
     renderChart(res.history);
     renderThemes(res.themeHistory);
     renderMentions(res.latestMentions);
@@ -1254,7 +1280,7 @@ async function loadRatingHistory() {
   document.getElementById('initialLoader').style.display = 'none';
   const pageWrap = document.getElementById('pageWrap');
   if (pageWrap) pageWrap.style.display = 'block';
-  if (me && (me.subscriptionStatus === 'active' || me.isAdmin)) {
+  if (me && (me.subscriptionStatus === 'active' || me.subscriptionStatus === 'past_due' || me.isAdmin)) {
     loadStatus();
     loadReviews();
     loadRatingHistory();

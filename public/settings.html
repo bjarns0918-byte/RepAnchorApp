@@ -474,14 +474,15 @@ async function loadTeam() {
   const res = await fetch('/api/team').then(r => r.json());
   if (!res.ok) return;
   const list = document.getElementById('teamList');
+  const escapeHtml = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   if (res.members.length === 0) {
     list.innerHTML = '<p style="font-size:13px; color:var(--muted);">No team members yet.</p>';
     return;
   }
   list.innerHTML = res.members.map(m => `
     <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px;">
-      <span>${m.email}</span>
-      <button type="button" class="small secondary" data-remove="${m.id}">Remove</button>
+      <span>${escapeHtml(m.email)}</span>
+      <button type="button" class="small secondary" data-remove="${escapeHtml(m.id)}">Remove</button>
     </div>
   `).join('');
   list.querySelectorAll('[data-remove]').forEach(btn => {
@@ -747,8 +748,7 @@ document.getElementById('startTwoFactorBtn').addEventListener('click', async () 
     return;
   }
 
-  document.getElementById('twoFactorQr').src =
-    'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(res.otpauthUri);
+  document.getElementById('twoFactorQr').src = res.qrDataUrl || '';
   document.getElementById('twoFactorManualSecret').textContent = 'Manual entry code: ' + res.secret;
   document.getElementById('twoFactorOff').style.display = 'none';
   document.getElementById('twoFactorSetupStep').style.display = 'block';

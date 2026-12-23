@@ -68,8 +68,8 @@
 
   // Keep demo data out of the browser cache the real dashboard uses.
   var origGet = Storage.prototype.getItem, origSet = Storage.prototype.setItem;
-  Storage.prototype.getItem = function (k) { return /^repanchor_(cached|last_visited)/.test(k) ? null : origGet.call(this, k); };
-  Storage.prototype.setItem = function (k, v) { if (/^repanchor_(cached|last_visited)/.test(k)) return; return origSet.call(this, k, v); };
+  Storage.prototype.getItem = function (k) { return /^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k) ? null : origGet.call(this, k); };
+  Storage.prototype.setItem = function (k, v) { if (/^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k)) return; return origSet.call(this, k, v); };
 
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.createElement('div');
