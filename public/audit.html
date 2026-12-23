@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Google Review Audit for Restaurants — RepAnchor</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Run a free, ungated Google review audit for your restaurant. See the cost of unanswered reviews, a response-rate benchmark, and sample RepAnchor replies.">
+<link rel="canonical" href="__ORIGIN__/audit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepAnchor">
+<meta property="og:title" content="Free Google Review Audit for Restaurants — RepAnchor">
+<meta property="og:description" content="Enter your restaurant name and city for an instant Google review reply audit, sample replies, and a clear next step.">
+<meta property="og:image" content="__ORIGIN__/og-image.png">
+<meta property="og:url" content="__ORIGIN__/audit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Google Review Audit for Restaurants — RepAnchor">
+<meta name="twitter:description" content="Enter your restaurant name and city for an instant Google review reply audit, sample replies, and a clear next step.">
+<meta name="twitter:image" content="__ORIGIN__/og-image.png">
+<!-- JSON_LD -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/marketing.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="top-accent"></div>
+<header class="container">
+  <nav aria-label="Primary">
+    <a class="brand-mark" href="/">
+      <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="17" cy="17" r="16" fill="#14213D"/>
+        <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
+        <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>RepAnchor</span>
+    </a>
+    <div class="nav-links">
+      <a href="/audit" class="login">Free audit</a>
+      <a href="/compare" class="login">Compare</a>
+      <a href="/login.html" class="login">Log in</a>
+      <a href="/signup.html" class="btn" data-trial-cta>Start free trial</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="container marketing-main">
+  <p class="section-label">Free tool</p>
+  <h1>See what unanswered Google reviews are costing your restaurant.</h1>
+  <p class="lead">Enter your restaurant name and city. No email wall. You'll get a rating snapshot, an unanswered-review estimate, a response-rate benchmark, and sample replies in the RepAnchor style.</p>
+
+  <form class="panel" id="auditForm">
+    <div class="audit-form">
+      <div>
+        <label for="restaurantName">Restaurant name</label>
+        <input id="restaurantName" name="restaurantName" maxlength="80" placeholder="Harbor &amp; Rye" required>
+      </div>
+      <div>
+        <label for="city">City</label>
+        <input id="city" name="city" maxlength="80" placeholder="River Forest, IL" required>
+      </div>
+      <button class="btn" type="submit" id="auditBtn">Run free audit</button>
+    </div>
+    <div class="form-actions">
+      <button class="btn secondary" type="button" id="sampleBtn">Try a sample restaurant</button>
+    </div>
+    <p class="hint">The sample uses Harbor &amp; Rye in River Forest, IL so you can see the report before looking up a real listing.</p>
+    <div class="error" id="auditError"></div>
+  </form>
+
+  <section id="auditResults" hidden>
+    <h2 id="resultTitle">Your audit</h2>
+    <p class="hint" id="resultDisclaimer"></p>
+    <div class="stats">
+      <div class="stat"><div class="num" id="statRating">—</div><div class="label">Google rating snapshot</div></div>
+      <div class="stat"><div class="num" id="statUnanswered">—</div><div class="label">Estimated unanswered reviews</div></div>
+      <div class="stat"><div class="num" id="statHours">—</div><div class="label">Hours a month spent catching up</div></div>
+    </div>
+    <div class="result-card">
+      <h2 style="margin-top:0;">Response-rate benchmark</h2>
+      <p id="benchmarkText"></p>
+      <p class="hint" id="impactNote"></p>
+    </div>
+    <h2>Sample replies in your restaurant's name</h2>
+    <p class="hint">4–5★ replies can auto-post. 1–3★ reviews get two drafts and wait for one-tap approval.</p>
+    <div id="replyList"></div>
+    <div class="cta-row">
+      <a class="btn" href="/signup.html" data-trial-cta>Start your 7-day free trial</a>
+      <a class="btn secondary" href="/#pricing">See pricing</a>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item">
+      <h3>Do I need to enter an email to see the audit?</h3>
+      <p>No. The Google review audit is free and ungated. Enter a restaurant name and city, or try the sample restaurant.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does this read my private Google Business Profile?</h3>
+      <p>No. The audit uses public listing details when Google lookup is available, then shows sample replies. Connecting Google happens after you start RepAnchor.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What happens after the audit?</h3>
+      <p>You can start a 7-day free trial. RepAnchor is $40/month or $455/year, setup takes about 5 minutes, and you can cancel anytime.</p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer-extended">
+  <div class="footer-extended-inner">
+    <div class="footer-col">
+      <p class="footer-col-title">Product</p>
+      <a href="/audit">Free Google review audit</a>
+      <a href="/compare">Compare</a>
+      <a href="/#pricing">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-col-title">Company</p>
+      <a href="/referrals">Referrals</a>
+      <a href="/partners">Partners</a>
+      <a href="/about.html">About</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-col-title">Legal</p>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </div>
+  <div class="footer-extended-bottom">&copy; 2026 RepAnchor</div>
+</footer>
+<script>
+function escapeHtml(text) {
+  return String(text == null ? "" : text)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function showError(msg) {
+  var box = document.getElementById("auditError");
+  box.textContent = msg;
+  box.style.display = "block";
+}
+function renderReply(item, pending) {
+  return '<div class="reply-card">' +
+    '<p class="orig">"' + escapeHtml(item.comment) + '" — ' + escapeHtml(item.reviewer) + ', ' + escapeHtml(item.stars) + '★</p>' +
+    '<span class="badge ' + (pending ? "pending" : "posted") + '">' + escapeHtml(item.status) + '</span>' +
+    '<p>' + escapeHtml(item.reply) + '</p></div>';
+}
+async function runAudit(payload) {
+  var btn = document.getElementById("auditBtn");
+  var sampleBtn = document.getElementById("sampleBtn");
+  document.getElementById("auditError").style.display = "none";
+  btn.disabled = true;
+  sampleBtn.disabled = true;
+  btn.textContent = "Running audit...";
+  try {
+    var res = await fetch("/api/public/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+    if (!res.ok) {
+      showError(res.error || "Couldn't run that audit. Please try again.");
+      return;
+    }
+    document.getElementById("auditResults").hidden = false;
+    document.getElementById("resultTitle").textContent = res.restaurant.name + " · " + res.restaurant.city;
+    document.getElementById("resultDisclaimer").textContent = res.disclaimer;
+    document.getElementById("statRating").textContent = res.restaurant.rating == null ? "n/a" : (res.restaurant.rating + "★");
+    document.getElementById("statUnanswered").textContent = String(res.impact.unansweredEstimate);
+    document.getElementById("statHours").textContent = String(res.impact.monthlyHours);
+    document.getElementById("benchmarkText").textContent = res.benchmark.summary + " Typical independent restaurants answer " + res.benchmark.typicalResponseRate + " of Google reviews. The useful target is " + res.benchmark.targetResponseRate + ".";
+    document.getElementById("impactNote").textContent = res.impact.note;
+    var html = renderReply(res.replies.autoPosted, false);
+    (res.replies.approvalDrafts || []).forEach(function (d) { html += renderReply(d, true); });
+    document.getElementById("replyList").innerHTML = html;
+    document.getElementById("auditResults").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    showError("Couldn't run that audit. Please try again.");
+  } finally {
+    btn.disabled = false;
+    sampleBtn.disabled = false;
+    btn.textContent = "Run free audit";
+  }
+}
+document.getElementById("auditForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  runAudit({
+    restaurantName: document.getElementById("restaurantName").value.trim(),
+    city: document.getElementById("city").value.trim()
+  });
+});
+document.getElementById("sampleBtn").addEventListener("click", function () {
+  document.getElementById("restaurantName").value = "Harbor & Rye";
+  document.getElementById("city").value = "River Forest, IL";
+  runAudit({ sample: true });
+});
+</script>
+<script src="/marketing.js" defer></script>
+<script src="/cookie-consent.js"></script>
+<script src="/support-chat.js" defer></script>
+</body>
+</html>

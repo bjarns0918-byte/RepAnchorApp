@@ -92,6 +92,7 @@
     '/api/2fa/status': { ok: true, enabled: false },
     '/api/refund-eligibility': { ok: true, eligible: false },
     '/api/locations': { ok: true, connected: true, locations: [ { locationId: 'demo', title: 'Demo Restaurant', selected: true } ] },
+    '/api/referrals': { ok: true, code: 'DEMOCODE', link: '/signup.html?ref=DEMOCODE', referrals: [] },
     // Your results
     '/api/report': { ok: true, generatedAt: new Date(now).toISOString(),
       mentions: { people: [ { name: 'Maria', sentiment: 'positive', mentions: 4 }, { name: 'Dev', sentiment: 'positive', mentions: 2 } ], dishes: [ { name: 'Margherita', sentiment: 'positive', mentions: 6 }, { name: 'Garlic knots', sentiment: 'positive', mentions: 4 } ] },
