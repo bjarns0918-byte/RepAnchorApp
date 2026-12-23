@@ -17,7 +17,7 @@
   var ANCHOR = '<svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><line x1="12" y1="7.2" x2="12" y2="20.5"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><path d="M4.5 14c0 4.2 3.2 6.5 7.5 6.5s7.5-2.3 7.5-6.5"/></svg>';
 
   var css = '\
-#rc-btn,#rc-close,#rc-send,#rc-human,#rc-panel button,#rc-panel input,#rc-panel textarea{box-sizing:border-box}\
+#rc-btn,#rc-close,#rc-send,#rc-human,#rc-submit,#rc-panel button,#rc-panel input,#rc-panel textarea,#rc-panel .rc-chip{box-sizing:border-box;width:auto;max-width:none;min-width:0;min-height:0}\
 #rc-btn{position:fixed!important;right:18px!important;left:auto!important;bottom:18px;z-index:10001;width:auto!important;max-width:none!important;background:#14213D!important;color:#fff!important;border:none!important;border-radius:999px!important;padding:12px 18px 12px 14px!important;font:600 14px "IBM Plex Sans",system-ui,sans-serif!important;cursor:pointer;box-shadow:0 6px 18px rgba(20,33,61,.32),0 1px 3px rgba(20,33,61,.2);display:flex!important;align-items:center;gap:9px;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease,bottom .18s ease}\
 body.rc-help-pad{padding-bottom:96px}\
 #rc-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.38)}\
@@ -31,9 +31,9 @@ body.rc-help-pad{padding-bottom:96px}\
 .rc-logo svg{width:22px;height:22px}\
 #rc-head .rc-t{flex:1;min-width:0}\
 #rc-head b{display:block;font-size:15px;line-height:1.2}\
-#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px}\
-.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22)}\
-#rc-close{background:none!important;border:none!important;color:#fff!important;font-size:26px!important;line-height:1;cursor:pointer;padding:2px 8px!important;border-radius:8px;width:auto!important}\
+#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px;white-space:nowrap}\
+.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22);flex:none}\
+#rc-close{background:none!important;border:none!important;color:#fff!important;font-size:26px!important;line-height:1;cursor:pointer;padding:2px 8px!important;border-radius:8px;width:auto!important;flex:none}\
 #rc-close:hover{background:#1d2e52}\
 #rc-msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F5F6F2;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}\
 .rc-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:rc-in .22s ease}\
@@ -64,14 +64,14 @@ body.rc-help-pad{padding-bottom:96px}\
 #rc-row{display:flex;gap:7px;align-items:center}\
 #rc-in{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:999px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s}\
 #rc-in:focus{border-color:#E8A33D;box-shadow:0 0 0 3px rgba(232,163,61,.2)}\
-#rc-send{background:#14213D!important;color:#fff!important;border:none!important;border-radius:50%!important;width:40px!important;height:40px!important;padding:0!important;cursor:pointer;display:flex!important;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
+#rc-panel #rc-send,#rc-send{background:#14213D!important;color:#fff!important;border:none!important;border-radius:50%!important;width:40px!important;height:40px!important;padding:0!important;cursor:pointer;display:flex!important;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
 #rc-send:hover{background:#1d2e52;transform:scale(1.05)}\
 #rc-send:disabled{opacity:.45;cursor:default;transform:none}\
 #rc-send svg{width:18px;height:18px}\
 #rc-human{background:none!important;border:none!important;color:#5B6472!important;font:12px inherit!important;text-decoration:underline;cursor:pointer;padding:7px 2px 0!important;width:auto!important}\
 #rc-form{display:none;padding:8px 2px 0}\
 #rc-form input,#rc-form textarea{width:100%;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:10px;padding:9px 11px;margin:0 0 6px;box-sizing:border-box}\
-#rc-form button{background:#14213D!important;color:#fff!important;border:none!important;border-radius:999px!important;padding:9px 16px!important;font:600 13px inherit!important;cursor:pointer;width:auto!important}\
+#rc-form button,#rc-submit{background:#14213D!important;color:#fff!important;border:none!important;border-radius:999px!important;padding:9px 16px!important;font:600 13px inherit!important;cursor:pointer;width:auto!important}\
 .rc-note{font-size:11px;color:#8A93A3;margin:7px 2px 0;text-align:center}\
 @media print{#rc-btn,#rc-panel{display:none!important}}\
 @media(max-width:520px){\

@@ -36,6 +36,11 @@
     { themes: [ { theme: 'Fast service', sentiment: 'positive', mentions: 5 }, { theme: 'Crust quality', sentiment: 'positive', mentions: 4 }, { theme: 'Wait times', sentiment: 'negative', mentions: 4 }, { theme: 'Friendly staff', sentiment: 'positive', mentions: 3 } ] },
     { themes: [ { theme: 'Fast service', sentiment: 'positive', mentions: 7 }, { theme: 'Crust quality', sentiment: 'positive', mentions: 6 }, { theme: 'Wait times', sentiment: 'negative', mentions: 2 }, { theme: 'Friendly staff', sentiment: 'positive', mentions: 5 }, { theme: 'Parking', sentiment: 'negative', mentions: 2 } ] }
   ];
+  var competitors = [
+    { placeId: 'demo-a', name: 'Sample Competitor A', address: 'Sample address', rating: 4.4, count: 312 },
+    { placeId: 'demo-b', name: 'Sample Competitor B', address: 'Sample address', rating: 4.1, count: 188 },
+    { placeId: 'demo-c', name: 'Sample Competitor C', address: 'Sample address', rating: 4.7, count: 96 }
+  ];
   var API = {
     '/api/me': { ok: true, id: 'demo', email: 'demo@example.com', businessName: "Demo Restaurant", isAdmin: false, isStaff: false, subscriptionStatus: 'active' },
     '/api/status': { googleConnected: true, locationId: 'demo', locationCount: 1, subscriptionStatus: 'active', isAdmin: false, businessName: "Demo Restaurant", lastSyncedAt: new Date(now - 6 * 60000).toISOString(), settingsReviewed: true },
@@ -43,7 +48,6 @@
       latestMentions: { people: [ { name: 'Maria', sentiment: 'positive', mentions: 4 }, { name: 'Dev', sentiment: 'positive', mentions: 2 } ], dishes: [ { name: 'Margherita', sentiment: 'positive', mentions: 6 }, { name: 'Garlic knots', sentiment: 'positive', mentions: 4 } ] },
       latestDigest: { strengths: 'Guests keep praising the crust and how fast orders come out. Maria is named in four reviews, and the margherita is the most mentioned dish.', improvements: 'Waits on busy Friday nights came up twice, and two guests mentioned parking. A quick text update when a table is running late could turn those 2 and 3 star reviews around.' } },
     '/api/benchmark': { ok: true, configured: true, available: true, enough: true, area: 'River Forest, IL', yourRating: 4.6, comparison: { diff: 0.3, percentile: 78 }, stats: { avgRating: 4.3, medianReviewCount: 96, n: 24 } },
-    '/api/competitors': { ok: true, available: true, max: 5, yourRating: 4.6, competitors: [ { placeId: 'demo-a', name: 'Sample Competitor A', address: 'Sample address', rating: 4.4, count: 312 }, { placeId: 'demo-b', name: 'Sample Competitor B', address: 'Sample address', rating: 4.1, count: 188 }, { placeId: 'demo-c', name: 'Sample Competitor C', address: 'Sample address', rating: 4.7, count: 96 } ] },
     '/api/reviews': null,
     // Settings (read-only preview)
     '/api/settings': { ok: true, businessName: 'Demo Restaurant', replyTone: 'warm and casual', phone: '', email: 'demo@example.com', notifyUrgentReviews: true, digestFrequency: 'monthly', replySignOff: 'The Demo Restaurant team', replyAlwaysUse: '', replyNeverUse: '', noCompensation: true, approvalMode: 'auto', benchmarkArea: 'River Forest, IL', reviewLinkOverride: '' },
@@ -73,17 +77,52 @@
   var DEMO_MSG = 'Preview only. Saving changes is available in your RepAnchor account.';
   var waitlistMode = null; // null until /api/public/config answers
   function ctaLabel() { return waitlistMode === false ? 'Start your free trial' : 'Join the waitlist'; }
+  function interceptMsg() {
+    return waitlistMode === false
+      ? 'That part needs an account. Start a free trial to try it.'
+      : 'That part needs an account. Join the waitlist to try it.';
+  }
+  function demoMsg() {
+    return waitlistMode === false
+      ? 'This is a demo with sample data. Start your free trial to use it on your own reviews.'
+      : 'This is a demo with sample data. Join the waitlist to use it on your own reviews.';
+  }
   var realFetch = window.fetch.bind(window);
+  var configReady = realFetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    waitlistMode = !!(cfg && cfg.waitlistMode);
+    return waitlistMode;
+  }).catch(function () { waitlistMode = true; return true; });
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var path = url.split('?')[0];
+    if (path.indexOf('http') === 0) {
+      try { path = new URL(path).pathname; } catch (e) {}
+    }
     if (path.indexOf('/api/') !== 0) return realFetch(input, init);
+    if (path === '/api/public/config') return realFetch(input, init);
     if (path === '/api/reviews') return json(reviews);
     if (path === '/api/post-reply' || path === '/api/demo-post-reply') {
       try {
         var b = JSON.parse(init.body);
         reviews.forEach(function (r) { if (r.reviewId === b.reviewId) { r.status = 'posted'; r.postedReply = b.replyText; r.postedAt = new Date().toISOString(); r.postedBy = 'owner'; } });
       } catch (e) {}
+      return json({ ok: true });
+    }
+    if (path === '/api/competitors') {
+      return json({ ok: true, available: true, max: 5, yourRating: 4.6, competitors: competitors.slice() });
+    }
+    if (path === '/api/competitors/remove') {
+      var removedName = '';
+      try {
+        var removeBody = JSON.parse((init && init.body) || '{}');
+        competitors = competitors.filter(function (c) {
+          if (c.placeId === removeBody.placeId) { removedName = c.name; return false; }
+          return true;
+        });
+      } catch (e) {}
+      if (typeof showToast === 'function') {
+        showToast(removedName ? ('Removed ' + removedName + ' from this demo.') : 'Removed that sample competitor from this demo.');
+      }
       return json({ ok: true });
     }
     if (path.indexOf('/api/support-') === 0) return realFetch(input, init); // the help chat is real, so visitors can ask questions
@@ -95,7 +134,7 @@
     if (path === '/api/sync-now' || path === '/api/digest-now') return json({ ok: true });
     if (path === '/api/review-link') return json({ ok: true, businessName: 'Demo Restaurant', hasLink: true, shortUrl: location.origin + '/r/demo', qrSvg: DEMO_QR, scans: 42, connected: true });
     if (path === '/api/settings/preview-reply') return json({ ok: true, sampleReview: 'The crust was perfect and the staff were so friendly.', reply: "Thanks so much for coming in! Glad the crust hit the mark, and I'll make sure the crew sees this. Hope to have you back soon." });
-    return json({ ok: false, error: DEMO_MSG });
+    return json({ ok: false, error: demoMsg() });
   };
 
   // Keep demo data out of the browser cache the real dashboard uses.
@@ -125,8 +164,21 @@
     }).catch(function () { waitlistMode = true; });
   }
 
+  function applyBannerCopy(bar) {
+    var cta = bar.querySelector('a');
+    if (cta) cta.textContent = ctaLabel();
+  }
+
+  function applyDemoOffsets(bar) {
+    var height = Math.ceil(bar.getBoundingClientRect().height) || 48;
+    var panel = document.getElementById('reviewsPanel');
+    if (panel) panel.style.scrollMarginTop = (height + 12) + 'px';
+    document.documentElement.style.scrollPaddingTop = (height + 8) + 'px';
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.createElement('div');
+    bar.id = 'demoBanner';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Demo notice');
     bar.style.cssText = 'position:sticky; top:0; z-index:1001; background:#E8A33D; color:#14213D; text-align:center; font:600 13px "IBM Plex Sans",-apple-system,sans-serif; padding:9px 14px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:center;';
@@ -148,6 +200,12 @@
       bar.appendChild(back);
     }
     document.body.insertBefore(bar, document.body.firstChild);
+    applyDemoOffsets(bar);
+    window.addEventListener('resize', function () { applyDemoOffsets(bar); });
+    configReady.then(function () {
+      applyBannerCopy(bar);
+      applyDemoOffsets(bar);
+    });
 
     rewriteLinks(document);
     // Pages add links later (for example inside rendered panels), so keep rewriting them.
@@ -165,7 +223,7 @@
       if (a.id === 'logoutLink' || /^\/(admin|auth|api\/)/.test(h)) {
         e.preventDefault();
         e.stopPropagation();
-        if (typeof showToast === 'function') showToast('Preview only. This is available in your RepAnchor account.');
+        if (typeof showToast === 'function') showToast(interceptMsg());
       }
     }, true);
 

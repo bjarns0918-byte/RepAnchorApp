@@ -1,3 +1,13 @@
+function toastTopOffset() {
+  var top = 20;
+  var banner = document.getElementById('demoBanner') || document.querySelector('[aria-label="Demo notice"]');
+  if (banner) {
+    var rect = banner.getBoundingClientRect();
+    if (rect.bottom > 0) top = Math.max(top, Math.ceil(rect.bottom) + 12);
+  }
+  return top;
+}
+
 function showToast(message, type) {
   type = type || 'success';
   if (type === 'error') message = friendlyError(message);
@@ -5,9 +15,10 @@ function showToast(message, type) {
   if (!layer) {
     layer = document.createElement('div');
     layer.id = 'toastLayer';
-    layer.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none;';
+    layer.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 24px);';
     document.body.appendChild(layer);
   }
+  layer.style.top = toastTopOffset() + 'px';
   const bg = type === 'error' ? '#C23B3B' : '#14213D';
   const icon = type === 'error'
     ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 16h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.6"/></svg>'
