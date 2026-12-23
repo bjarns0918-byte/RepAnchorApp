@@ -28,10 +28,10 @@
 <style>
   :root {
     --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
-    --gold: #E8A33D; --gold-light: #FBF0DC;
+    --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
-    --coral: #C23B3B; --coral-light: #FBE7E5;
-    --muted: #5B6472;
+    --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
+    --muted: #5B6472; --control: #8A9099;
   }
   * { box-sizing: border-box; }
   body {
@@ -57,14 +57,14 @@
     .nav-links { gap: 10px; }
     .nav-links .btn { padding: 9px 14px; font-size: 13px; }
   }
-  .nav-links a.login { font-size: 14px; color: var(--ink); font-weight: 600; }
-  .btn { display: inline-block; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 20px; background: var(--ink); color: #fff; }
+  .nav-links a.login { font-size: 14px; color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; padding: 8px 4px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 20px; background: var(--ink); color: #fff; min-height: 44px; }
   .btn:hover { background: #0d1730; }
-  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--control); }
 
   .closing-cta { background: var(--ink); color: #fff; text-align: center; padding: 70px 24px; }
   .closing-cta h2 { font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 700; margin: 0 0 10px; }
-  .closing-cta p { font-size: 15px; color: rgba(255,255,255,0.7); margin: 0 0 28px; }
+  .closing-cta p { font-size: 15px; color: rgba(255,255,255,0.7); margin: 0 auto 28px; max-width: 68ch; }
   .closing-cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .closing-cta-btn { background: var(--gold); color: var(--ink); padding: 13px 26px; font-size: 15px; }
   .btn.closing-cta-btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 13px 26px; font-size: 15px; }
@@ -75,10 +75,18 @@
   .hero p.lead { font-size: 16px; color: var(--muted); margin: 0 0 26px; max-width: 460px; }
   .hero-ctas { display: flex; gap: 12px; align-items: center; }
   .hero-ctas .btn { padding: 13px 24px; font-size: 15px; }
-  .hero-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .hero-note { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 68ch; }
+  .hero-note a { color: inherit; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 20px; }
+    .hero { grid-template-columns: 1fr; padding-top: 8px; padding-bottom: 28px; gap: 22px; }
+    .hero h1 { font-size: 32px; margin-bottom: 12px; }
+    .hero p.lead { margin-bottom: 16px; }
+    .hero-ctas { flex-wrap: wrap; }
+  }
+  @media (max-width: 420px) {
+    .hero { padding-top: 4px; gap: 16px; }
+    .hero h1 { font-size: 30px; }
   }
 
   /* Mockup */
@@ -87,7 +95,7 @@
   .browser-dots span { width: 9px; height: 9px; border-radius: 50%; background: #c7c7c2; display: inline-block; }
   .mockup { background: #fff; border-radius: 0; padding: 20px; box-shadow: none; border: none; }
   .mockup-reviewer { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .mockup-avatar { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .mockup-avatar { width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .mockup-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #14213D 0%, #1c2d54 100%); border-radius: 12px; padding: 18px 20px; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .mockup-hero .name { font-family: "Fraunces", Georgia, serif; font-size: 16px; font-weight: 600; }
   .mockup-hero .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.55); margin: 0 0 4px; }
@@ -95,9 +103,9 @@
   .mockup-hero .count { font-size: 11px; color: rgba(255,255,255,0.6); text-align: right; }
   .mockup-card { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; background: #fdfdfc; }
   .mockup-card .orig { font-size: 12px; color: var(--muted); margin: 0 0 8px; font-style: italic; }
-  .mockup-badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 20px; }
+  .mockup-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 20px; }
   .mockup-badge.posted { background: var(--teal-light); color: var(--teal); }
-  .mockup-badge.pending { background: var(--coral-light); color: var(--coral); }
+  .mockup-badge.pending { background: var(--coral-light); color: var(--coral-ink); }
   .mockup-reply { font-size: 12px; margin: 8px 0 0; }
 
   .trust-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; }
@@ -113,20 +121,22 @@
   .email-bad-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--coral); margin: 18px 0 6px; }
   .email-text { font-size: 14px; color: #333; margin: 0; line-height: 1.55; }
 
-  section.badge-demo { padding: 60px 0; }
+  section.badge-demo { padding: 36px 0 44px; }
   .badge-demo-preview { display: flex; justify-content: center; }
+  .badge-demo-copy { max-width: 68ch; margin: 16px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
   .mini-badge { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 12px 16px; box-shadow: 0 4px 16px rgba(20,33,61,0.08); }
   .mini-badge-biz { font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 2px; }
-  .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--gold); line-height: 1; }
-  .mini-badge-foot { font-size: 10px; color: var(--muted); }
+  .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--star); line-height: 1; }
+  .mini-badge-foot { font-size: 12px; color: var(--muted); }
 
   section.samples { padding: 20px 0 60px; }
-  .samples-note { font-size: 13px; color: var(--muted); margin: -24px 0 28px; }
+  .samples-note { font-size: 13px; color: var(--muted); margin: -24px 0 28px; max-width: 68ch; }
   .sample-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   @media (max-width: 720px) { .sample-grid { grid-template-columns: 1fr; } }
   .sample-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .sample-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .sample-stars { font-family: "Fraunces", Georgia, serif; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+  .sample-stars { font-family: "Fraunces", Georgia, serif; color: var(--star); font-weight: 700; letter-spacing: 2px; }
+  .sample-stars .empty { color: #8A9099; }
   .sample-status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
   .sample-status.posted { background: var(--teal-light); color: var(--teal); }
   .sample-status.pending { background: var(--gold-light); color: #8a5a10; }
@@ -135,7 +145,7 @@
   .sample-reply { font-size: 14px; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 12px 14px; margin: 0; }
   .sample-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
   section.features { padding: 60px 0; }
-  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 700; margin: 0 0 8px; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-ink); font-weight: 700; margin: 0 0 8px; }
   .section-title { font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 700; margin: 0 0 40px; max-width: 560px; }
   .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   @media (max-width: 720px) { .feature-grid { grid-template-columns: 1fr; } }
@@ -145,9 +155,9 @@
   .feature-card p { font-size: 14px; color: var(--muted); margin: 0; }
 
   section.pricing { padding: 60px 0; background: #fff; }
-  .guarantee-line { text-align: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 26px 0 6px; }
-  .referral-line { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 36px; }
-  .referral-line a { color: var(--ink); font-weight: 600; }
+  .guarantee-line { text-align: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 26px auto 6px; max-width: 68ch; }
+  .referral-line { text-align: center; font-size: 13px; color: var(--muted); margin: 0 auto 36px; max-width: 68ch; }
+  .referral-line a { color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
   .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 700px; margin: 0 auto; }
   @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
   .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; position: relative; }
@@ -167,8 +177,8 @@
   @media (max-width: 720px) { .clarity-grid { grid-template-columns: 1fr; } }
   .clarity-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
   .clarity-card h3 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
-  .clarity-card p { font-size: 14px; color: var(--muted); margin: 0; }
-  .faq-item p { font-size: 14px; color: var(--muted); margin: 0; }
+  .clarity-card p { font-size: 14px; color: var(--muted); margin: 0; max-width: 68ch; }
+  .faq-item p { font-size: 14px; color: var(--muted); margin: 0; max-width: 68ch; }
 
   footer { border-top: 1px solid var(--line); padding: 24px 0; }
   footer .foot-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
@@ -183,7 +193,7 @@
   .footer-social a:hover { color: var(--ink); }
 
   .footer-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); margin: 0 0 12px; }
-  .footer-col a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 10px; }
+  .footer-col a { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 0; }
   .footer-col a:hover { color: var(--ink); text-decoration: underline; }
   .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
@@ -203,7 +213,22 @@
   .panel:hover, .review-card:hover, .price-card:hover, .feature-card:hover { box-shadow: 0 4px 16px rgba(20,33,61,0.08); transform: translateY(-1px); }
 
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 2px;
+    outline: 2px solid var(--ink); outline-offset: 2px;
+  }
+  .sticky-bar a:focus-visible, .closing-cta a:focus-visible, .closing-cta .btn:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 3px;
+    box-shadow: 0 0 0 5px #fff;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -48px; z-index: 10001;
+    background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 7px;
+    font-weight: 600; font-size: 14px;
+  }
+  .skip-link:focus { top: 12px; }
+  body { padding-bottom: 72px; }
+  @media (max-width: 520px) {
+    body { padding-bottom: 84px; }
+    .container, .closing-cta, .site-footer-extended { padding-right: 28px; }
   }
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
@@ -217,10 +242,10 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-accent"></div>
-<div class="container">
-
-  <nav>
+<header class="container">
+  <nav aria-label="Primary">
     <div class="brand-mark">
       <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="#14213D"/>
@@ -242,7 +267,10 @@
       <a href="/signup.html" class="btn">Start free trial</a>
     </div>
   </nav>
+</header>
 
+<main id="main">
+<div class="container">
   <section class="hero">
     <div>
       <h1>Reply to every Google review without staying up past close.</h1>
@@ -280,7 +308,7 @@
           <p class="mockup-reply">"Really sorry about that wait, Alex—and even more sorry nobody kept you in the loop..."</p>
         </div>
         <div class="mockup-card" id="incomingCard">
-          <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#8a5a10;">PK</span> 5★ &middot; Priya K. <span style="color:#1F7A6B; font-weight:600; margin-left:6px;">&middot; just now</span></div>
+          <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#E8A33D; color:#14213D;">PK</span> 5★ &middot; Priya K. <span style="color:#1F7A6B; font-weight:600; margin-left:6px;">&middot; just now</span></div>
           <p class="orig">"Best pizza I've had in years, the crust is perfect."</p>
           <span class="mockup-badge posted">Auto-posted</span>
           <p class="mockup-reply">"Appreciate that, Priya! Maria's going to love seeing this—and our dough team will too."</p>
@@ -376,7 +404,7 @@
 
   <section class="badge-demo">
     <p class="section-label" style="text-align:center;">See it in action</p>
-    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto;">A live rating badge for your own website.</h2>
+    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto; margin-bottom: 20px;">A live rating badge for your own website.</h2>
     <div class="badge-demo-preview">
       <div class="mini-badge">
         <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -394,7 +422,7 @@
         </div>
       </div>
     </div>
-    <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:14px;">Every account gets a free embeddable badge, ready to paste onto your own site.</p>
+    <p class="badge-demo-copy">Every account gets a free embeddable badge that stays in sync with your Google rating. Copy a snippet from your dashboard and paste it onto your own site — no extra login for guests.</p>
   </section>
 
   <section class="samples" id="samples">
@@ -403,14 +431,14 @@
     <p class="samples-note">Illustrative examples written to show the style. These are not real customers or real reviews.</p>
     <div class="sample-grid">
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" role="img" aria-label="5 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status posted">Posted automatically</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="5 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status posted">Posted automatically</span></div>
         <p class="sample-review">&ldquo;The pasta was incredible and our server was so kind. We'll be back for my dad's birthday!&rdquo;</p>
         <p class="sample-label">Your reply</p>
         <p class="sample-reply">Thanks so much for coming in! Glad you loved the pasta, and I'll make sure our crew sees this. Give us a heads-up when you book for your dad's birthday so we can take good care of him.</p>
         <p class="sample-foot">Good reviews get a warm, specific reply with no typing from you.</p>
       </div>
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" role="img" aria-label="2 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status pending">Waiting for your approval</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="2 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status pending">Waiting for your approval</span></div>
         <p class="sample-review">&ldquo;Food was good, but we waited 40 minutes even with a reservation. Pretty frustrating.&rdquo;</p>
         <p class="sample-label">Draft reply</p>
         <p class="sample-reply">I'm really sorry about that wait—when you book a table, you shouldn't be standing around for 40 minutes. Glad the food was still good, but we dropped the ball on timing. Email us so we can make it right on your next visit.</p>
@@ -438,9 +466,9 @@
       </div>
     </div>
 
-    <p class="guarantee-line">
+    <p class="guarantee-line" id="guaranteeLine">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px; margin-right:4px;"><path d="M5 13l4 4L19 7" stroke="#1F7A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-trial-copy>Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.</span><span data-waitlist-copy hidden>Early access opens in small groups. Join the waitlist and we'll email you when your spot is ready.</span>
+      <span data-trial-copy>Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.</span><span data-waitlist-copy hidden>Joining the waitlist is free. We'll email you when your spot is ready. Nothing is charged until you start.</span>
     </p>
     <p class="referral-line">Know another owner who's drowning in reviews? Send them our way at <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a>.</p>
 
@@ -506,6 +534,7 @@
     <a href="#pricing" class="btn closing-cta-btn-secondary">Compare plans</a>
   </div>
 </section>
+</main>
 
 <footer class="site-footer-extended">
   <div class="footer-extended-inner">
@@ -573,10 +602,8 @@ fetch('/api/public/config').then(function (r) { return r.json(); }).then(functio
   document.querySelectorAll('.closing-cta p').forEach(function (el) {
     if (/Try it free for 7 days/.test(el.textContent)) el.textContent = "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens.";
   });
-  // Swap trial-only lines for waitlist wording.
   document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = true; });
   document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = false; });
-  // FAQ answers about the trial: while signups are closed, explain the waitlist instead.
   var WAITLIST_FAQ = {
     'What does the 7-day free trial include?': ['How does the waitlist work?', "Join the waitlist with your restaurant name and email. We're opening RepAnchor to restaurants in small groups and will email you when your spot is ready. Joining is free and nothing is charged."],
     'What happens after the free trial?': ['What happens when my spot opens?', "We'll email you when it's your turn. You can then start a 7-day free trial of RepAnchor. After the trial, the plan you choose is $40/month or $455/year, and you can cancel anytime."]
