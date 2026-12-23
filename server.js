@@ -59,6 +59,15 @@ import { searchCompetitors, fetchPlace, isValidPlaceId, MAX_COMPETITORS } from "
 import { sanitizeMessages, askSupport, underDailyBudget, mentionsBilling } from "./lib/supportChat.js";
 import { buildResultsReport } from "./lib/report.js";
 import { BENCHMARK_CACHE_MS, computeBenchmarkStats, compareToArea, fetchAreaPlaces } from "./lib/benchmark.js";
+import {
+  applySecurityHeaders,
+  getSiteUrl,
+  llmsTxt,
+  PUBLIC_PAGE_NAMES,
+  renderPublicHtml,
+  robotsTxt,
+  sitemapXml
+} from "./lib/seo.js";
 
 const AUTO_POST_STARS = ["FOUR", "FIVE"];
 const URGENT_ALERT_STARS = ["ONE", "TWO"];
@@ -246,6 +255,7 @@ app.use(
     cookie: { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: "lax", secure: "auto" } // 30 days
   })
 );
+app.use(applySecurityHeaders);
 
 // --- Auth middleware ---
 function requireLogin(req, res, next) {
@@ -283,7 +293,7 @@ function requireOwner(req, res, next) {
 }
 
 // --- Page routes: only show the dashboard to someone who's logged in ---
-// Public pages carry link-preview tags with an __ORIGIN__ placeholder, filled in with the real site address.
+// Public pages carry link-preview tags with an __ORIGIN__ placeholder, filled in with the canonical site address.
 const pageCache = new Map();
 function sendPublicPage(req, res, name) {
   let html = pageCache.get(name);
@@ -291,9 +301,27 @@ function sendPublicPage(req, res, name) {
     html = fs.readFileSync(path.join(__dirname, "public", `${name}.html`), "utf8");
     pageCache.set(name, html);
   }
-  const origin = (process.env.BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
-  res.type("html").send(html.split("__ORIGIN__").join(origin));
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(renderPublicHtml(html, {
+    siteUrl: getSiteUrl(req),
+    pageName: name,
+    waitlistMode: isWaitlistMode()
+  }));
 }
+
+app.get("/robots.txt", (req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("text/plain").send(robotsTxt(getSiteUrl(req)));
+});
+app.get("/sitemap.xml", (req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("application/xml").send(sitemapXml(getSiteUrl(req)));
+});
+app.get("/llms.txt", (req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("text/plain").send(llmsTxt(getSiteUrl(req), isWaitlistMode()));
+});
+
 app.get("/", (req, res) => {
   if (!req.session.businessId) return sendPublicPage(req, res, "landing");
   res.sendFile(path.join(__dirname, "public", "index.html"));
@@ -303,7 +331,10 @@ app.get("/demo", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 app.get("/google-pending", requireLogin, (req, res) => sendPublicPage(req, res, "google-pending"));
-app.get(/^\/(landing|signup|login|about|contact|support)\.html$/, (req, res) => {
+app.get("/landing.html", (req, res) => {
+  res.redirect(301, "/");
+});
+app.get(new RegExp(`^/(${PUBLIC_PAGE_NAMES.join("|")})\\.html$`), (req, res) => {
   sendPublicPage(req, res, req.path.slice(1, -5));
 });
 
@@ -311,6 +342,7 @@ app.use(express.static(path.join(__dirname, "public"), {
   // Images and the shared scripts rarely change; let browsers keep them for a day. Pages themselves are always re-checked.
   setHeaders(res, filePath) {
     if (/\.(png|jpg|jpeg|svg|ico|webp)$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=86400");
+    else if (/\.(js|css)$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=3600");
     else if (/\.html$/i.test(filePath)) res.setHeader("Cache-Control", "no-cache");
   }
 }));
@@ -1461,7 +1493,7 @@ app.post("/api/locations/refresh", requireLogin, requireOwner, async (req, res) 
 
 // --- "Get more reviews": a short link + QR code that sends customers straight to the Google review box ---
 function publicBaseUrl(req) {
-  return (process.env.BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+  return getSiteUrl(req);
 }
 
 app.get("/api/review-link", requireLogin, async (req, res) => {
@@ -1944,6 +1976,7 @@ app.post("/api/demo-clear", requireLogin, requireActive, (req, res) => {
 
 // Catch-all 404 - must stay at the very bottom, after every other route.
 app.use((req, res) => {
+  res.set("X-Robots-Tag", "noindex, nofollow");
   res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
 });
 
@@ -1956,6 +1989,7 @@ app.use((err, req, res, next) => {
   if (req.path.startsWith("/api/")) {
     return res.status(500).json({ ok: false, error: "Something went wrong on our end. Please try again." });
   }
+  res.set("X-Robots-Tag", "noindex, nofollow");
   res.status(500).sendFile(path.join(__dirname, "public", "500.html"));
 });
 
@@ -1968,7 +2002,7 @@ if (process.env.DASHBOARD_USERNAME && process.env.DASHBOARD_PASSWORD) {
   console.log("No DASHBOARD_USERNAME/DASHBOARD_PASSWORD set - you won't have a free admin account.");
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`RepAnchor server running at http://localhost:${PORT}`);
   startScheduler();
 });
