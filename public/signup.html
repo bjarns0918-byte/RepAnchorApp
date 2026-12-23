@@ -202,6 +202,12 @@ let selectedPlan = 'monthly';
 let turnstileToken = null;
 let turnstileEnabled = false;
 let waitlistMode = false;
+let referralCode = '';
+try {
+  const params = new URLSearchParams(window.location.search);
+  referralCode = (params.get('ref') || sessionStorage.getItem('repanchor_ref') || '').trim();
+  if (params.get('ref')) sessionStorage.setItem('repanchor_ref', referralCode);
+} catch (err) {}
 
 // Asks the server whether signups are open or the site is in waitlist mode, then shows the matching form.
 async function loadSiteConfig() {
@@ -356,7 +362,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
           email: document.getElementById('email').value.trim(),
           phone: document.getElementById('phone').value.trim(),
           plan: selectedPlan,
-          turnstileToken: turnstileToken
+          turnstileToken: turnstileToken,
+          referralCode: referralCode
         })
       }).then(r => r.json());
       if (res.waitlistClosed) { window.location.reload(); return; }
@@ -386,7 +393,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
     password: document.getElementById('password').value,
     phone: document.getElementById('phone').value.trim(),
     plan: selectedPlan,
-    turnstileToken: turnstileToken
+    turnstileToken: turnstileToken,
+    referralCode: referralCode
   };
 
   try {

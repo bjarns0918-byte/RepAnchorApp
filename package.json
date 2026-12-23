@@ -8,7 +8,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node scripts/verify-audit-fixes.mjs && node scripts/verify-marketing.mjs"
   },
   "dependencies": {
     "express": "^4.19.2",

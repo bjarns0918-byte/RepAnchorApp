@@ -51,9 +51,16 @@ import {
   setWaitlistMode,
   addToWaitlist,
   listWaitlist,
-  removeFromWaitlist
+  removeFromWaitlist,
+  normalizeReferralCode,
+  getBusinessByReferralCode,
+  ensureReferralCode,
+  listReferralsForBusiness,
+  markReferralRewarded,
+  addPartnerInquiry,
+  listPartnerInquiries
 } from "./lib/store.js";
-import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess } from "./lib/stripeBilling.js";
+import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess, applyReferralMonthCredit } from "./lib/stripeBilling.js";
 import { fetchWithTimeout } from "./lib/http.js";
 import { sendEmail } from "./lib/emailer.js";
 import { generateTotpSecret, verifyTotpCode, buildOtpauthUri } from "./lib/totp.js";
@@ -76,6 +83,8 @@ import {
   robotsTxt,
   sitemapXml
 } from "./lib/seo.js";
+import { runReviewAudit, normalizeAuditInput } from "./lib/audit.js";
+import { COMPARE_SLUGS, renderCompareHub, renderComparePage } from "./lib/comparePages.js";
 
 const STAR_MAP = { 1: "ONE", 2: "TWO", 3: "THREE", 4: "FOUR", 5: "FIVE" };
 
@@ -196,6 +205,22 @@ const waitlistLimiter = rateLimit({
   handler: rateLimitHandler
 });
 
+const auditLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler
+});
+
+const partnerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler
+});
+
 const resetPasswordLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 10,
@@ -277,6 +302,18 @@ app.post("/webhook/stripe", express.raw({ type: "application/json" }), (req, res
         `;
         sendEmail(business.email, "Welcome to RepAnchor", html).catch((err) => {
           console.error(`[stripe] Failed to send welcome email to ${business.email}:`, err.message);
+        });
+      }
+    }
+  } else if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
+    const invoice = event.data.object;
+    // Trial invoices are $0. The referral reward waits until the referred
+    // restaurant pays its first full month.
+    if ((invoice.amount_paid || 0) > 0 && invoice.customer) {
+      const business = getBusinessByStripeCustomerId(invoice.customer);
+      if (business) {
+        fulfillReferralReward(business).catch((err) => {
+          console.error(`[referral] Reward failed for ${business.email}:`, err.message);
         });
       }
     }
@@ -453,6 +490,31 @@ app.get("/google-pending", requireLogin, (req, res) => sendPublicPage(req, res, 
 app.get("/landing.html", (req, res) => {
   res.redirect(301, "/");
 });
+app.get("/audit", (req, res) => sendPublicPage(req, res, "audit"));
+app.get("/audit.html", (req, res) => res.redirect(301, "/audit"));
+app.get("/grader", (req, res) => res.redirect(301, "/audit"));
+app.get("/referrals", (req, res) => sendPublicPage(req, res, "referrals"));
+app.get("/referrals.html", (req, res) => res.redirect(301, "/referrals"));
+app.get("/partners", (req, res) => sendPublicPage(req, res, "partners"));
+app.get("/partners.html", (req, res) => res.redirect(301, "/partners"));
+app.get("/compare", (req, res) => {
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(renderPublicHtml(renderCompareHub(), {
+    siteUrl: getSiteUrl(req),
+    pageName: "compare",
+    waitlistMode: isWaitlistMode()
+  }));
+});
+app.get("/compare/:slug", (req, res, next) => {
+  const slug = String(req.params.slug || "").toLowerCase();
+  if (!COMPARE_SLUGS.includes(slug)) return next();
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(renderPublicHtml(renderComparePage(slug), {
+    siteUrl: getSiteUrl(req),
+    pageName: `compare-${slug}`,
+    waitlistMode: isWaitlistMode()
+  }));
+});
 app.get(new RegExp(`^/(${PUBLIC_PAGE_NAMES.join("|")}|forgot-password)\\.html$`), (req, res) => {
   sendPublicPage(req, res, req.path.slice(1, -5));
 });
@@ -551,7 +613,8 @@ app.post("/api/waitlist", waitlistLimiter, async (req, res) => {
       return res.status(400).json({ ok: false, error: "Verification check failed. Please try again." });
     }
 
-    const { entry, duplicate } = addToWaitlist({ email: cleanEmail, businessName: cleanName, phone: cleanPhone });
+    const referralCode = normalizeReferralCode(req.body && req.body.referralCode);
+    const { entry, duplicate } = addToWaitlist({ email: cleanEmail, businessName: cleanName, phone: cleanPhone, referralCode: referralCode || null });
 
     // Best-effort emails: the person is on the list either way, so a failed email never fails the request.
     if (!duplicate) {
@@ -590,6 +653,85 @@ app.post("/api/waitlist", waitlistLimiter, async (req, res) => {
     console.error("[waitlist] Signup failed:", err.message);
     res.status(500).json({ ok: false, error: "Something went wrong. Please try again." });
   }
+});
+
+async function fulfillReferralReward(business) {
+  if (!business || !business.referredByCode || business.referralRewarded) return;
+  const referrer = getBusinessByReferralCode(business.referredByCode);
+  if (!referrer || referrer.id === business.id) return;
+  // Referrer only: 25% off one month ($10). The referred restaurant keeps the
+  // standard 7-day trial and does not receive a referral credit.
+  if (referrer.stripeCustomerId) {
+    await applyReferralMonthCredit(referrer.stripeCustomerId, `RepAnchor referral: 25% off one month ($10) for referring ${business.businessName}`);
+  }
+  markReferralRewarded(business.id);
+}
+
+app.post("/api/public/audit", auditLimiter, async (req, res) => {
+  try {
+    const input = normalizeAuditInput(req.body || {});
+    const result = await runReviewAudit(input);
+    res.json(result);
+  } catch (err) {
+    const status = err.status || 500;
+    if (status >= 500) console.error("[audit] failed:", err.message);
+    res.status(status).json({ ok: false, error: status === 400 ? err.message : "Couldn't run that audit. Please try again." });
+  }
+});
+
+app.post("/api/partners", partnerLimiter, async (req, res) => {
+  try {
+    const { name, email, company, role, message } = req.body || {};
+    if (![name, email, message].every((v) => typeof v === "string" && v.trim())) {
+      return res.status(400).json({ ok: false, error: "Please fill in your name, email, and a short note." });
+    }
+    if (name.length > 120 || email.length > 320 || String(company || "").length > 160 || String(role || "").length > 80 || message.length > 4000) {
+      return res.status(400).json({ ok: false, error: "That's too long. Please shorten it and try again." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ ok: false, error: "That email address doesn't look right. Please check it and try again." });
+    }
+    const entry = addPartnerInquiry({
+      name: name.trim(),
+      email: email.trim(),
+      company: String(company || "").trim(),
+      role: String(role || "").trim(),
+      message: message.trim()
+    });
+    const recipient = process.env.CONTACT_RECIPIENT_EMAIL || process.env.OWNER_EMAIL;
+    if (recipient) {
+      const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      try {
+        await sendEmail(
+          recipient,
+          `Partner inquiry: ${entry.company || entry.name}`,
+          `<p><strong>New partner inquiry</strong></p><p><strong>Name:</strong> ${esc(entry.name)}<br><strong>Email:</strong> ${esc(entry.email)}<br><strong>Company:</strong> ${esc(entry.company)}<br><strong>Role:</strong> ${esc(entry.role)}</p><p style="white-space:pre-wrap;">${esc(entry.message)}</p>`,
+          { footer: false }
+        );
+      } catch (err) {
+        console.error("[partners] Owner notification failed:", err.message);
+      }
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[partners] Inquiry failed:", err.message);
+    res.status(500).json({ ok: false, error: "Something went wrong. Please try again." });
+  }
+});
+
+app.get("/api/referrals", requireLogin, (req, res) => {
+  const code = ensureReferralCode(req.business.id);
+  const siteUrl = getSiteUrl(req);
+  res.json({
+    ok: true,
+    code,
+    link: `${siteUrl}/signup.html?ref=${encodeURIComponent(code)}`,
+    referrals: listReferralsForBusiness(req.business.id)
+  });
+});
+
+app.get("/api/admin/partners", requireLogin, requireAdmin, (req, res) => {
+  res.json({ ok: true, inquiries: listPartnerInquiries() });
 });
 
 // Public contact form - emails the site owner, no login required.
@@ -734,7 +876,16 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
       return res.status(400).json({ ok: false, error: "Verification check failed. Please try again." });
     }
     const passwordHash = hashPassword(password);
-    const business = createBusiness({ email: email.trim(), passwordHash, businessName: businessName.trim(), phone, billingPlan: plan });
+    const referralCode = normalizeReferralCode(req.body && req.body.referralCode);
+    const referrer = referralCode ? getBusinessByReferralCode(referralCode) : null;
+    const business = createBusiness({
+      email: email.trim(),
+      passwordHash,
+      businessName: businessName.trim(),
+      phone,
+      billingPlan: plan,
+      referredByCode: referrer ? referrer.referralCode : null
+    });
     try {
       await establishSession(req, {
         businessId: business.id,
@@ -2208,8 +2359,14 @@ app.get("/api/digest-pdf", requireLogin, (req, res) => {
       lineGap: 4
     });
 
+  const digestSite = (process.env.SITE_URL || process.env.BASE_URL || "").replace(/\/+$/, "");
   doc.fillColor(muted).fontSize(9).font("Helvetica")
-    .text("Generated by RepAnchor - repanchorapp@gmail.com", marginX, doc.page.height - 50, {
+    .text("Generated by RepAnchor - repanchorapp@gmail.com", marginX, doc.page.height - 62, {
+      align: "center",
+      width: pageWidth - marginX * 2
+    });
+  doc.fillColor(muted).fontSize(9).font("Helvetica")
+    .text(`Powered by RepAnchor · Free Google review audit: ${digestSite || "https://repanchor.com"}/audit?utm_source=digest`, marginX, doc.page.height - 46, {
       align: "center",
       width: pageWidth - marginX * 2
     });

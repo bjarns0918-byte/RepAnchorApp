@@ -48,7 +48,7 @@ the database instead.
 4. Go to **Developers** → **Webhooks** → **Add endpoint**
    - Endpoint URL: `https://your-real-url.onrender.com/webhook/stripe`
    - Select events: `checkout.session.completed`, `customer.subscription.updated`,
-     `customer.subscription.deleted`
+     `customer.subscription.deleted`, `invoice.paid`
    - After creating it, click into the endpoint and copy the **Signing secret**
      (starts with `whsec_`) into `STRIPE_WEBHOOK_SECRET`
 5. Turn on the **Customer portal**: Settings → Billing → Customer portal -
@@ -122,6 +122,15 @@ silently in the background.
    `[your contact email]` and replace them with your real information.
 2. Have an actual lawyer review both pages, especially since you're
    processing real payments and collecting phone numbers.
+
+## Free marketing pages
+
+- `/audit` (also `/grader`): ungated Google review audit. Uses `GOOGLE_PLACES_API_KEY` and `ANTHROPIC_API_KEY` when those are set, and a realistic fallback when they are not.
+- `/compare` and `/compare/podium`, `/compare/birdeye`, `/compare/marqii`, `/compare/owner`, `/compare/toast`: competitor comparison pages.
+- `/referrals`: owner-to-owner referral program. After a referred restaurant pays its first full month, the referrer gets 25% off one month ($10 off one monthly bill, not an annual plan). The referred restaurant gets the standard 7-day free trial only. Signed-in owners copy their link from Settings → Billing. The $10 credit is applied in Stripe as a customer balance on the referrer.
+- `/partners`: partner inquiry form for consultants, bookkeepers, POS resellers, and local marketers.
+
+The website rating badge and monthly digest/PDF now include a "Powered by RepAnchor" link to `/audit` with `utm_source=badge` or `utm_source=digest`.
 
 ## Public site URL (SEO)
 

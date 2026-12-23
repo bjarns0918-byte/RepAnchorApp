@@ -292,6 +292,15 @@
       <div class="success" id="refundSuccess" style="margin-top:12px;"></div>
     </div>
   </div>
+  <div class="panel" id="referralPanel" data-tab-panel="billing">
+    <h2>25% off one month after a referral pays</h2>
+    <p style="font-size:13px; color:var(--muted); margin-top:-6px;">Share this link with another restaurant owner. After they pay their first month, you get 25% off one month ($10 off). The discount applies to one month, not an annual plan. They get the standard 7-day free trial.</p>
+    <label for="referralLink">Your referral link</label>
+    <input type="text" id="referralLink" readonly>
+    <p class="hint" id="referralCodeHint"></p>
+    <button type="button" class="secondary" id="copyReferralBtn">Copy referral link</button>
+    <p class="hint" style="margin-top:12px;"><a href="/referrals">How the referral program works</a></p>
+  </div>
   <div class="panel" id="passwordPanel" data-tab-panel="security">
     <h2>Change password</h2>
     <div class="error" id="pwError"></div>
@@ -900,6 +909,7 @@ async function checkRole() {
     // Staff can only change their own password - everything else is owner-only.
     document.getElementById('settingsForm').closest('.panel').style.display = 'none';
     document.getElementById('billingPanel').style.display = 'none';
+    document.getElementById('referralPanel').style.display = 'none';
     document.getElementById('teamPanel').style.display = 'none';
     document.querySelector('.danger-zone').style.display = 'none';
     document.getElementById('badgePanel').style.display = 'none';
@@ -921,6 +931,24 @@ requireAccount().then(function (ok) {
   loadSettings();
   checkRole();
   loadBadgeEmbed();
+  loadReferralLink();
+});
+
+async function loadReferralLink() {
+  try {
+    const res = await fetch('/api/referrals').then(r => r.json());
+    if (!res.ok) return;
+    document.getElementById('referralLink').value = res.link || '';
+    document.getElementById('referralCodeHint').textContent = res.code ? ('Referral code: ' + res.code) : '';
+  } catch (err) {}
+}
+document.getElementById('copyReferralBtn').addEventListener('click', function () {
+  var input = document.getElementById('referralLink');
+  if (!input.value) return;
+  navigator.clipboard.writeText(input.value).then(function () {
+    document.getElementById('copyReferralBtn').textContent = 'Copied';
+    setTimeout(function () { document.getElementById('copyReferralBtn').textContent = 'Copy referral link'; }, 1500);
+  }).catch(function () { input.select(); });
 });
 
 let settingsFormDirty = false;

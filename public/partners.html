@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant partner program — RepAnchor</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Refer independent restaurants to RepAnchor and earn recurring revenue share. Works alongside Toast, Square, Clover, and Owner.com.">
+<link rel="canonical" href="__ORIGIN__/partners">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepAnchor">
+<meta property="og:title" content="Restaurant partner program — RepAnchor">
+<meta property="og:description" content="For consultants, bookkeepers, POS resellers, and local marketers who already work with independent restaurants.">
+<meta property="og:image" content="__ORIGIN__/og-image.png">
+<meta property="og:url" content="__ORIGIN__/partners">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Restaurant partner program — RepAnchor">
+<meta name="twitter:description" content="For consultants, bookkeepers, POS resellers, and local marketers who already work with independent restaurants.">
+<meta name="twitter:image" content="__ORIGIN__/og-image.png">
+<!-- JSON_LD -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/marketing.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="top-accent"></div>
+<header class="container">
+  <nav aria-label="Primary">
+    <a class="brand-mark" href="/"><span>RepAnchor</span></a>
+    <div class="nav-links">
+      <a href="/audit" class="login">Free audit</a>
+      <a href="/compare" class="login">Compare</a>
+      <a href="/login.html" class="login">Log in</a>
+      <a href="/signup.html" class="btn" data-trial-cta>Start free trial</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="container marketing-main">
+  <p class="section-label">Partners</p>
+  <h1>Help restaurants answer Google reviews. Earn recurring revenue share.</h1>
+  <p class="lead">If you already advise independent restaurants — as a consultant, bookkeeper, POS reseller, or local marketer — RepAnchor is a simple add-on you can recommend without replacing the tools they already run.</p>
+  <div class="partner-grid">
+    <div class="panel">
+      <h2 style="margin-top:0;">Works alongside their stack</h2>
+      <p>RepAnchor connects to Google, so it works with any POS, including Toast, Square, and Clover, and with ordering tools such as Owner.com. It answers reviews. It does not compete with the POS or the ordering site.</p>
+    </div>
+    <div class="panel">
+      <h2 style="margin-top:0;">Easy for owners to try</h2>
+      <p>Restaurants can run a free Google review audit first, then start a 7-day trial. Pricing is $40/month or $455/year, with about 5-minute setup and cancel anytime.</p>
+    </div>
+  </div>
+
+  <form class="panel stack-form" id="partnerForm">
+    <h2 style="margin-top:0;">Partner inquiry</h2>
+    <label for="partnerName">Your name</label>
+    <input id="partnerName" maxlength="120" required>
+    <label for="partnerEmail">Email</label>
+    <input id="partnerEmail" type="email" maxlength="320" required>
+    <label for="partnerCompany">Company</label>
+    <input id="partnerCompany" maxlength="160">
+    <label for="partnerRole">I work as a</label>
+    <select id="partnerRole">
+      <option>Restaurant consultant</option>
+      <option>Bookkeeper</option>
+      <option>POS reseller</option>
+      <option>Local marketer</option>
+      <option>Other</option>
+    </select>
+    <label for="partnerMessage">How do you work with restaurants?</label>
+    <textarea id="partnerMessage" maxlength="4000" required></textarea>
+    <div class="error" id="partnerError"></div>
+    <div class="success" id="partnerSuccess">Thanks. We saved your inquiry and will follow up by email.</div>
+    <button class="btn" type="submit" id="partnerBtn">Send partner inquiry</button>
+  </form>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <div class="faq-item">
+      <h3>Does RepAnchor replace Toast, Square, or Owner.com?</h3>
+      <p>No. RepAnchor works alongside any POS and ordering tool. It handles Google review replies, alerts, a monthly digest, and a website rating badge.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does the revenue share work?</h3>
+      <p>Tell us how you work with restaurants. We'll confirm the current recurring revenue share and send a partner link you can use with owners you already support.</p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer-extended">
+  <div class="footer-extended-inner">
+    <div class="footer-col"><p class="footer-col-title">Product</p><a href="/audit">Free audit</a><a href="/compare">Compare</a></div>
+    <div class="footer-col"><p class="footer-col-title">Company</p><a href="/referrals">Referrals</a><a href="/about.html">About</a></div>
+    <div class="footer-col"><p class="footer-col-title">Legal</p><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div>
+  </div>
+  <div class="footer-extended-bottom">&copy; 2026 RepAnchor</div>
+</footer>
+<script>
+document.getElementById("partnerForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById("partnerBtn");
+  var errorBox = document.getElementById("partnerError");
+  var successBox = document.getElementById("partnerSuccess");
+  errorBox.style.display = "none";
+  successBox.style.display = "none";
+  btn.disabled = true;
+  try {
+    var res = await fetch("/api/partners", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("partnerName").value.trim(),
+        email: document.getElementById("partnerEmail").value.trim(),
+        company: document.getElementById("partnerCompany").value.trim(),
+        role: document.getElementById("partnerRole").value,
+        message: document.getElementById("partnerMessage").value.trim()
+      })
+    }).then(function (r) { return r.json(); });
+    if (!res.ok) {
+      errorBox.textContent = res.error || "Couldn't send that. Please try again.";
+      errorBox.style.display = "block";
+      btn.disabled = false;
+      return;
+    }
+    successBox.style.display = "block";
+    document.getElementById("partnerForm").reset();
+  } catch (err) {
+    errorBox.textContent = "Couldn't send that. Please try again.";
+    errorBox.style.display = "block";
+  }
+  btn.disabled = false;
+});
+</script>
+<script src="/marketing.js" defer></script>
+<script src="/cookie-consent.js"></script>
+<script src="/support-chat.js" defer></script>
+</body>
+</html>
