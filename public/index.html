@@ -35,6 +35,7 @@
   .top-accent { height: 5px; background: linear-gradient(90deg, var(--ink), var(--gold), var(--ink)); }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
   .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+  .layout-main, .layout-side { min-width: 0; max-width: 100%; }
   .layout-side { position: sticky; top: 24px; }
   .layout-side .panel:last-child { margin-bottom: 0; }
   .layout-side .panel { padding: 18px 18px 16px; }
@@ -241,7 +242,8 @@
   @media (max-width: 640px) {
     #reviewsPanel { scroll-margin-top: 100px; }
     body { padding-bottom: 84px; }
-    .wrap, .layout-main, .faq { padding-right: 8px; }
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .layout-main, .faq { padding-right: 0; }
   }
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
@@ -280,13 +282,13 @@
   .stat-row .bar span { display:block; height:100%; background:var(--gold); border-radius:6px; } .stat-row .n { width:26px; text-align:right; color:var(--muted); }
   .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
   .stat-tile { border:1px solid var(--line); border-radius:9px; padding:10px 12px; } .stat-tile b { display:block; font-family:"Fraunces",Georgia,serif; font-size:20px; } .stat-tile span { font-size:12px; color:var(--muted); }
-  .mini-tabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
+  .mini-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
   .mini-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font: 600 13px "IBM Plex Sans", sans-serif; padding: 10px 8px; margin: 0 0 -1px; cursor: pointer; border-radius: 0; width: auto; min-height: 44px; white-space: nowrap; }
   .mini-tab:hover { color: var(--ink); background: none; }
   .mini-tab.active { color: var(--ink); border-bottom-color: var(--gold); background: none; }
   .tab-hidden { display: none !important; }
   .ins-desc { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-  .report-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .report-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .report-row:first-of-type { border-top: none; padding-top: 0; }
   .report-row strong { display: block; font-size: 14px; }
   .report-row span { color: var(--muted); font-size: 12px; }
