@@ -27,120 +27,208 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #E2E4DE;
-    --gold: #E8A33D; --muted: #5B6472; --coral: #C23B3B; --coral-light: #FBE7E5;
+    --ink: #14213D; --paper: #F8F6F1; --card: #ffffff; --line: #8A9099;
+    --gold: #E8A33D; --gold-light: #FBF0DC; --muted: #5B6472; --coral: #C23B3B; --coral-light: #FBE7E5;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", -apple-system, sans-serif; line-height: 1.5; }
-  .wrap { max-width: 420px; margin: 0 auto; padding: 60px 24px 96px; }
-  .brand-mark { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 28px; color: inherit; text-decoration: none; }
-  .brand-mark h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 600; margin: 0; }
-  .skip-link:focus { top: 12px !important; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 26px; box-shadow: 0 1px 2px rgba(20,33,61,0.05); }
-  h2 { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; margin: 0 0 6px; }
-  p.sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
-  input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid #8A9099; border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; }
-  input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  form button[type="submit"], #twoFactorSubmitBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
+  .skip-link { position: absolute; left: 12px; top: -48px; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 7px; font-weight: 600; z-index: 10001; text-decoration: none; }
+  .skip-link:focus { top: 12px; }
+  .topbar { max-width: 1040px; margin: 0 auto; padding: 18px 24px 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .topbar-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .back-home { font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .brand-mark { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+  .brand-mark span { font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 600; }
+  .topbar-cta { font-size: 13px; color: var(--muted); margin: 0; }
+  .topbar-cta a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .shell { max-width: 920px; margin: 0 auto; padding: 12px 24px 28px; }
+  .split { display: grid; grid-template-columns: 1.02fr 0.98fr; background: #fff; border: 1px solid #E4DFD4; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(20,33,61,0.06); }
+  .panel { background: var(--card); padding: 36px 34px 30px; }
+  h2 { font-family: "Fraunces", Georgia, serif; font-size: 28px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.02em; }
+  p.sub { font-size: 14px; color: var(--muted); margin: 0 0 22px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+  .label-row label { margin: 0; }
+  .forgot-link { font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .forgot-link:hover { text-decoration: underline; }
+  input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 16px; min-height: 44px; background: #fff; color: var(--ink); }
+  input::placeholder { color: #8A9099; }
+  input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  form button[type="submit"], #twoFactorSubmitBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; min-height: 44px; }
   form button[type="submit"]:hover, #twoFactorSubmitBtn:hover { background: #0d1730; }
   form button[type="submit"]:disabled, #twoFactorSubmitBtn:disabled { background: #a3a8b5; cursor: default; }
   .error { font-size: 13px; color: var(--coral); background: var(--coral-light); border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; display: none; }
-  .footer-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 18px; }
+  .footer-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 16px; }
   .footer-link a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .footer-link a:hover { text-decoration: underline; }
 
-  .site-footer { border-top: 1px solid #E2E4DE; margin-top: 40px; padding: 22px 24px; }
+  .reassure { position: relative; background: #14213D; color: #fff; padding: 36px 32px 24px; display: flex; flex-direction: column; overflow: hidden; min-height: 100%; }
+  .reassure-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #E8A33D; margin: 0 0 10px; }
+  .reassure h2 { color: #fff; font-size: 28px; line-height: 1.2; margin: 0 0 22px; }
+  .reassure-list { margin: 0; padding: 0; list-style: none; }
+  .reassure-item { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; }
+  .icon-badge { width: 36px; height: 36px; border-radius: 50%; background: #E8A33D; display: flex; align-items: center; justify-content: center; flex: none; }
+  .reassure-copy strong { display: block; font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 2px; }
+  .reassure-copy span { display: block; font-size: 13px; color: rgba(255,255,255,0.78); line-height: 1.45; }
+  .support-bar { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 13px; color: rgba(255,255,255,0.78); white-space: nowrap; }
+  .support-bar a { color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .support-bar a:hover { text-decoration: underline; }
+  .anchor-watermark { position: absolute; right: -18px; bottom: -22px; width: 168px; height: 168px; opacity: 0.10; pointer-events: none; }
+
+  .site-footer { border-top: 1px solid #E2E4DE; margin-top: 28px; padding: 22px 24px 96px; }
   .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .footer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6472; }
   .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; }
+  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .footer-links a:hover { color: #14213D; text-decoration: underline; }
-  .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6472; }
+  .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6472; text-decoration: none; min-height: 44px; }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
 
   a, button, input, textarea, select { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
   button:active:not(:disabled) { transform: scale(0.98); }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .wrap { animation: fadeIn 0.35s ease; }
-
-  h1, h2, h3, h4 { letter-spacing: -0.01em; }
-  .panel, .review-card, .price-card, .feature-card { transition: box-shadow 0.18s ease, transform 0.18s ease; }
-  .panel:hover, .review-card:hover, .price-card:hover, .feature-card:hover { box-shadow: 0 4px 16px rgba(20,33,61,0.08); transform: translateY(-1px); }
-
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 2px;
+    outline: 2px solid var(--ink); outline-offset: 2px;
   }
-
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #F8F6F1; }
-  ::-webkit-scrollbar-thumb { background: #14213D; border-radius: 10px; border: 2px solid #F8F6F1; }
-  ::-webkit-scrollbar-thumb:hover { background: #0d1730; }
-  * { scrollbar-width: thin; scrollbar-color: #14213D #F8F6F1; }
-
-  .tagline { text-align: center; font-size: 14px; color: var(--muted); margin: -14px 0 22px; }
-  .trust-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 18px; font-size: 12px; color: var(--muted); }
-  .trust-row span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 6px; vertical-align: middle; }
+  @media (max-width: 860px) {
+    .split { grid-template-columns: 1fr; }
+    .topbar { flex-wrap: wrap; padding-top: 12px; padding-bottom: 4px; }
+    .panel { padding: 24px 20px 22px; }
+    .reassure { padding: 24px 22px 128px; }
+    .shell { padding-bottom: 120px; }
+    .site-footer { padding-bottom: 128px; }
+    h2, .reassure h2 { font-size: 24px; }
+    .support-bar { white-space: normal; padding-right: 56px; }
+  }
+  @media (max-width: 420px) {
+    .topbar-cta { width: 100%; }
+    .brand-mark span { font-size: 18px; }
+    .reassure { padding-right: 20px; }
+  }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main" style="position:absolute;left:12px;top:-48px;background:#14213D;color:#fff;padding:10px 14px;border-radius:7px;font-weight:600;z-index:10001;">Skip to content</a>
-<header class="wrap" style="padding-bottom:0;">
-  <a class="brand-mark" href="/" aria-label="RepAnchor home">
-    <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="17" cy="17" r="16" fill="#14213D"/>
-      <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
-      <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="10" cy="28.3" r="1" fill="#E8A33D"/>
-      <circle cx="13.25" cy="28.3" r="1" fill="#E8A33D"/>
-      <circle cx="16.5" cy="28.3" r="1" fill="#E8A33D"/>
-      <circle cx="19.75" cy="28.3" r="1" fill="#E8A33D"/>
-      <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
-    </svg>
-    <h1>RepAnchor</h1>
-  </a>
-  <p class="tagline">Google review replies for restaurants.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-home" href="/">&larr; Back to RepAnchor</a>
+    <a class="brand-mark" href="/" aria-label="RepAnchor home">
+      <svg width="28" height="28" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="17" cy="17" r="16" fill="#14213D"/>
+        <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
+        <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="10" cy="28.3" r="1" fill="#E8A33D"/>
+        <circle cx="13.25" cy="28.3" r="1" fill="#E8A33D"/>
+        <circle cx="16.5" cy="28.3" r="1" fill="#E8A33D"/>
+        <circle cx="19.75" cy="28.3" r="1" fill="#E8A33D"/>
+        <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
+      </svg>
+      <span>RepAnchor</span>
+    </a>
+  </div>
+  <p class="topbar-cta">New to RepAnchor? <a href="/signup.html" id="topbarSignupLink">Join the waitlist</a></p>
 </header>
-<main class="wrap" id="main" style="padding-top:0;">
-  <div class="panel">
-    <h2>Log in</h2>
-    <p class="sub">Welcome back.</p>
-    <div class="error" id="errorBox"></div>
 
-    <form id="loginForm">
-      <label for="email">Email</label>
-      <input type="email" id="email" placeholder="you@example.com" autofocus required>
+<main class="shell" id="main">
+  <div class="split">
+    <div class="panel">
+      <h2>Welcome back.</h2>
+      <p class="sub">Sign in to check your restaurant's Google reviews.</p>
+      <div class="error" id="errorBox" role="alert"></div>
 
-      <label for="password">Password</label>
-      <input type="password" id="password" placeholder="Your password" required>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@restaurant.com" autofocus required autocomplete="email">
 
-      <button type="submit" id="submitBtn">Log in</button>
-    </form>
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a class="forgot-link" href="/forgot-password.html">Forgot password?</a>
+        </div>
+        <input type="password" id="password" placeholder="Your password" required autocomplete="current-password">
 
-    <div id="twoFactorStep" style="display:none;">
-      <p style="font-size:13px; color:var(--muted); margin:0 0 14px;">Enter the 6-digit code from your authenticator app.</p>
-      <label for="twoFactorCode">Code</label>
-      <input type="text" id="twoFactorCode" maxlength="6" placeholder="000000" autofocus>
-      <button type="button" id="twoFactorSubmitBtn" style="margin-top:6px;">Verify</button>
+        <button type="submit" id="submitBtn">Log in &rarr;</button>
+      </form>
+
+      <div id="twoFactorStep" style="display:none;">
+        <p style="font-size:13px; color:var(--muted); margin:0 0 14px;">Enter the 6-digit code from your authenticator app.</p>
+        <label for="twoFactorCode">Code</label>
+        <input type="text" id="twoFactorCode" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code" autofocus>
+        <button type="button" id="twoFactorSubmitBtn" style="margin-top:6px;">Verify</button>
+      </div>
+
+      <div class="footer-link">Don't have an account? <a href="/signup.html" id="panelSignupLink">Join the waitlist</a></div>
     </div>
 
-    <div class="footer-link" style="margin-top:10px;"><a href="/forgot-password.html">Forgot password?</a></div>
-    <div class="footer-link">Don't have an account? <a href="/signup.html">Sign up</a></div>
+    <aside class="reassure">
+      <p class="reassure-eyebrow">YOUR REVIEW DESK</p>
+      <h2>Your Google reviews are covered.</h2>
+      <ul class="reassure-list">
+        <li class="reassure-item">
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#14213D"><path d="M12 2.6l2.7 5.47 6.04.88-4.37 4.26 1.03 6.02L12 16.9 6.6 19.23l1.03-6.02L3.26 8.95l6.04-.88L12 2.6z"/></svg>
+          </div>
+          <div class="reassure-copy">
+            <strong>4–5★ reviews</strong>
+            <span>Auto-replied in your restaurant's voice.</span>
+          </div>
+        </li>
+        <li class="reassure-item">
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3.2v5.3c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5V6.2L12 3z" stroke="#14213D" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#14213D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="reassure-copy">
+            <strong>1–3★ reviews</strong>
+            <span>Held for your approval before anything posts.</span>
+          </div>
+        </li>
+      </ul>
+      <p class="support-bar">Need a hand signing in? <a href="/support.html">Contact Support &rarr;</a></p>
+      <svg class="anchor-watermark" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="17" cy="17" r="16" fill="#E8A33D"/>
+        <circle cx="17" cy="9" r="2" fill="none" stroke="#14213D" stroke-width="1.6"/>
+        <line x1="17" y1="11" x2="17" y2="20" stroke="#14213D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="13" y1="14.5" x2="21" y2="14.5" stroke="#14213D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#14213D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#14213D" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="10" cy="28.3" r="1" fill="#14213D"/>
+        <circle cx="13.25" cy="28.3" r="1" fill="#14213D"/>
+        <circle cx="16.5" cy="28.3" r="1" fill="#14213D"/>
+        <circle cx="19.75" cy="28.3" r="1" fill="#14213D"/>
+        <circle cx="23" cy="28.3" r="1" fill="#14213D"/>
+      </svg>
+    </aside>
   </div>
-  <div class="trust-row"><span>Automatic replies</span><span>You stay in control</span><span>Cancel anytime</span></div>
-  <p style="text-align:center; font-size:11px; color:var(--muted); margin-top:20px;">
-    <a href="/terms.html" style="color:var(--muted);">Terms</a> &middot;
-    <a href="/privacy.html" style="color:var(--muted);">Privacy Policy</a>
-  </p>
 </main>
 
 <script src="/password-toggle.js"></script>
 <script>
+function applySignupCta(waitlistMode) {
+  const top = document.getElementById('topbarSignupLink');
+  const panel = document.getElementById('panelSignupLink');
+  if (waitlistMode) {
+    top.textContent = 'Join the waitlist';
+    panel.textContent = 'Join the waitlist';
+  } else {
+    top.textContent = 'Start free trial';
+    panel.textContent = 'Start your 7-day free trial';
+  }
+}
+
+async function loadSiteConfig() {
+  try {
+    const cfg = await fetch('/api/public/config').then(r => r.json());
+    applySignupCta(!!cfg.waitlistMode);
+  } catch (err) {
+    applySignupCta(true);
+  }
+}
+loadSiteConfig();
+
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
@@ -165,7 +253,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       errorBox.textContent = res.error;
       errorBox.style.display = 'block';
       btn.disabled = false;
-      btn.textContent = 'Log in';
+      btn.innerHTML = 'Log in &rarr;';
       return;
     }
 
@@ -181,7 +269,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     errorBox.textContent = 'Something went wrong. Please try again.';
     errorBox.style.display = 'block';
     btn.disabled = false;
-    btn.textContent = 'Log in';
+    btn.innerHTML = 'Log in &rarr;';
   }
 });
 
@@ -222,7 +310,7 @@ document.getElementById('twoFactorCode').addEventListener('keydown', (e) => {
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <svg width="18" height="18" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="18" height="18" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle cx="17" cy="17" r="16" fill="#14213D"/>
         <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.8"/>
         <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
@@ -230,7 +318,7 @@ document.getElementById('twoFactorCode').addEventListener('keydown', (e) => {
         <path d="M9.5,18 Q9.5,23 14,24" fill="none" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
         <path d="M24.5,18 Q24.5,23 20,24" fill="none" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
       </svg>
-      <span>&copy; 2026 RepAnchor &middot; v1.0</span>
+      <span>&copy; 2026 RepAnchor</span>
     </div>
     <div class="footer-links">
       <a href="/about.html">About</a>
@@ -240,8 +328,9 @@ document.getElementById('twoFactorCode').addEventListener('keydown', (e) => {
       <a href="/terms.html">Terms</a>
       <a href="/refunds.html">Refunds</a>
       <a href="/privacy.html">Privacy</a>
+      <a href="/status.html">Status</a>
     </div>
-    <a href="/status.html" class="footer-status" style="text-decoration:none;">
+    <a href="/status.html" class="footer-status">
       <span class="status-dot"></span> All systems operational
     </a>
   </div>
