@@ -35,9 +35,9 @@
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
   input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
   input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  button { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
-  button:hover { background: #0d1730; }
-  button:disabled { background: #a3a8b5; cursor: default; }
+  form button[type="submit"], #submitBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
+  form button[type="submit"]:hover, #submitBtn:hover { background: #0d1730; }
+  form button[type="submit"]:disabled, #submitBtn:disabled { background: #a3a8b5; cursor: default; }
   .error { font-size: 13px; color: var(--coral); background: var(--coral-light); border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; display: none; }
   .footer-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 18px; }
   .footer-link a { color: var(--ink); font-weight: 600; text-decoration: none; }
