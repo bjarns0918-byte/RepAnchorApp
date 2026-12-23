@@ -66,6 +66,37 @@ const STAR_MAP = { 1: "ONE", 2: "TWO", 3: "THREE", 4: "FOUR", 5: "FIVE" };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+app.disable("x-powered-by");
+
+// Baseline browser security headers. CSP stays compatible with Google Fonts,
+// Cloudflare Turnstile, the 2FA QR image host, and the inline scripts/styles
+// already used across the app. The embeddable rating badge is allowed to be framed.
+const BASE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://api.qrserver.com",
+  "connect-src 'self' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join("; ");
+
+app.use((req, res, next) => {
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (req.path === "/badge-widget.html") {
+    res.setHeader("Content-Security-Policy", `${BASE_CSP}; frame-ancestors *`);
+  } else {
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", `${BASE_CSP}; frame-ancestors 'none'`);
+  }
+  next();
+});
 
 // Smaller downloads (faster first load on slow connections). Optional: skipped quietly if the package isn't installed.
 try {
@@ -303,8 +334,78 @@ app.get("/demo", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 app.get("/google-pending", requireLogin, (req, res) => sendPublicPage(req, res, "google-pending"));
-app.get(/^\/(landing|signup|login|about|contact|support)\.html$/, (req, res) => {
+app.get(/^\/(landing|signup|login|about|contact|support|privacy|terms|refunds|changelog|status|forgot-password)\.html$/, (req, res) => {
   sendPublicPage(req, res, req.path.slice(1, -5));
+});
+
+function siteOrigin(req) {
+  return (process.env.BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+}
+
+app.get("/robots.txt", (req, res) => {
+  const origin = siteOrigin(req);
+  res.type("text/plain").send(
+    [
+      "User-agent: *",
+      "Allow: /",
+      "Disallow: /api/",
+      "Disallow: /admin-overview.html",
+      "Disallow: /admin-customer.html",
+      "Disallow: /admin-chats.html",
+      `Sitemap: ${origin}/sitemap.xml`,
+      ""
+    ].join("\n")
+  );
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const origin = siteOrigin(req);
+  const pages = [
+    "/",
+    "/signup.html",
+    "/login.html",
+    "/about.html",
+    "/contact.html",
+    "/support.html",
+    "/privacy.html",
+    "/terms.html",
+    "/refunds.html",
+    "/changelog.html",
+    "/status.html",
+    "/forgot-password.html",
+    "/demo"
+  ];
+  const urls = pages
+    .map((page) => `  <url><loc>${origin}${page === "/" ? "/" : page}</loc></url>`)
+    .join("\n");
+  res.type("application/xml").send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+});
+
+app.get("/favicon.ico", (req, res) => {
+  res.redirect(302, "/favicon.png");
+});
+
+// Account pages are private. Logged-out visitors go to login instead of loading
+// a broken dashboard shell. /demo and /demo/* stay public so the sample
+// dashboard (and later demo sub-pages) keep working without a session.
+const PROTECTED_HTML_PAGES = new Set([
+  "/index.html",
+  "/settings.html",
+  "/get-reviews.html",
+  "/recap.html",
+  "/report.html",
+  "/admin-overview.html",
+  "/admin-customer.html",
+  "/admin-chats.html",
+  "/google-pending.html"
+]);
+app.use((req, res, next) => {
+  if (PROTECTED_HTML_PAGES.has(req.path) && !(req.session && req.session.businessId)) {
+    return res.redirect("/login.html");
+  }
+  next();
 });
 
 app.use(express.static(path.join(__dirname, "public"), {
@@ -1488,6 +1589,11 @@ app.get("/api/review-link", requireLogin, async (req, res) => {
   });
 });
 
+// Sample review landing used by the public demo. Must be registered before /r/:id.
+app.get("/r/demo", (req, res) => {
+  sendPublicPage(req, res, "review-demo");
+});
+
 // Public: this is what the QR code points at. Counts the scan, then sends the customer to Google.
 app.get("/r/:id", (req, res) => {
   const business = getBusinessById(String(req.params.id));
@@ -1944,6 +2050,9 @@ app.post("/api/demo-clear", requireLogin, requireActive, (req, res) => {
 
 // Catch-all 404 - must stay at the very bottom, after every other route.
 app.use((req, res) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ error: "Not found" });
+  }
   res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
 });
 

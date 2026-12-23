@@ -440,8 +440,27 @@ document.getElementById('sampleBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
+function isDemoPath() {
+  return location.pathname === '/demo' || location.pathname.indexOf('/demo/') === 0;
+}
+
+async function requireAccount() {
+  if (isDemoPath()) return true;
+  const response = await fetch('/api/me');
+  if (response.status === 401) {
+    window.location.replace('/login.html');
+    return false;
+  }
+  return true;
+}
+
 async function loadSettings() {
-  const res = await fetch('/api/settings').then(r => r.json());
+  const response = await fetch('/api/settings');
+  if (response.status === 401 && !isDemoPath()) {
+    window.location.replace('/login.html');
+    return;
+  }
+  const res = await response.json();
   if (!res.ok) {
     showSessionExpired();
     return;
@@ -896,9 +915,12 @@ document.getElementById('stopImpersonatingBtn').addEventListener('click', async 
   window.location.href = '/admin-overview.html';
 });
 
-loadSettings();
-checkRole();
-loadBadgeEmbed();
+requireAccount().then(function (ok) {
+  if (!ok) return;
+  loadSettings();
+  checkRole();
+  loadBadgeEmbed();
+});
 
 let settingsFormDirty = false;
 document.querySelectorAll('#settingsForm input, #settingsForm select').forEach(el => {
@@ -1000,7 +1022,16 @@ window.addEventListener('online', () => {
         '<input type="checkbox" class="loc-box" value="' + esc(l.locationId) + '"' + (l.selected ? ' checked' : '') + ' style="width:auto; margin:0;"> ' + esc(l.title) + '</label>';
     }).join('');
   }
-  function load() { fetch('/api/locations').then(function (r) { return r.json(); }).then(render).catch(function () {}); }
+  function load() {
+    if (location.pathname.indexOf('/demo') === 0) {
+      fetch('/api/locations').then(function (r) { return r.json(); }).then(render).catch(function () {});
+      return;
+    }
+    fetch('/api/me').then(function (r) {
+      if (r.status === 401) { window.location.replace('/login.html'); return null; }
+      return fetch('/api/locations');
+    }).then(function (r) { return r ? r.json() : null; }).then(function (res) { if (res) render(res); }).catch(function () {});
+  }
   document.getElementById('saveLocationsBtn').addEventListener('click', function () {
     var ids = Array.prototype.map.call(document.querySelectorAll('.loc-box:checked'), function (b) { return b.value; });
     fetch('/api/locations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selectedLocationIds: ids }) })
