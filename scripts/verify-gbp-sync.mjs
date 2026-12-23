@@ -120,6 +120,80 @@ check("pre-connection backlog is imported as history-only", backlog && (backlog.
 check("pre-connection backlog does not send urgent alerts", urgentEmailCalls === 0, `emails ${urgentEmailCalls}`);
 check("pre-connection backlog does not auto-post", postedReplyCalls === 0);
 
+const raceBusinessId = "biz-gbp-race";
+const raceDb = store.getBusinessById(businessId);
+fs.writeFileSync(path.join(DATA_DIR, "db.json"), JSON.stringify({
+  businesses: {
+    [businessId]: raceDb,
+    [raceBusinessId]: {
+      id: raceBusinessId,
+      email: "race@example.com",
+      businessName: "Race Cafe",
+      subscriptionStatus: "active",
+      googleConnectedAt: connectedAt,
+      googleTokens: { access_token: "token", refresh_token: "refresh", expiry_date: Date.now() + 60 * 60 * 1000 },
+      accountId: "acct",
+      locationId: "loc",
+      locations: [{ accountId: "acct", locationId: "loc", title: "Race Cafe" }],
+      reviews: {},
+      replyTone: "warm and casual",
+      notifyUrgentReviews: true
+    }
+  }
+}, null, 2));
+
+postedReplyCalls = 0;
+let liveReviewFetches = 0;
+globalThis.fetch = async (url, options = {}) => {
+  const href = String(url);
+  if (href.includes("/reviews/") && href.includes("/reply")) {
+    postedReplyCalls++;
+    return new Response(JSON.stringify({ comment: "should-not-post" }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (href.includes("/reviews?") || href.endsWith("/reviews")) {
+    return new Response(JSON.stringify({
+      reviews: [
+        {
+          reviewId: "race-review",
+          reviewer: { displayName: "Jamie" },
+          starRating: "FIVE",
+          comment: "Best sandwich in town.",
+          createTime: "2026-06-10T00:00:00.000Z",
+          updateTime: "2026-06-10T00:00:00.000Z"
+        }
+      ]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (href.includes("/reviews/race-review")) {
+    liveReviewFetches++;
+    return new Response(JSON.stringify({
+      reviewId: "race-review",
+      reviewer: { displayName: "Jamie" },
+      starRating: "FIVE",
+      comment: "Best sandwich in town.",
+      createTime: "2026-06-10T00:00:00.000Z",
+      updateTime: "2026-06-10T01:00:00.000Z",
+      reviewReply: { comment: "Owner already replied on Google.", updateTime: "2026-06-10T01:00:00.000Z" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (href.includes("anthropic.com") || href.includes("api.anthropic.com")) {
+    return new Response(JSON.stringify({
+      content: [{ text: "Thanks Jamie, glad you loved the sandwich." }],
+      stop_reason: "end_turn"
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (href.includes("api.resend.com")) {
+    return new Response(JSON.stringify({ id: "email" }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  return originalFetch(url, options);
+};
+
+await syncOneBusiness(store.getBusinessById(raceBusinessId), { full: true });
+const raced = store.getBusinessById(raceBusinessId).reviews["race-review"];
+check("auto-post re-fetches the live Google review before posting", liveReviewFetches >= 1, `fetches ${liveReviewFetches}`);
+check("auto-post stores a Google reply that appeared after the list fetch", raced && raced.status === "posted" && raced.postedBy === "google" && raced.postedReply === "Owner already replied on Google.");
+check("auto-post never overwrites a reply made on Google in the meantime", postedReplyCalls === 0, `post calls ${postedReplyCalls}`);
+
 globalThis.fetch = originalFetch;
 
 const failed = results.filter((r) => !r.ok);

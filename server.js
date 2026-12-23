@@ -56,7 +56,7 @@ import {
   markStripeEventProcessed,
   DATA_DIR
 } from "./lib/store.js";
-import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess, retrieveCheckoutSession, checkoutSessionIsPaid, billingPlanFromPriceId } from "./lib/stripeBilling.js";
+import { createOrReuseCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess, retrieveCheckoutSession, checkoutSessionIsPaid, billingPlanFromPriceId, resolveCheckoutSubscription, evaluateCheckoutActivation, consumedCheckoutSessionIdsFor, subscriptionStatusAfterPaymentFailed } from "./lib/stripeBilling.js";
 import { fetchWithTimeout } from "./lib/http.js";
 import { sendEmail } from "./lib/emailer.js";
 import { generateTotpSecret, verifyTotpCode, buildOtpauthUri } from "./lib/totp.js";
@@ -282,11 +282,39 @@ function trialCheckInEmailHtml(business) {
   `;
 }
 
+async function startCheckoutForBusiness(business) {
+  return withBusinessLock(business.id, async () => {
+    const fresh = getBusinessById(business.id) || business;
+    const checkout = await createOrReuseCheckoutSession(fresh);
+    if (!checkout.reused) {
+      updateBusiness(fresh.id, {
+        pendingCheckoutSessionId: checkout.id,
+        pendingCheckoutSessionUrl: checkout.url,
+        pendingCheckoutExpiresAt: checkout.expiresAt ? new Date(checkout.expiresAt * 1000).toISOString() : null,
+        pendingCheckoutBillingPlan: fresh.billingPlan === "annual" ? "annual" : "monthly"
+      });
+    }
+    return checkout.url;
+  });
+}
+
 async function activateCheckoutForBusiness(businessId, session) {
   if (!businessId || !session) return null;
   if (!checkoutSessionIsPaid(session) && session.payment_status) return getBusinessById(businessId);
   const existing = getBusinessById(businessId);
   if (!existing) return null;
+  let subscription = null;
+  try {
+    subscription = await resolveCheckoutSubscription(session);
+  } catch (err) {
+    console.error(`[stripe] Could not load subscription for checkout ${session.id}:`, err.message);
+    return existing;
+  }
+  const decision = evaluateCheckoutActivation({ session, subscription, business: existing });
+  if (!decision.activate) {
+    console.log(`[stripe] Skipping checkout activation for ${businessId}: ${decision.reason}`);
+    return existing;
+  }
   const wasFirstTime = !existing.stripeCustomerId;
   const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   const business = updateBusiness(businessId, {
@@ -295,7 +323,13 @@ async function activateCheckoutForBusiness(businessId, session) {
     stripeSubscriptionId: subscriptionId || existing.stripeSubscriptionId,
     billingPlan: session.metadata?.billingPlan === "annual" ? "annual" : (existing.billingPlan || "monthly"),
     trialUsed: true,
-    cancelAtPeriodEnd: false
+    cancelAtPeriodEnd: false,
+    consumedCheckoutSessionIds: consumedCheckoutSessionIdsFor(existing, session.id),
+    lastActivatedCheckoutSessionId: session.id || existing.lastActivatedCheckoutSessionId || null,
+    pendingCheckoutSessionId: null,
+    pendingCheckoutSessionUrl: null,
+    pendingCheckoutExpiresAt: null,
+    pendingCheckoutBillingPlan: null
   });
   console.log(`[stripe] Subscription activated for business ${businessId}`);
   if (business && wasFirstTime && !existing.welcomeEmailSentAt) {
@@ -349,8 +383,13 @@ app.post("/webhook/stripe", express.raw({ type: "application/json" }), async (re
       const invoice = event.data.object;
       const business = getBusinessByStripeCustomerId(invoice.customer);
       if (business) {
-        updateBusiness(business.id, { subscriptionStatus: "past_due" });
-        console.log(`[stripe] ${business.businessName} payment failed -> past_due`);
+        const nextStatus = subscriptionStatusAfterPaymentFailed(business.subscriptionStatus);
+        if (nextStatus === business.subscriptionStatus) {
+          console.log(`[stripe] Ignoring invoice.payment_failed for ${business.businessName}; status remains ${business.subscriptionStatus}`);
+        } else {
+          updateBusiness(business.id, { subscriptionStatus: nextStatus });
+          console.log(`[stripe] ${business.businessName} payment failed -> ${nextStatus}`);
+        }
       }
     } else if (event.type === "customer.subscription.trial_will_end") {
       const subscription = event.data.object;
@@ -877,7 +916,7 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
       console.error("[signup] Failed to start session:", err.message);
     }
     try {
-      const checkoutUrl = await createCheckoutSession(business);
+      const checkoutUrl = await startCheckoutForBusiness(business);
       return res.json({ ok: true, checkoutUrl });
     } catch (err) {
       console.error("[signup] Stripe checkout failed after account creation:", err.message);
@@ -1079,14 +1118,34 @@ app.get("/api/checkout-status", requireLogin, async (req, res) => {
         return res.status(403).json({ ok: false, error: "That checkout session doesn't belong to this account." });
       }
       if (checkoutSessionIsPaid(session)) {
-        await activateCheckoutForBusiness(req.business.id, session);
+        let subscription = null;
+        try {
+          subscription = await resolveCheckoutSubscription(session);
+        } catch (err) {
+          console.error(`[stripe] Could not load subscription for checkout-status ${session.id}:`, err.message);
+        }
+        const current = getBusinessById(req.business.id) || req.business;
+        const decision = evaluateCheckoutActivation({ session, subscription, business: current });
+        if (decision.activate) {
+          await activateCheckoutForBusiness(req.business.id, session);
+        } else {
+          const freshBlocked = getBusinessById(req.business.id);
+          return res.json({
+            ok: true,
+            subscriptionStatus: freshBlocked.subscriptionStatus,
+            active: hasActiveAccess(freshBlocked),
+            activated: false,
+            reason: decision.reason
+          });
+        }
       }
     }
     const fresh = getBusinessById(req.business.id);
     res.json({
       ok: true,
       subscriptionStatus: fresh.subscriptionStatus,
-      active: hasActiveAccess(fresh)
+      active: hasActiveAccess(fresh),
+      activated: hasActiveAccess(fresh)
     });
   } catch (err) {
     const fresh = getBusinessById(req.business.id);
@@ -1306,7 +1365,7 @@ app.post("/api/create-checkout", requireLogin, requireOwner, async (req, res) =>
       updateBusiness(req.business.id, { billingPlan: plan });
       req.business.billingPlan = plan;
     }
-    const checkoutUrl = await createCheckoutSession(req.business);
+    const checkoutUrl = await startCheckoutForBusiness(getBusinessById(req.business.id) || req.business);
     res.json({ ok: true, checkoutUrl });
   } catch (err) {
     if (err && err.code === "already_subscribed") {
