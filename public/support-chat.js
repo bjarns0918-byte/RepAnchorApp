@@ -17,21 +17,25 @@
   var ANCHOR = '<svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><line x1="12" y1="7.2" x2="12" y2="20.5"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><path d="M4.5 14c0 4.2 3.2 6.5 7.5 6.5s7.5-2.3 7.5-6.5"/></svg>';
 
   var css = '\
-#rc-btn{position:fixed;right:18px;bottom:18px;z-index:900;background:#14213D;color:#fff;border:none;border-radius:999px;padding:12px 18px 12px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,33,61,.32),0 1px 3px rgba(20,33,61,.2);display:flex;align-items:center;gap:9px;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease}\
+#rc-btn,#rc-close,#rc-send,#rc-human,#rc-submit,#rc-panel button,#rc-panel input,#rc-panel textarea,#rc-panel .rc-chip{box-sizing:border-box;width:auto;max-width:none;min-width:0}\
+#rc-btn{position:fixed!important;right:18px!important;left:auto!important;bottom:18px;z-index:10001;width:auto!important;max-width:none!important;min-height:44px;background:#14213D!important;color:#fff!important;border:none!important;border-radius:999px!important;padding:12px 18px 12px 14px!important;font:600 14px "IBM Plex Sans",system-ui,sans-serif!important;cursor:pointer;box-shadow:0 6px 18px rgba(20,33,61,.32),0 1px 3px rgba(20,33,61,.2);display:flex!important;align-items:center;gap:9px;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease,bottom .18s ease}\
+body.rc-help-pad{padding-bottom:96px}\
+#rc-btn:focus-visible,#rc-close:focus-visible,#rc-send:focus-visible,#rc-human:focus-visible,#rc-submit:focus-visible,.rc-chip:focus-visible,#rc-in:focus-visible,#rc-email:focus-visible,#rc-note:focus-visible{outline:2px solid #14213D;outline-offset:2px}\
+#rc-head #rc-close:focus-visible{outline-color:#E8A33D;box-shadow:0 0 0 4px #14213D}\
 #rc-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.38)}\
 #rc-btn.hide{opacity:0;transform:scale(.9);pointer-events:none}\
 #rc-btn .rc-ico{width:26px;height:26px;border-radius:50%;background:#1d2e52;display:flex;align-items:center;justify-content:center}\
 #rc-btn .rc-ico svg{width:16px;height:16px}\
-#rc-panel{position:fixed;right:18px;bottom:18px;z-index:901;width:372px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 36px);background:#fff;border:1px solid #E2E4DE;border-radius:16px;box-shadow:0 18px 50px rgba(20,33,61,.30),0 2px 6px rgba(20,33,61,.12);display:flex;flex-direction:column;overflow:hidden;font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:#14213D;opacity:0;visibility:hidden;transform:translateY(14px) scale(.97);transform-origin:bottom right;transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .2s}\
+#rc-panel{position:fixed;right:18px;bottom:18px;z-index:10002;width:372px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 36px);background:#fff;border:1px solid #E2E4DE;border-radius:16px;box-shadow:0 18px 50px rgba(20,33,61,.30),0 2px 6px rgba(20,33,61,.12);display:flex;flex-direction:column;overflow:hidden;font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:#14213D;opacity:0;visibility:hidden;transform:translateY(14px) scale(.97);transform-origin:bottom right;transition:opacity .2s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .2s}\
 #rc-panel.open{opacity:1;visibility:visible;transform:none}\
 #rc-head{background:#14213D;color:#fff;padding:14px 14px 13px;display:flex;align-items:center;gap:11px;border-bottom:3px solid #E8A33D}\
 .rc-logo{width:38px;height:38px;border-radius:50%;background:#1d2e52;display:flex;align-items:center;justify-content:center;flex:none}\
 .rc-logo svg{width:22px;height:22px}\
 #rc-head .rc-t{flex:1;min-width:0}\
 #rc-head b{display:block;font-size:15px;line-height:1.2}\
-#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px}\
-.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22)}\
-#rc-close{background:none;border:none;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}\
+#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px;white-space:nowrap}\
+.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22);flex:none}\
+#rc-close{background:none!important;border:none!important;color:#fff!important;font-size:26px!important;line-height:1;cursor:pointer;padding:2px 8px!important;border-radius:8px;width:auto!important;flex:none}\
 #rc-close:hover{background:#1d2e52}\
 #rc-msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F5F6F2;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}\
 .rc-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:rc-in .22s ease}\
@@ -56,47 +60,66 @@
 @keyframes rc-b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}\
 @keyframes rc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\
 #rc-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 10px 36px}\
-.rc-chip{background:#fff;border:1px solid #D5D9E0;color:#14213D;border-radius:999px;padding:7px 12px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}\
+.rc-chip{background:#fff!important;border:1px solid #D5D9E0!important;color:#14213D!important;border-radius:999px!important;padding:7px 12px!important;font:500 13px "IBM Plex Sans",system-ui,sans-serif!important;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;width:auto!important}\
 .rc-chip:hover{border-color:#E8A33D;background:#FFF9EE;transform:translateY(-1px)}\
 #rc-foot{border-top:1px solid #E2E4DE;background:#fff;padding:10px 10px 8px}\
 #rc-row{display:flex;gap:7px;align-items:center}\
-#rc-in{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:999px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s}\
+#rc-in{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #8A9099;border-radius:999px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s;min-height:44px}\
 #rc-in:focus{border-color:#E8A33D;box-shadow:0 0 0 3px rgba(232,163,61,.2)}\
-#rc-send{background:#14213D;color:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
+#rc-panel #rc-send,#rc-send{background:#14213D!important;color:#fff!important;border:none!important;border-radius:50%!important;width:44px!important;height:44px!important;padding:0!important;cursor:pointer;display:flex!important;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
 #rc-send:hover{background:#1d2e52;transform:scale(1.05)}\
 #rc-send:disabled{opacity:.45;cursor:default;transform:none}\
 #rc-send svg{width:18px;height:18px}\
-#rc-human{background:none;border:none;color:#5B6472;font:12px inherit;text-decoration:underline;cursor:pointer;padding:7px 2px 0}\
+#rc-human{background:none!important;border:none!important;color:#5B6472!important;font:12px inherit!important;text-decoration:underline;cursor:pointer;padding:7px 2px 0!important;width:auto!important}\
 #rc-form{display:none;padding:8px 2px 0}\
-#rc-form input,#rc-form textarea{width:100%;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:10px;padding:9px 11px;margin:0 0 6px;box-sizing:border-box}\
-#rc-form button{background:#14213D;color:#fff;border:none;border-radius:999px;padding:9px 16px;font:600 13px inherit;cursor:pointer}\
-.rc-note{font-size:11px;color:#8A93A3;margin:7px 2px 0;text-align:center}\
+#rc-form input,#rc-form textarea{width:100%;font:inherit;font-size:14px;border:1px solid #8A9099;border-radius:10px;padding:9px 11px;margin:0 0 6px;box-sizing:border-box}\
+#rc-form label{display:block;font-size:12px;font-weight:600;margin:0 0 4px;color:#14213D}\
+#rc-form button,#rc-submit{background:#14213D!important;color:#fff!important;border:none!important;border-radius:999px!important;padding:9px 16px!important;font:600 13px inherit!important;cursor:pointer;width:auto!important}\
+.rc-note{font-size:12px;color:#5B6472;margin:7px 2px 0;text-align:center}\
+.rc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}\
 @media print{#rc-btn,#rc-panel{display:none!important}}\
 @media(max-width:520px){\
 #rc-panel{left:0;right:0;top:0;bottom:auto;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:none;transform:translateY(24px)}\
 #rc-panel.open{transform:none}\
 #rc-in,#rc-form input,#rc-form textarea{font-size:16px}\
 #rc-chips{padding-left:0}\
-.rc-col{max-width:86%}}\
+.rc-col{max-width:86%}\
+#rc-btn{right:12px;bottom:12px;width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}\
+#rc-btn .rc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}\
 @media(prefers-reduced-motion:reduce){#rc-panel,#rc-btn,.rc-row,.rc-typing i{transition:none;animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var root = document.createElement('div');
   root.innerHTML = '\
-<button id="rc-btn" type="button" aria-label="Open support chat"><span class="rc-ico">' + ANCHOR + '</span>Help</button>\
+<button id="rc-btn" type="button" aria-label="Open support chat"><span class="rc-ico">' + ANCHOR + '</span><span class="rc-label">Help</span></button>\
 <div id="rc-panel" role="dialog" aria-label="RepAnchor support chat" aria-hidden="true">\
 <div id="rc-head"><div class="rc-logo">' + ANCHOR + '</div><div class="rc-t"><b>RepAnchor Support</b><div class="rc-s"><span class="rc-dot"></span>Online &middot; AI assistant</div></div><button id="rc-close" type="button" aria-label="Close chat">&times;</button></div>\
 <div id="rc-msgs" aria-live="polite"></div>\
 <div id="rc-foot">\
-<div id="rc-row"><input id="rc-in" type="text" maxlength="1000" placeholder="Ask a question..." autocomplete="off" enterkeyhint="send"><button id="rc-send" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>\
+<div id="rc-row"><label for="rc-in" class="rc-sr">Ask a question</label><input id="rc-in" type="text" maxlength="1000" placeholder="Ask a question..." autocomplete="off" enterkeyhint="send" aria-label="Ask a question"><button id="rc-send" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>\
 <div style="text-align:center"><button id="rc-human" type="button">Message Ben directly</button></div>\
-<div id="rc-form"><input id="rc-email" type="email" placeholder="Your email, so Ben can reply" autocomplete="email"><textarea id="rc-note" rows="2" maxlength="2000" placeholder="Anything to add? (optional)"></textarea><button id="rc-submit" type="button">Send to Ben</button> <span id="rc-formmsg" class="rc-note" style="display:inline"></span></div>\
+<div id="rc-form"><label for="rc-email">Your email, so Ben can reply</label><input id="rc-email" type="email" placeholder="Your email, so Ben can reply" autocomplete="email"><label for="rc-note">Anything to add? (optional)</label><textarea id="rc-note" rows="2" maxlength="2000" placeholder="Anything to add? (optional)"></textarea><button id="rc-submit" type="button">Send to Ben</button> <span id="rc-formmsg" class="rc-note" style="display:inline"></span></div>\
 <div class="rc-note">AI can make mistakes. Chats are saved to improve support. Ben usually replies within a day.</div>\
 </div></div>';
   document.body.appendChild(root);
+  document.body.classList.add('rc-help-pad');
 
   function $(id) { return document.getElementById(id); }
   var box = $('rc-msgs'), panel = $('rc-panel');
+  function placeHelpUi() {
+    var cookie = document.querySelector('[aria-label="Cookie notice"]');
+    var cookieH = cookie ? Math.ceil(cookie.getBoundingClientRect().height) : 0;
+    var offset = cookieH ? cookieH + 12 : 18;
+    $('rc-btn').style.bottom = offset + 'px';
+    panel.style.bottom = offset + 'px';
+    var helpH = $('rc-btn').offsetHeight || 50;
+    document.body.style.paddingBottom = (offset + helpH + 20) + 'px';
+  }
+  placeHelpUi();
+  window.addEventListener('resize', placeHelpUi);
+  if (window.MutationObserver) {
+    new MutationObserver(placeHelpUi).observe(document.body, { childList: true, subtree: true });
+  }
 
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function inline(t) {
@@ -134,6 +157,7 @@
   function typingRow() { return addRow('assistant', '<span class="rc-typing"><i></i><i></i><i></i></span>', null); }
 
   var CHIPS_VISITOR = ['How does the free trial work?', 'How do refunds work?', 'How does RepAnchor work?', 'What does it cost?'];
+  var CHIPS_WAITLIST = ['How does the waitlist work?', 'How do refunds work?', 'How does RepAnchor work?', 'What does it cost?'];
   var CHIPS_CUSTOMER = ['How do I connect Google?', 'How do refunds work?', 'How do I cancel?', 'Can I change how replies sound?'];
 
   function render() {
@@ -145,7 +169,7 @@
   }
   function showChips() {
     var wrap = document.createElement('div'); wrap.id = 'rc-chips';
-    (config.loggedIn ? CHIPS_CUSTOMER : CHIPS_VISITOR).forEach(function (q) {
+    (config.loggedIn ? CHIPS_CUSTOMER : (config.waitlistMode ? CHIPS_WAITLIST : CHIPS_VISITOR)).forEach(function (q) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'rc-chip'; b.textContent = q;
       b.addEventListener('click', function () { send(q); });
       wrap.appendChild(b);
@@ -221,4 +245,5 @@
   });
 
   fetch('/api/support-chat/config').then(function (r) { return r.json(); }).then(function (c) { if (c && c.ok) config = c; }).catch(function () {});
+  fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (c) { if (c && typeof c.waitlistMode === 'boolean') config.waitlistMode = c.waitlistMode; }).catch(function () {});
 })();

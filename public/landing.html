@@ -4,32 +4,34 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RepAnchor — AI review replies for local restaurants</title>
+<title>RepAnchor: Google Review Reply Software for Restaurants</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta name="description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
+<link rel="canonical" href="__ORIGIN__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RepAnchor">
-<meta property="og:title" content="RepAnchor — AI review replies for local restaurants">
-<meta property="og:description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta property="og:title" content="RepAnchor: Google Review Reply Software for Restaurants">
+<meta property="og:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta property="og:image" content="__ORIGIN__/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="__ORIGIN__/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RepAnchor — AI review replies for local restaurants">
-<meta name="twitter:description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta name="twitter:title" content="RepAnchor: Google Review Reply Software for Restaurants">
+<meta name="twitter:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta name="twitter:image" content="__ORIGIN__/og-image.png">
+<!-- JSON_LD -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
-    --gold: #E8A33D; --gold-light: #FBF0DC;
+    --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
-    --coral: #C23B3B; --coral-light: #FBE7E5;
-    --muted: #5B6472;
+    --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
+    --muted: #5B6472; --control: #8A9099;
   }
   * { box-sizing: border-box; }
   body {
@@ -55,14 +57,14 @@
     .nav-links { gap: 10px; }
     .nav-links .btn { padding: 9px 14px; font-size: 13px; }
   }
-  .nav-links a.login { font-size: 14px; color: var(--ink); font-weight: 600; }
-  .btn { display: inline-block; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 20px; background: var(--ink); color: #fff; }
+  .nav-links a.login { font-size: 14px; color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; padding: 8px 4px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 20px; background: var(--ink); color: #fff; min-height: 44px; }
   .btn:hover { background: #0d1730; }
-  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--control); }
 
   .closing-cta { background: var(--ink); color: #fff; text-align: center; padding: 70px 24px; }
   .closing-cta h2 { font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 700; margin: 0 0 10px; }
-  .closing-cta p { font-size: 15px; color: rgba(255,255,255,0.7); margin: 0 0 28px; }
+  .closing-cta p { font-size: 15px; color: rgba(255,255,255,0.7); margin: 0 auto 28px; max-width: 68ch; }
   .closing-cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .closing-cta-btn { background: var(--gold); color: var(--ink); padding: 13px 26px; font-size: 15px; }
   .btn.closing-cta-btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 13px 26px; font-size: 15px; }
@@ -73,10 +75,18 @@
   .hero p.lead { font-size: 16px; color: var(--muted); margin: 0 0 26px; max-width: 460px; }
   .hero-ctas { display: flex; gap: 12px; align-items: center; }
   .hero-ctas .btn { padding: 13px 24px; font-size: 15px; }
-  .hero-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .hero-note { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 68ch; }
+  .hero-note a { color: inherit; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 20px; }
+    .hero { grid-template-columns: 1fr; padding-top: 8px; padding-bottom: 28px; gap: 22px; }
+    .hero h1 { font-size: 32px; margin-bottom: 12px; }
+    .hero p.lead { margin-bottom: 16px; }
+    .hero-ctas { flex-wrap: wrap; }
+  }
+  @media (max-width: 420px) {
+    .hero { padding-top: 4px; gap: 16px; }
+    .hero h1 { font-size: 30px; }
   }
 
   /* Mockup */
@@ -85,7 +95,7 @@
   .browser-dots span { width: 9px; height: 9px; border-radius: 50%; background: #c7c7c2; display: inline-block; }
   .mockup { background: #fff; border-radius: 0; padding: 20px; box-shadow: none; border: none; }
   .mockup-reviewer { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .mockup-avatar { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .mockup-avatar { width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .mockup-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #14213D 0%, #1c2d54 100%); border-radius: 12px; padding: 18px 20px; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .mockup-hero .name { font-family: "Fraunces", Georgia, serif; font-size: 16px; font-weight: 600; }
   .mockup-hero .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.55); margin: 0 0 4px; }
@@ -93,9 +103,9 @@
   .mockup-hero .count { font-size: 11px; color: rgba(255,255,255,0.6); text-align: right; }
   .mockup-card { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; background: #fdfdfc; }
   .mockup-card .orig { font-size: 12px; color: var(--muted); margin: 0 0 8px; font-style: italic; }
-  .mockup-badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 20px; }
+  .mockup-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 20px; }
   .mockup-badge.posted { background: var(--teal-light); color: var(--teal); }
-  .mockup-badge.pending { background: var(--coral-light); color: var(--coral); }
+  .mockup-badge.pending { background: var(--coral-light); color: var(--coral-ink); }
   .mockup-reply { font-size: 12px; margin: 8px 0 0; }
 
   .trust-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; }
@@ -111,20 +121,22 @@
   .email-bad-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--coral); margin: 18px 0 6px; }
   .email-text { font-size: 14px; color: #333; margin: 0; line-height: 1.55; }
 
-  section.badge-demo { padding: 60px 0; }
+  section.badge-demo { padding: 36px 0 44px; }
   .badge-demo-preview { display: flex; justify-content: center; }
+  .badge-demo-copy { max-width: 68ch; margin: 16px auto 0; text-align: center; font-size: 14px; color: var(--muted); }
   .mini-badge { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 12px 16px; box-shadow: 0 4px 16px rgba(20,33,61,0.08); }
   .mini-badge-biz { font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 2px; }
-  .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--gold); line-height: 1; }
-  .mini-badge-foot { font-size: 10px; color: var(--muted); }
+  .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--star); line-height: 1; }
+  .mini-badge-foot { font-size: 12px; color: var(--muted); }
 
   section.samples { padding: 20px 0 60px; }
-  .samples-note { font-size: 13px; color: var(--muted); margin: -24px 0 28px; }
+  .samples-note { font-size: 13px; color: var(--muted); margin: -24px 0 28px; max-width: 68ch; }
   .sample-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   @media (max-width: 720px) { .sample-grid { grid-template-columns: 1fr; } }
   .sample-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .sample-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .sample-stars { font-family: "Fraunces", Georgia, serif; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+  .sample-stars { font-family: "Fraunces", Georgia, serif; color: var(--star); font-weight: 700; letter-spacing: 2px; }
+  .sample-stars .empty { color: #8A9099; }
   .sample-status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
   .sample-status.posted { background: var(--teal-light); color: var(--teal); }
   .sample-status.pending { background: var(--gold-light); color: #8a5a10; }
@@ -133,7 +145,7 @@
   .sample-reply { font-size: 14px; color: var(--ink); background: var(--paper); border-radius: 8px; padding: 12px 14px; margin: 0; }
   .sample-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
   section.features { padding: 60px 0; }
-  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 700; margin: 0 0 8px; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-ink); font-weight: 700; margin: 0 0 8px; }
   .section-title { font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 700; margin: 0 0 40px; max-width: 560px; }
   .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   @media (max-width: 720px) { .feature-grid { grid-template-columns: 1fr; } }
@@ -143,16 +155,9 @@
   .feature-card p { font-size: 14px; color: var(--muted); margin: 0; }
 
   section.pricing { padding: 60px 0; background: #fff; }
-  .guarantee-line { text-align: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 26px 0 6px; }
-  .referral-line { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 36px; }
-  .referral-line a { color: var(--ink); font-weight: 600; }
-  .compare-wrap { max-width: 640px; margin: 0 auto; overflow-x: auto; }
-  .compare-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px; }
-  .compare-table th, .compare-table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
-  .compare-table td:first-child, .compare-table th:first-child { text-align: left; color: var(--muted); font-weight: 500; }
-  .compare-table thead th { font-family: "Fraunces", Georgia, serif; font-weight: 600; color: var(--ink); padding-bottom: 12px; }
-  .compare-table .us-col { background: var(--gold-light); font-weight: 600; color: #8a5a10; border-radius: 6px; }
-  .compare-table thead th.us-col { border-radius: 6px 6px 0 0; }
+  .guarantee-line { text-align: center; font-size: 14px; color: var(--ink); font-weight: 600; margin: 26px auto 6px; max-width: 68ch; }
+  .referral-line { text-align: center; font-size: 13px; color: var(--muted); margin: 0 auto 36px; max-width: 68ch; }
+  .referral-line a { color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
   .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 700px; margin: 0 auto; }
   @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } }
   .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; position: relative; }
@@ -166,8 +171,14 @@
 
   section.faq { padding: 60px 0 90px; }
   .faq-item { border-bottom: 1px solid var(--line); padding: 18px 0; }
-  .faq-item h4 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
-  .faq-item p { font-size: 14px; color: var(--muted); margin: 0; }
+  .faq-item h3 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
+  section.clarity { padding: 50px 0 10px; }
+  .clarity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .clarity-grid { grid-template-columns: 1fr; } }
+  .clarity-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .clarity-card h3 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
+  .clarity-card p { font-size: 14px; color: var(--muted); margin: 0; max-width: 68ch; }
+  .faq-item p { font-size: 14px; color: var(--muted); margin: 0; max-width: 68ch; }
 
   footer { border-top: 1px solid var(--line); padding: 24px 0; }
   footer .foot-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
@@ -181,21 +192,8 @@
   .footer-social a { color: var(--muted); display: flex; }
   .footer-social a:hover { color: var(--ink); }
 
-  .sticky-bar {
-    position: fixed; top: -80px; left: 0; right: 0; z-index: 999;
-    background: var(--ink); color: #fff; padding: 12px 24px;
-    display: flex; align-items: center; justify-content: center; gap: 18px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    transition: top 0.3s ease;
-  }
-  .sticky-bar.visible { top: 0; }
-  .sticky-bar span { font-size: 14px; font-weight: 500; }
-  .sticky-bar .btn { padding: 9px 18px; font-size: 13px; }
-  @media (max-width: 560px) {
-    .sticky-bar span { display: none; }
-  }
   .footer-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); margin: 0 0 12px; }
-  .footer-col a { display: block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 10px; }
+  .footer-col a { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 0; }
   .footer-col a:hover { color: var(--ink); text-decoration: underline; }
   .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
@@ -215,7 +213,22 @@
   .panel:hover, .review-card:hover, .price-card:hover, .feature-card:hover { box-shadow: 0 4px 16px rgba(20,33,61,0.08); transform: translateY(-1px); }
 
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 2px;
+    outline: 2px solid var(--ink); outline-offset: 2px;
+  }
+  .sticky-bar a:focus-visible, .closing-cta a:focus-visible, .closing-cta .btn:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 3px;
+    box-shadow: 0 0 0 5px #fff;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -48px; z-index: 10001;
+    background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 7px;
+    font-weight: 600; font-size: 14px;
+  }
+  .skip-link:focus { top: 12px; }
+  body { padding-bottom: 72px; }
+  @media (max-width: 520px) {
+    body { padding-bottom: 84px; }
+    .container, .closing-cta, .site-footer-extended { padding-right: 28px; }
   }
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
@@ -229,10 +242,10 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-accent"></div>
-<div class="container">
-
-  <nav>
+<header class="container">
+  <nav aria-label="Primary">
     <div class="brand-mark">
       <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="#14213D"/>
@@ -254,21 +267,19 @@
       <a href="/signup.html" class="btn">Start free trial</a>
     </div>
   </nav>
+</header>
 
-  <div id="stickyBar" class="sticky-bar">
-    <span>Ready to stop falling behind on reviews?</span>
-    <a href="/signup.html" class="btn">Start free trial</a>
-  </div>
-
+<main id="main">
+<div class="container">
   <section class="hero">
     <div>
-      <h1>Never fall behind on Google reviews again.</h1>
-      <p class="lead">RepAnchor writes and posts replies to your Google reviews for you, and flags the tough ones for your approval.</p>
+      <h1>Reply to every Google review without staying up past close.</h1>
+      <p class="lead">RepAnchor posts warm, specific replies to your 4- and 5-star reviews automatically, and drafts calm responses to the tough ones for your one-tap approval.</p>
       <div class="hero-ctas">
-        <a href="/signup.html" class="btn">Start your free 7-day trial</a>
+        <a href="/signup.html" class="btn">Start your 7-day free trial</a>
         <a href="#pricing" class="btn secondary">See pricing</a>
       </div>
-      <p class="hero-note">No credit card charged for 7 days. Cancel anytime. &nbsp;&middot;&nbsp; <a href="/demo" style="color:inherit; text-decoration:underline;">Look around a live demo</a></p>
+      <p class="hero-note"><span data-trial-copy>Connects to Google in 5 minutes. Cancel in 2 clicks.</span><span data-waitlist-copy hidden>Free to join the waitlist. We'll email you when your spot is ready.</span> &nbsp;&middot;&nbsp; <a href="/demo" style="color:inherit; text-decoration:underline;">Try the live demo</a></p>
     </div>
 
     <div class="browser-frame">
@@ -288,19 +299,19 @@
           <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#1F7A6B;">JM</span> 5★ &middot; Jordan M.</div>
           <p class="orig">"Amazing food, in and out fast, best pizza in town."</p>
           <span class="mockup-badge posted">Auto-posted</span>
-          <p class="mockup-reply" id="typewriterReply">"Thanks so much, Jordan! We're glad the fast service matched the food..."</p>
+          <p class="mockup-reply" id="typewriterReply">"Thanks, Jordan! Glad the kitchen got that pie out fast for you—see you next time."</p>
         </div>
         <div class="mockup-card">
           <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#C23B3B;">AR</span> 2★ &middot; Alex R.</div>
           <p class="orig">"Waited 40 minutes, nobody told me why."</p>
           <span class="mockup-badge pending">Needs your approval</span>
-          <p class="mockup-reply">"I'm sorry about the wait - that's not the experience we want..."</p>
+          <p class="mockup-reply">"Really sorry about that wait, Alex—and even more sorry nobody kept you in the loop..."</p>
         </div>
         <div class="mockup-card" id="incomingCard">
-          <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#8a5a10;">PK</span> 5★ &middot; Priya K. <span style="color:#1F7A6B; font-weight:600; margin-left:6px;">&middot; just now</span></div>
+          <div class="mockup-reviewer"><span class="mockup-avatar" style="background:#E8A33D; color:#14213D;">PK</span> 5★ &middot; Priya K. <span style="color:#1F7A6B; font-weight:600; margin-left:6px;">&middot; just now</span></div>
           <p class="orig">"Best pizza I've had in years, the crust is perfect."</p>
           <span class="mockup-badge posted">Auto-posted</span>
-          <p class="mockup-reply">"Thank you, Priya! That means a lot to us..."</p>
+          <p class="mockup-reply">"Appreciate that, Priya! Maria's going to love seeing this—and our dough team will too."</p>
         </div>
       </div>
     </div>
@@ -308,15 +319,38 @@
 
   <section class="trust-strip">
     <div class="trust-inner">
-      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3v18M6 3c0 3 3 3 3 6s-3 3-3 6M18 3v18M15 3v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V3" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Built for restaurants like yours</span>
-      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z" stroke="#8a5a10" stroke-width="1.6" stroke-linejoin="round"/></svg> Powered by real Google reviews</span>
-      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8a5a10" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/></svg> Set up in about 5 minutes</span>
+      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3v18M6 3c0 3 3 3 3 6s-3 3-3 6M18 3v18M15 3v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V3" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Built for independent restaurants</span>
+      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z" stroke="#8a5a10" stroke-width="1.6" stroke-linejoin="round"/></svg> Connects straight to Google</span>
+      <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8a5a10" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/></svg> Live in 5 minutes</span>
+    </div>
+  </section>
+
+  <section class="clarity" id="what-is-repanchor">
+    <p class="section-label">What is RepAnchor?</p>
+    <h2 class="section-title">The facts about RepAnchor, in plain language.</h2>
+    <div class="clarity-grid">
+      <div class="clarity-card">
+        <h3>What is RepAnchor?</h3>
+        <p>RepAnchor is Google review reply automation software. It connects to a restaurant's Google Business Profile, drafts replies, posts the straightforward ones, and holds tougher replies for approval.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>Who is it for?</h3>
+        <p>Independent and local restaurants, including single-location and multi-location operators who need Google reviews answered without writing every reply by hand.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>What does it cost?</h3>
+        <p>RepAnchor is $40 per month or $455 per year. After a restaurant can sign up, there is a 7-day free trial, and the subscription can be canceled anytime.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>How do restaurants get started?</h3>
+        <p>Start a 7-day free trial, then connect Google once. Setup takes about 5 minutes.</p>
+      </div>
     </div>
   </section>
 
   <section class="features" id="features">
     <p class="section-label">What it does</p>
-    <h2 class="section-title">One dashboard, handling the part of running a restaurant nobody has time for.</h2>
+    <h2 class="section-title">One simple tool for the job nobody on your floor has time for.</h2>
     <div class="feature-grid">
       <div class="feature-card">
         <div class="feature-icon">
@@ -336,14 +370,14 @@
         <div class="feature-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 18l5-6 4 4 7-9" stroke="#8a5a10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <h3>A rating trend you can actually see</h3>
+        <h3>See whether your rating is climbing or slipping</h3>
         <p>Track your average rating month over month, so you know if things are improving or slipping.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#8a5a10" stroke-width="2"/><path d="M12 8v4l3 2" stroke="#8a5a10" stroke-width="2" stroke-linecap="round"/></svg>
         </div>
-        <h3>A digest that's actually readable</h3>
+        <h3>A monthly recap you can read in 30 seconds</h3>
         <p>A short monthly summary split into what's working and what needs attention - no spreadsheets, no jargon.</p>
       </div>
     </div>
@@ -351,7 +385,7 @@
 
   <section class="digest-walkthrough">
     <p class="section-label" style="text-align:center;">Your monthly digest</p>
-    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto;">Here's what your digest actually looks like.</h2>
+    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto;">What lands in your inbox.</h2>
     <div class="email-mockup">
       <div class="email-mockup-meta">
         <span class="email-from">From: RepAnchor</span>
@@ -370,7 +404,7 @@
 
   <section class="badge-demo">
     <p class="section-label" style="text-align:center;">See it in action</p>
-    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto;">A live rating badge for your own website.</h2>
+    <h2 class="section-title" style="text-align:center; margin-left:auto; margin-right:auto; margin-bottom: 20px;">A live rating badge for your own website.</h2>
     <div class="badge-demo-preview">
       <div class="mini-badge">
         <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -388,7 +422,7 @@
         </div>
       </div>
     </div>
-    <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:14px;">Every account gets a free embeddable badge, ready to paste onto your own site.</p>
+    <p class="badge-demo-copy">Every account gets a free embeddable badge that stays in sync with your Google rating. Copy a snippet from your dashboard and paste it onto your own site — no extra login for guests.</p>
   </section>
 
   <section class="samples" id="samples">
@@ -397,17 +431,17 @@
     <p class="samples-note">Illustrative examples written to show the style. These are not real customers or real reviews.</p>
     <div class="sample-grid">
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="sample-status posted">Posted automatically</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="5 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status posted">Posted automatically</span></div>
         <p class="sample-review">&ldquo;The pasta was incredible and our server was so kind. We'll be back for my dad's birthday!&rdquo;</p>
         <p class="sample-label">Your reply</p>
-        <p class="sample-reply">Thank you so much! We're thrilled the pasta hit the spot, and I'll pass your kind words along to the team. We'd love to help celebrate your dad's birthday &mdash; just let us know when you're coming in.</p>
+        <p class="sample-reply">Thanks so much for coming in! Glad you loved the pasta, and I'll make sure our crew sees this. Give us a heads-up when you book for your dad's birthday so we can take good care of him.</p>
         <p class="sample-foot">Good reviews get a warm, specific reply with no typing from you.</p>
       </div>
       <div class="sample-card">
-        <div class="sample-top"><span class="sample-stars" aria-label="2 stars">&#9733;&#9733;</span><span class="sample-status pending">Waiting for your approval</span></div>
+        <div class="sample-top"><span class="sample-stars" role="img" aria-label="2 out of 5 stars"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg></span><span class="sample-status pending">Waiting for your approval</span></div>
         <p class="sample-review">&ldquo;Food was good, but we waited 40 minutes even with a reservation. Pretty frustrating.&rdquo;</p>
         <p class="sample-label">Draft reply</p>
-        <p class="sample-reply">Thank you for telling us, and I'm sorry about the wait. A reservation should mean a table, and we fell short of that. I'd like to make it right &mdash; please email us so we can invite you back.</p>
+        <p class="sample-reply">I'm really sorry about that wait—when you book a table, you shouldn't be standing around for 40 minutes. Glad the food was still good, but we dropped the ball on timing. Email us so we can make it right on your next visit.</p>
         <p class="sample-foot">Tougher reviews get a calm draft. Nothing posts until you approve it, and you can edit it first.</p>
       </div>
     </div>
@@ -432,64 +466,60 @@
       </div>
     </div>
 
-    <p class="guarantee-line">
+    <p class="guarantee-line" id="guaranteeLine">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px; margin-right:4px;"><path d="M5 13l4 4L19 7" stroke="#1F7A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.
+      <span data-trial-copy>Don't love it after your 7-day free trial? Cancel in two clicks, no questions asked.</span><span data-waitlist-copy hidden>Joining the waitlist is free. We'll email you when your spot is ready. Nothing is charged until you start.</span>
     </p>
-    <p class="referral-line">Know another restaurant owner? We would love an introduction - just email <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a>.</p>
+    <p class="referral-line">Know another owner who's drowning in reviews? Send them our way at <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a>.</p>
 
-    <div class="compare-wrap">
-      <table class="compare-table">
-        <thead>
-          <tr><th></th><th class="us-col">RepAnchor</th><th>Podium</th><th>Birdeye</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Monthly price</td><td class="us-col">$40/mo</td><td>Typically higher</td><td>Typically higher</td></tr>
-          <tr><td>Annual price</td><td class="us-col">$455/yr</td><td>&mdash;</td><td>&mdash;</td></tr>
-          <tr><td>Free trial</td><td class="us-col">7 days</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>AI-drafted replies</td><td class="us-col">Automatic</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>Setup time</td><td class="us-col">~5 minutes</td><td>Often a sales call</td><td>Often a sales call</td></tr>
-          <tr><td>Cancel anytime</td><td class="us-col">Self-serve, 2 clicks</td><td>Varies</td><td>Varies</td></tr>
-          <tr><td>Built for</td><td class="us-col">Single &amp; multi-location restaurants</td><td>Larger businesses</td><td>Larger businesses</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <section class="faq">
     <p class="section-label">FAQ</p>
-    <h2 class="section-title">Questions people actually ask.</h2>
+    <h2 class="section-title">Common questions.</h2>
 
     <div class="faq-item">
-      <h4>Do I need to be technical to use this?</h4>
-      <p>No. You connect your Google Business Profile once, and everything after that runs automatically in the background.</p>
+      <h3>What is RepAnchor?</h3>
+      <p>RepAnchor is Google review reply automation software for independent and local restaurants. It connects to a restaurant's Google Business Profile, automatically posts replies to 4 and 5-star reviews, drafts replies to 1 to 3-star reviews for the owner to approve, and sends a monthly digest.</p>
     </div>
     <div class="faq-item">
-      <h4>Will it post something embarrassing without me knowing?</h4>
-      <p>Only straightforwardly positive reviews (4-5 stars) get auto-posted. Anything more sensitive (1-3 stars) waits in your dashboard for your approval first - it never posts without your say-so.</p>
+      <h3>Who is RepAnchor for?</h3>
+      <p>RepAnchor is for independent and local restaurants, including single-location and multi-location restaurants, that want Google reviews answered without writing every reply by hand.</p>
     </div>
     <div class="faq-item">
-      <h4>Can I cancel anytime?</h4>
-      <p>Yes, directly from your account settings - no phone calls, no emails required. You keep access through the end of your current billing period.</p>
+      <h3>How much does RepAnchor cost?</h3>
+      <p>RepAnchor costs $40 per month or $455 per year. After a restaurant is able to sign up, there is a 7-day free trial. You can cancel anytime from account settings.</p>
     </div>
     <div class="faq-item">
-      <h4>Does this work with Yelp or Facebook too?</h4>
-      <p>Right now, RepAnchor focuses entirely on Google, since it's where most restaurants get reviewed and where the deepest integration is possible.</p>
+      <h3>Do I need to be technical to use this?</h3>
+      <p>Not at all. Connect your Google Business Profile once—takes about five minutes—and RepAnchor handles the rest in the background.</p>
     </div>
     <div class="faq-item">
-      <h4>What does the 7-day free trial include?</h4>
-      <p>Everything: automatic replies, drafts for tougher reviews, urgent-review alerts, and your summary email. There's no limited version and no sales call. Cancel before day 7 and you pay nothing.</p>
+      <h3>Will it post something embarrassing without me knowing?</h3>
+      <p>No. Only 4- and 5-star reviews post automatically. Any 1- to 3-star review—or anything mentioning a sensitive topic like allergies—waits in your dashboard with two drafts ready. Nothing goes live until you approve it.</p>
     </div>
     <div class="faq-item">
-      <h4>What if the AI writes a reply I don't like?</h4>
-      <p>Your 1 to 3-star replies always wait for you, so you can edit or reject them before anything posts. For happy reviews you can also change the reply tone in Settings, and you can edit or remove a posted reply on Google at any time.</p>
+      <h3>Can I cancel anytime?</h3>
+      <p>Yes—two clicks in Settings, no phone calls or emails. You keep access through the end of your billing period.</p>
     </div>
     <div class="faq-item">
-      <h4>Can I get a refund?</h4>
+      <h3>Does this work with Yelp or Facebook too?</h3>
+      <p>Not yet. Right now we focus on Google because it's where most diners look first when picking a place to eat—and where fast replies help you show up higher locally.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What does the 7-day free trial include?</h3>
+      <p>Everything—auto-replies, drafts for tough reviews, alerts when a low-star review lands, and your monthly recap. No stripped-down tier, no sales call, and no charge if you cancel before day 7.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What if the AI writes a reply I don't like?</h3>
+      <p>For 1- to 3-star reviews, you always read, edit, or toss the draft before it posts. For 4- and 5-star reviews, you can dial in your restaurant's tone and phrases to avoid in Settings, and you can still edit or delete any posted reply on Google anytime.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I get a refund?</h3>
       <p>Yes. If you're not satisfied, click "Request a refund" in your account settings within 24 hours of being charged and your payment is refunded in full automatically. After that you can still cancel anytime and won't be charged again. <a href="/refunds.html" style="color:var(--ink); font-weight:600;">Read the full policy.</a></p>
     </div>
     <div class="faq-item">
-      <h4>What happens after the free trial?</h4>
+      <h3>What happens after the free trial?</h3>
       <p>You're charged automatically at the end of 7 days, based on the plan you chose. You can cancel before then and you won't be charged at all.</p>
     </div>
   </section>
@@ -497,13 +527,14 @@
 </div>
 
 <section class="closing-cta">
-  <h2>Ready to stop falling behind on reviews?</h2>
-  <p>Start your free 7-day trial today - no credit card charged until it ends.</p>
+  <h2>Take Google reviews off your closing checklist.</h2>
+  <p>Try it free for 7 days—no charge until day 8, and you can cancel in two clicks.</p>
   <div class="closing-cta-buttons">
     <a href="/signup.html" class="btn closing-cta-btn">Start free trial</a>
     <a href="#pricing" class="btn closing-cta-btn-secondary">Compare plans</a>
   </div>
 </section>
+</main>
 
 <footer class="site-footer-extended">
   <div class="footer-extended-inner">
@@ -562,18 +593,6 @@
 </footer>
 
 <script>
-const stickyBar = document.getElementById('stickyBar');
-const heroSection = document.querySelector('.hero');
-window.addEventListener('scroll', () => {
-  const heroBottom = heroSection ? heroSection.getBoundingClientRect().bottom : 400;
-  if (heroBottom < 0) {
-    stickyBar.classList.add('visible');
-  } else {
-    stickyBar.classList.remove('visible');
-  }
-});
-</script>
-<script>
 // While the site is in waitlist mode, every signup button says "Join the waitlist" (the signup page itself also switches).
 fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
   if (!cfg || !cfg.waitlistMode) return;
@@ -581,7 +600,18 @@ fetch('/api/public/config').then(function (r) { return r.json(); }).then(functio
     a.textContent = 'Join the waitlist';
   });
   document.querySelectorAll('.closing-cta p').forEach(function (el) {
-    if (/free 7-day trial today/.test(el.textContent)) el.textContent = "We're opening RepAnchor to restaurants in small groups. Join the waitlist and we'll email you when your spot is ready.";
+    if (/Try it free for 7 days/.test(el.textContent)) el.textContent = "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens.";
+  });
+  document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = true; });
+  document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = false; });
+  var WAITLIST_FAQ = {
+    'What does the 7-day free trial include?': ['How does the waitlist work?', "Join the waitlist with your restaurant name and email. We're opening RepAnchor to restaurants in small groups and will email you when your spot is ready. Joining is free and nothing is charged."],
+    'What happens after the free trial?': ['What happens when my spot opens?', "We'll email you when it's your turn. You can then start a 7-day free trial of RepAnchor. After the trial, the plan you choose is $40/month or $455/year, and you can cancel anytime."]
+  };
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    var h = item.querySelector('h3'), p = item.querySelector('p');
+    var swap = h && WAITLIST_FAQ[h.textContent.trim()];
+    if (swap && p) { h.textContent = swap[0]; p.textContent = swap[1]; }
   });
 }).catch(function () {});
 </script>

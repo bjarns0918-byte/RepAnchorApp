@@ -123,6 +123,10 @@ silently in the background.
 2. Have an actual lawyer review both pages, especially since you're
    processing real payments and collecting phone numbers.
 
+## Public site URL (SEO)
+
+Set `SITE_URL` (or `CANONICAL_URL`, or the existing `BASE_URL`) to the public origin, with no trailing slash. Examples: `https://reputation-pulse-test-1.onrender.com` today, or `https://repanchor.com` after a custom domain is connected. Canonical tags, Open Graph URLs, `sitemap.xml`, `robots.txt`, `llms.txt`, and JSON-LD all use that value. If none of those variables are set, the server falls back to the incoming request host, then to `https://reputation-pulse-test-1.onrender.com`.
+
 ## Waitlist mode
 
 Waitlist mode closes signups without taking the site down. While it is ON:

@@ -5,12 +5,19 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign up — RepAnchor</title>
+<link rel="canonical" href="__ORIGIN__/signup.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RepAnchor">
 <meta property="og:title" content="Start your free trial — RepAnchor">
-<meta property="og:description" content="AI replies to your Google reviews, built for local restaurants.">
+<meta property="og:description" content="Google review reply software for restaurants. Auto-post 4-5 star replies, draft tougher reviews for approval, and send a monthly digest.">
+<meta property="og:url" content="__ORIGIN__/signup.html">
 <meta property="og:image" content="__ORIGIN__/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Start your free trial — RepAnchor">
+<meta name="twitter:description" content="Google review reply software for restaurants. Auto-post 4-5 star replies, draft tougher reviews for approval, and send a monthly digest.">
+<meta name="twitter:image" content="__ORIGIN__/og-image.png">
 
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -35,9 +42,9 @@
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
   input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
   input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  button { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
-  button:hover { background: #0d1730; }
-  button:disabled { background: #a3a8b5; cursor: default; }
+  form button[type="submit"], #submitBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
+  form button[type="submit"]:hover, #submitBtn:hover { background: #0d1730; }
+  form button[type="submit"]:disabled, #submitBtn:disabled { background: #a3a8b5; cursor: default; }
   .error { font-size: 13px; color: var(--coral); background: var(--coral-light); border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; display: none; }
   .footer-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 18px; }
   .footer-link a { color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -123,17 +130,19 @@
     <p class="sub" id="formSub">7-day free trial either way. Cancel anytime.</p>
     <div class="error" id="errorBox"></div>
 
-    <div class="plan-options" id="planOptions">
-      <div class="plan-option selected" id="planMonthly" data-plan="monthly">
+    <p class="sub" id="selectedPlanNote" style="margin-top:-8px;">Selected plan: Monthly — $40 / month</p>
+    <div class="plan-options" id="planOptions" role="radiogroup" aria-label="Billing plan">
+      <div class="plan-option selected" id="planMonthly" data-plan="monthly" role="radio" aria-checked="true" tabindex="0">
         <p class="plan-name">Monthly</p>
         <p class="plan-price">$40 / month</p>
       </div>
-      <div class="plan-option" id="planAnnual" data-plan="annual">
+      <div class="plan-option" id="planAnnual" data-plan="annual" role="radio" aria-checked="false" tabindex="0">
         <span class="plan-badge">Save $25</span>
         <p class="plan-name">Annual</p>
         <p class="plan-price">$455 / year</p>
       </div>
     </div>
+    <input type="hidden" id="planField" name="plan" value="monthly">
 
     <form id="signupForm">
       <label for="businessName">Business name</label>
@@ -203,6 +212,7 @@ async function loadSiteConfig() {
     waitlistMode = false; // if the check fails, show the normal form; the server still enforces the real setting
   }
   if (waitlistMode) applyWaitlistMode();
+  applyPlanFromQuery();
   document.getElementById('signupPanel').style.visibility = 'visible';
 }
 
@@ -210,7 +220,6 @@ function applyWaitlistMode() {
   document.title = 'Join the waitlist \u2014 RepAnchor';
   document.getElementById('formTitle').textContent = 'Join the waitlist';
   document.getElementById('formSub').textContent = "We're opening RepAnchor to restaurants in small groups. Leave your email and we'll let you know when your spot is ready.";
-  document.getElementById('planOptions').style.display = 'none';
   document.getElementById('passwordBlock').style.display = 'none';
   document.getElementById('password').disabled = true; // hidden and not required while on the waitlist
   document.getElementById('stripeNote').style.display = 'none';
@@ -247,18 +256,42 @@ async function setupTurnstile() {
 setupTurnstile();
 loadSiteConfig();
 
-const params = new URLSearchParams(window.location.search);
-if (params.get('plan') === 'annual') {
-  selectedPlan = 'annual';
-  document.getElementById('planMonthly').classList.remove('selected');
-  document.getElementById('planAnnual').classList.add('selected');
+function planLabel(plan) {
+  return plan === 'annual' ? 'Annual — $455 / year' : 'Monthly — $40 / month';
 }
+
+function setSelectedPlan(plan, updateUrl) {
+  selectedPlan = plan === 'annual' ? 'annual' : 'monthly';
+  document.getElementById('planMonthly').classList.toggle('selected', selectedPlan === 'monthly');
+  document.getElementById('planAnnual').classList.toggle('selected', selectedPlan === 'annual');
+  document.getElementById('planMonthly').setAttribute('aria-checked', selectedPlan === 'monthly' ? 'true' : 'false');
+  document.getElementById('planAnnual').setAttribute('aria-checked', selectedPlan === 'annual' ? 'true' : 'false');
+  document.getElementById('planField').value = selectedPlan;
+  document.getElementById('selectedPlanNote').textContent = 'Selected plan: ' + planLabel(selectedPlan);
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('plan', selectedPlan);
+    window.history.replaceState({}, '', url);
+  }
+}
+
+function applyPlanFromQuery() {
+  const params = new URLSearchParams(window.location.search);
+  const requested = (params.get('plan') || '').toLowerCase();
+  setSelectedPlan(requested === 'annual' ? 'annual' : 'monthly', false);
+}
+
+applyPlanFromQuery();
 
 document.querySelectorAll('.plan-option').forEach(el => {
   el.addEventListener('click', () => {
-    document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-    selectedPlan = el.getAttribute('data-plan');
+    setSelectedPlan(el.getAttribute('data-plan'), true);
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setSelectedPlan(el.getAttribute('data-plan'), true);
+    }
   });
 });
 
@@ -322,6 +355,7 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
           businessName: document.getElementById('businessName').value.trim(),
           email: document.getElementById('email').value.trim(),
           phone: document.getElementById('phone').value.trim(),
+          plan: selectedPlan,
           turnstileToken: turnstileToken
         })
       }).then(r => r.json());

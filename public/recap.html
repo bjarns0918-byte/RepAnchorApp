@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Your recap — RepAnchor</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -77,9 +78,18 @@
 </div>
 
 <script>
+function isDemoPath() {
+  return location.pathname === '/demo' || location.pathname.indexOf('/demo/') === 0;
+}
+
 async function load() {
-  const res = await fetch('/api/recap').then(r => r.json());
   const content = document.getElementById('content');
+  const response = await fetch('/api/recap');
+  if (response.status === 401 && !isDemoPath()) {
+    window.location.replace('/login.html');
+    return;
+  }
+  const res = await response.json();
 
   if (!res.ok || !res.available) {
     content.innerHTML = `

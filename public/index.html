@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>RepAnchor</title>
+<script>if (location.pathname === '/demo') document.title = 'RepAnchor — Live demo';</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Your RepAnchor dashboard - manage Google review replies and monthly insights.">
@@ -14,10 +16,10 @@
 <style>
   :root {
     --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
-    --gold: #E8A33D; --gold-light: #FBF0DC;
+    --gold: #E8A33D; --gold-light: #FBF0DC; --gold-ink: #8A5A10; --star: #B7791F;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
-    --coral: #C23B3B; --coral-light: #FBE7E5;
-    --muted: #5B6472;
+    --coral: #C23B3B; --coral-ink: #A92F2F; --coral-light: #FBE7E5;
+    --muted: #5B6472; --control: #8A9099;
   }
   * { box-sizing: border-box; }
   body {
@@ -33,7 +35,10 @@
   .top-accent { height: 5px; background: linear-gradient(90deg, var(--ink), var(--gold), var(--ink)); }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
   .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+  .layout-main, .layout-side { min-width: 0; max-width: 100%; }
   .layout-side { position: sticky; top: 24px; }
+  .layout-side .panel:last-child { margin-bottom: 0; }
+  .layout-side .panel { padding: 18px 18px 16px; }
   @media (max-width: 860px) {
     .layout { grid-template-columns: 1fr; }
     .layout-side { position: static; }
@@ -44,7 +49,7 @@
   .brand h1 { font-family: "Fraunces", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
   .brand-right { display: flex; align-items: center; gap: 14px; }
   .brand .tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-  .brand a.logout { font-size: 13px; color: var(--muted); text-decoration: none; }
+  .brand a.logout { font-size: 13px; color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .brand a.logout:hover { color: var(--ink); }
   .wave-divider { height: 20px; margin: 0 0 28px; }
 
@@ -63,34 +68,36 @@
     .review-controls > div { width: 100%; }
     #reviewSort { width: 100%; }
     .panel { padding: 18px 16px; }
-    button, a.small, a.btn { min-height: 40px; }
+    button, a.small, a.btn { min-height: 44px; }
+    .brand a.logout { min-height: 44px; display: inline-flex; align-items: center; }
   }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(20,33,61,0.04); }
-  .panel h2 { font-family: "Fraunces", Georgia, serif; font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 14px; letter-spacing: 0; }
-  button { font-family: "IBM Plex Sans", inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 18px; background: var(--ink); color: #fff; }
+  #reviewsPanel { scroll-margin-top: 16px; }
+  .panel h2 { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; color: var(--ink); margin: 0 0 14px; letter-spacing: 0; }
+  button { font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 18px; background: var(--ink); color: #fff; }
   button:hover { background: #0d1730; }
   button:disabled { background: #a3a8b5; cursor: default; }
-  button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  button.small { padding: 5px 10px; font-size: 12px; font-weight: 600; }
-  a.small.secondary { display: inline-block; font-family: "IBM Plex Sans", inherit; padding: 5px 10px; font-size: 12px; font-weight: 600; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; }
+  button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--control); }
+  button.small { padding: 10px 14px; font-size: 13px; font-weight: 600; font-family: inherit; min-height: 44px; }
+  a.small.secondary { display: inline-flex; align-items: center; font-family: inherit; padding: 10px 14px; font-size: 13px; font-weight: 600; background: transparent; color: var(--ink); border: 1px solid var(--control); border-radius: 7px; min-height: 44px; }
   a.small.secondary:hover { background: var(--paper); }
   .review-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .filter-group { display: flex; gap: 6px; }
-  .filter-btn { font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+  .filter-btn { font-family: inherit; font-size: 13px; font-weight: 600; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--control); background: #fff; color: var(--muted); cursor: pointer; min-height: 44px; }
   .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-  #reviewSearch { font-family: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 20px; min-width: 220px; }
-  #reviewSort { font-family: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); cursor: pointer; }
+  #reviewSearch { font-family: inherit; font-size: 13px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 20px; min-width: 220px; min-height: 44px; }
+  #reviewSort { font-family: inherit; font-size: 13px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 20px; background: #fff; color: var(--ink); cursor: pointer; min-height: 44px; }
   .review-card { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin-bottom: 12px; background: #fdfdfc; }
   .review-card .orig { font-size: 13px; color: var(--muted); margin: 0 0 10px; font-style: italic; }
   .reply-opt { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
   .reply-text { font-size: 14px; margin: 0 0 8px; white-space: pre-wrap; }
-  .reply-edit { width: 100%; font-family: inherit; font-size: 14px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; margin: 0 0 8px; resize: vertical; min-height: 70px; background: #fff; }
-  .reply-edit:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .reply-edit { width: 100%; font-family: inherit; font-size: 14px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--control); border-radius: 7px; margin: 0 0 8px; resize: vertical; min-height: 70px; background: #fff; }
+  .reply-edit:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
   .empty { color: var(--muted); font-size: 13px; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 5px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 5px; }
   .badge.posted { background: var(--teal-light); color: var(--teal); }
-  .badge.pending { background: var(--coral-light); color: var(--coral); }
+  .badge.pending { background: var(--coral-light); color: var(--coral-ink); }
   .badge.admin { background: var(--gold-light); color: #8a5a10; }
   .banner { background: var(--teal-light); color: var(--teal); border-radius: 9px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; }
   .digest-box { background: #fdfdfc; border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; font-size: 14px; white-space: pre-wrap; line-height: 1.6; }
@@ -119,7 +126,7 @@
   .theme-trend.down-bad { color: var(--coral); }
   .theme-trend.new { color: var(--muted); font-weight: 400; }
   .rating-row { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
-  .rating-row .stars { font-family: "Fraunces", Georgia, serif; font-size: 34px; font-weight: 600; color: var(--gold); }
+  .rating-row .stars { font-family: "Fraunces", Georgia, serif; font-size: 34px; font-weight: 600; color: var(--star); }
 
   .hero-card {
     position: relative; overflow: hidden;
@@ -136,14 +143,20 @@
   .hero-card .hero-right { text-align: right; position: relative; z-index: 1; }
   .hero-card .hero-right .hero-stars { font-family: "Fraunces", Georgia, serif; font-size: 40px; font-weight: 600; color: var(--gold); line-height: 1; }
   .hero-card .hero-right .hero-count { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
-  .rating-info { cursor: help; margin-left: 4px; opacity: 0.8; }
+  .rating-info { cursor: pointer; margin-left: 4px; opacity: 0.95; background: none; border: none; color: inherit; padding: 0; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+  .rating-info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .rating-pop { position: fixed; width: min(260px, 70vw); background: #fff; color: var(--ink); border: 1px solid var(--control); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; box-shadow: 0 8px 20px rgba(20,33,61,0.16); z-index: 1200; text-align: left; }
+  .rating-pop[hidden] { display: none; }
   .hero-watermark { position: absolute; right: -20px; bottom: -30px; opacity: 0.10; }
 
-  .avatar { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .avatar.on-gold { color: #14213D; }
   .review-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .new-pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; background: var(--coral); color: #fff; padding: 2px 7px; border-radius: 9px; }
-  .char-count { font-size: 11px; color: var(--muted); text-align: right; margin: 4px 0 8px; }
-  .char-count.over-limit { color: var(--coral); font-weight: 600; }
+  .new-pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; background: var(--coral); color: #fff; padding: 2px 7px; border-radius: 9px; }
+  .char-count { font-size: 12px; color: var(--muted); text-align: right; margin: 4px 0 8px; min-height: 1.2em; }
+  .char-count.quiet { opacity: 0; }
+  .char-count.near-limit { color: var(--gold-ink); font-weight: 600; opacity: 1; }
+  .char-count.over-limit { color: var(--coral-ink); font-weight: 600; opacity: 1; }
   .review-head .meta { font-size: 13px; color: var(--muted); }
 
   .checklist-item { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 4px 0; }
@@ -170,7 +183,7 @@
   .empty-state h4 { font-family: "Fraunces", Georgia, serif; font-size: 15px; margin: 0 0 4px; color: var(--ink); }
   .empty-state p { font-size: 13px; color: var(--muted); margin: 0; }
 
-  .bell-wrap { position: relative; background: none; border: none; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; }
+  .bell-wrap { position: relative; background: none; border: none; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   @keyframes bellPulse {
     0% { box-shadow: 0 0 0 0 rgba(214,69,69,0.45); }
     70% { box-shadow: 0 0 0 9px rgba(214,69,69,0); }
@@ -178,6 +191,17 @@
   }
   .bell-pulse { animation: bellPulse 0.8s ease-out 2; border-radius: 50%; }
   .bell-wrap:hover { background: var(--gold-light); }
+  .notif-panel { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(20,33,61,0.16); z-index: 1100; text-align: left; overflow: hidden; }
+  .notif-panel[hidden] { display: none; }
+  .notif-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .notif-item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 10px 14px; cursor: pointer; font: inherit; color: var(--ink); }
+  .notif-item:hover, .notif-item:focus-visible { background: var(--gold-light); }
+  .notif-item .notif-who { display: block; font-size: 13px; font-weight: 600; }
+  .notif-item .notif-text { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .notif-empty { padding: 16px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+  .notif-foot { display: block; width: 100%; background: none; border: none; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: center; }
+  .notif-foot:hover { background: var(--gold-light); }
+  @media (max-width: 560px) { .notif-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-width: none; } }
   .pending-count { position: absolute; top: 0px; right: 0px; background: var(--coral); color: #fff; font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
   @keyframes skeleton-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
@@ -195,13 +219,31 @@
   .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .footer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6472; }
   .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; }
+  .footer-links a { font-size: 13px; color: #5B6472; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .footer-links a:hover { color: #14213D; text-decoration: underline; }
   .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6472; text-decoration: none; }
   .status-dot-footer { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
 
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 2px;
+    outline: 2px solid var(--ink); outline-offset: 2px;
+  }
+  .hero-card a:focus-visible, .hero-card button:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 3px;
+    box-shadow: 0 0 0 5px #14213D;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -48px; z-index: 10001;
+    background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 7px;
+    font-weight: 600; font-size: 14px; text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+  body { padding-bottom: 72px; }
+  #reviewsPanel { scroll-margin-top: 60px; }
+  @media (max-width: 640px) {
+    #reviewsPanel { scroll-margin-top: 100px; }
+    body { padding-bottom: 84px; }
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .layout-main, .faq { padding-right: 0; }
   }
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
@@ -222,7 +264,7 @@
   .tools summary::-webkit-details-marker { display: none; }
   .tools summary::after { content: "Show"; margin-left: auto; font-size: 12px; color: var(--muted); }
   .tools[open] summary::after { content: "Hide"; }
-  .tools .tools-title { font-family: "Fraunces", Georgia, serif; font-size: 15px; font-weight: 600; }
+  .tools .tools-title { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; }
   .tools .tools-sub { font-size: 12px; color: var(--muted); }
   .tools > :not(summary) { margin-left: 22px; margin-right: 22px; }
   .tools > :last-child { margin-bottom: 18px; }
@@ -240,13 +282,13 @@
   .stat-row .bar span { display:block; height:100%; background:var(--gold); border-radius:6px; } .stat-row .n { width:26px; text-align:right; color:var(--muted); }
   .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
   .stat-tile { border:1px solid var(--line); border-radius:9px; padding:10px 12px; } .stat-tile b { display:block; font-family:"Fraunces",Georgia,serif; font-size:20px; } .stat-tile span { font-size:12px; color:var(--muted); }
-  .mini-tabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
-  .mini-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font: 600 13px "IBM Plex Sans", sans-serif; padding: 6px 7px; margin: 0 0 -1px; cursor: pointer; border-radius: 0; width: auto; min-height: 0; white-space: nowrap; }
+  .mini-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
+  .mini-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font: 600 13px "IBM Plex Sans", sans-serif; padding: 10px 8px; margin: 0 0 -1px; cursor: pointer; border-radius: 0; width: auto; min-height: 44px; white-space: nowrap; }
   .mini-tab:hover { color: var(--ink); background: none; }
   .mini-tab.active { color: var(--ink); border-bottom-color: var(--gold); background: none; }
   .tab-hidden { display: none !important; }
   .ins-desc { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-  .report-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .report-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .report-row:first-of-type { border-top: none; padding-top: 0; }
   .report-row strong { display: block; font-size: 14px; }
   .report-row span { color: var(--muted); font-size: 12px; }
@@ -255,11 +297,13 @@
   .empty-art svg { display: block; margin: 0 auto 10px; opacity: .55; }
   .empty-art h4 { font-family: "Fraunces", Georgia, serif; font-size: 14px; margin: 0 0 4px; color: var(--ink); }
   .empty-art p { font-size: 12.5px; color: var(--muted); margin: 0; }
+[hidden] { display: none !important; }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-accent"></div>
 <div id="offlineBanner" style="display:none; background:#C23B3B; color:#fff; text-align:center; font-size:13px; padding:8px; position:sticky; top:0; z-index:1000;">You're offline - changes won't save until you're back online.</div>
 <div id="impersonationBanner" style="display:none; background:#E8A33D; color:#14213D; text-align:center; font-size:13px; font-weight:600; padding:10px; position:sticky; top:0; z-index:1000;">
@@ -269,7 +313,7 @@
   <div style="width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--gold); border-radius:50%; animation:spin 0.7s linear infinite;"></div>
 </div>
 <div class="wrap" style="display:none;" id="pageWrap">
-  <div class="brand">
+  <header class="brand">
     <div class="brand-mark">
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="17" r="16" fill="var(--ink)"/>
@@ -288,38 +332,40 @@
         <h1 id="bizNameHeader">RepAnchor</h1>
       </div>
     </div>
-    <div class="brand-right">
+    <nav class="brand-right" aria-label="Dashboard">
       <span class="badge admin" id="adminBadge" style="display:none;">Free admin access</span>
       <span class="badge admin" id="staffBadge" style="display:none;">Staff view</span>
       <a href="/admin-overview.html" class="logout" id="adminOverviewLink" style="display:none;">All customers</a>
-      <button type="button" class="bell-wrap" id="bellBtn" title="Reviews needing a reply" style="display:none;">
+      <button type="button" class="bell-wrap" id="bellBtn" title="Reviews needing a reply" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel" style="display:none;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         <span class="pending-count" id="pendingCount" style="display:none;">0</span>
       </button>
+      <div class="notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden></div>
       <a href="/get-reviews.html" class="logout">Get reviews</a>
       <a href="/settings.html" class="logout">Settings</a>
       <a href="#" class="logout" id="logoutLink">Log out</a>
-    </div>
-  </div>
-  <svg class="wave-divider" width="100%" height="20" viewBox="0 0 720 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    </nav>
+  </header>
+  <svg class="wave-divider" width="100%" height="20" viewBox="0 0 720 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M0 10 Q 90 2, 180 10 T 360 10 T 540 10 T 720 10" stroke="var(--gold)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <div id="banner"></div>
 
-  <div class="panel" id="paymentPanel" style="display:none;">
+  <main id="main">
+  <div class="panel" id="paymentPanel" style="display:none;" hidden>
     <h2>Finish setting up your subscription</h2>
     <p style="font-size:14px; color:var(--muted);">Your account is created, but you haven't started your free trial yet. Complete checkout to unlock your dashboard - you won't be charged for 7 days.</p>
     <button id="completePaymentBtn">Start free trial</button>
   </div>
 
-  <div id="mainContent" style="display:none;">
+  <div id="mainContent" style="display:none;" hidden>
   <div class="layout">
   <div class="layout-main">
 
-    <div class="panel" id="checklistPanel" style="display:none;">
+    <div class="panel" id="checklistPanel" style="display:none;" hidden>
       <div class="checklist-head"><h2>Get started</h2><span class="checklist-progress" id="checklistProgress"></span></div>
       <div class="checklist-bar"><div class="checklist-bar-fill" id="checklistBarFill"></div></div>
       <div class="checklist-item" id="checkConnect">
@@ -343,7 +389,7 @@
       <span id="syncIndicatorText"></span>
     </div>
 
-    <div class="panel" id="connectPanel" style="display:none;">
+    <div class="panel" id="connectPanel" style="display:none;" hidden>
       <h2>Connect your Google Business Profile</h2>
       <p style="font-size:14px; color:var(--muted);">One-time step. You'll be asked to sign in with Google and approve access to your business reviews.</p>
       <a href="/auth/google"><button>Connect Google</button></a>
@@ -362,7 +408,7 @@
       <div id="simStatus" class="empty" style="margin-top:10px;"></div>
     </div>
 
-    <div class="hero-card" id="ratingPanel" style="display:none;">
+    <div class="hero-card" id="ratingPanel" style="display:none;" hidden>
       <svg class="hero-watermark" width="160" height="160" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="17" cy="9" r="2" fill="none" stroke="#fff" stroke-width="1.4"/>
         <line x1="17" y1="11" x2="17" y2="20" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
@@ -383,7 +429,10 @@
         <div class="hero-stars" id="ratingStars"></div>
         <div class="hero-count">
           <span id="ratingReviewCount"></span> reviews
-          <span class="rating-info" title="Average star rating across all reviews received during the current calendar month.">&#9432;</span>
+          <span class="rating-info-wrap">
+            <button type="button" class="rating-info" id="ratingInfoBtn" aria-expanded="false" aria-controls="ratingInfoPop" aria-label="How this rating is calculated">&#9432;</button>
+            <div class="rating-pop" id="ratingInfoPop" role="tooltip" hidden>Average star rating across all reviews received during the current calendar month.</div>
+          </span>
         </div>
       </div>
     </div>
@@ -392,9 +441,9 @@
       <h2>Auto-posted & drafted responses</h2>
       <div class="review-controls">
         <div class="filter-group">
-          <button type="button" class="filter-btn active" data-filter="all">All</button>
-          <button type="button" class="filter-btn" data-filter="posted">Auto-posted</button>
-          <button type="button" class="filter-btn" data-filter="pending_approval">Needs approval</button>
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="posted" aria-pressed="false">Auto-posted</button>
+          <button type="button" class="filter-btn" data-filter="pending_approval" aria-pressed="false">Needs approval</button>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <select id="reviewSort" aria-label="Sort reviews">
@@ -409,7 +458,7 @@
       <div id="reviewsOut"><p class="empty">Run a preview above, or connect Google, to see reviews here.</p></div>
     </div>
 
-    <div class="panel" id="digestPanel" style="display:none;">
+    <div class="panel" id="digestPanel" style="display:none;" hidden>
       <h2>Monthly digest</h2>
       <div class="digest-split">
         <div class="digest-half good">
@@ -424,7 +473,7 @@
       <a href="/api/digest-pdf" class="small secondary" style="display:inline-block; margin-top:14px; text-decoration:none;">Download PDF</a>
     </div>
 
-    <div class="panel tools-panel" id="controlsPanel" style="display:none;">
+    <div class="panel tools-panel" id="controlsPanel" style="display:none;" hidden>
       <details class="tools">
         <summary><span class="tools-title">Tools</span><span class="tools-sub">Check for reviews or send your digest on demand</span></summary>
         <p style="font-size:13px; color:var(--muted); margin:12px 0;">RepAnchor checks for new reviews about every 15 minutes and sends your summary on schedule. Use these only if you want to run them right now.</p>
@@ -481,7 +530,7 @@
         <div><strong>Your results</strong><span>Replies sent, time saved and your best reviews.</span></div>
         <a href="/report.html" class="small secondary">View</a>
       </div>
-      <div class="report-row" id="recapLinkPanel" style="display:none;">
+      <div class="report-row" id="recapLinkPanel" style="display:none;" hidden>
         <div><strong>Your recap</strong><span>Your rating and review trends, wrapped up.</span></div>
         <a href="/recap.html" class="small secondary">View</a>
       </div>
@@ -490,6 +539,7 @@
 
   </div>
   </div>
+  </main>
 </div>
 
 <script src="/toast.js"></script>
@@ -506,8 +556,39 @@ function emptyState(art, title, body) {
   return '<div class="empty-art">' + (EMPTY_ART[art] || '') + '<h4>' + title + '</h4><p>' + body + '</p></div>';
 }
 
+function setShown(el, shown, display) {
+  if (!el) return;
+  el.hidden = !shown;
+  el.style.display = shown ? (display || '') : 'none';
+  if (shown) el.removeAttribute('aria-hidden');
+  else el.setAttribute('aria-hidden', 'true');
+}
+
+function updateCharCount(counter, length) {
+  const limit = 4096;
+  counter.textContent = length + ' / ' + limit;
+  const near = length >= 3600;
+  counter.classList.toggle('quiet', !near && length <= limit);
+  counter.classList.toggle('near-limit', near && length <= limit);
+  counter.classList.toggle('over-limit', length > limit);
+}
+
 let currentBusinessName = "";
+let currentBusinessId = "";
 let lastStatus = null;
+
+function cacheKey(kind) {
+  return currentBusinessId ? `repanchor_${kind}_${currentBusinessId}` : `repanchor_${kind}`;
+}
+
+function clearDashboardCache() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && /^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k)) keys.push(k);
+  }
+  keys.forEach((k) => localStorage.removeItem(k));
+}
 
 function timeAgo(isoString) {
   if (!isoString) return null;
@@ -527,10 +608,12 @@ let currentIsAdmin = false;
 async function loadMe() {
   const res = await fetch('/api/me').then(r => r.json());
   if (!res.ok) {
+    clearDashboardCache();
     showSessionExpired();
     return null;
   }
   currentBusinessName = res.businessName;
+  currentBusinessId = res.id || "";
   currentIsStaff = !!res.isStaff;
   currentIsAdmin = !!res.isAdmin;
   document.getElementById('bizNameHeader').textContent = res.businessName;
@@ -539,12 +622,12 @@ async function loadMe() {
   document.getElementById('adminOverviewLink').style.display = res.isAdmin ? 'inline-block' : 'none';
   document.getElementById('impersonationBanner').style.display = res.isImpersonating ? 'block' : 'none';
 
-  if (res.subscriptionStatus !== 'active' && !res.isAdmin) {
-    document.getElementById('paymentPanel').style.display = 'block';
-    document.getElementById('mainContent').style.display = 'none';
+  if (res.subscriptionStatus !== 'active' && res.subscriptionStatus !== 'past_due' && !res.isAdmin) {
+    setShown(document.getElementById('paymentPanel'), true, 'block');
+    setShown(document.getElementById('mainContent'), false);
   } else {
-    document.getElementById('paymentPanel').style.display = 'none';
-    document.getElementById('mainContent').style.display = 'block';
+    setShown(document.getElementById('paymentPanel'), false);
+    setShown(document.getElementById('mainContent'), true, 'block');
   }
   return res;
 }
@@ -552,8 +635,8 @@ async function loadMe() {
 async function loadStatus() {
   const status = await fetch('/api/status').then(r => r.json());
   lastStatus = status;
-  document.getElementById('connectPanel').style.display = (status.googleConnected || currentIsStaff) ? 'none' : 'block';
-  document.getElementById('controlsPanel').style.display = status.googleConnected ? 'block' : 'none';
+  setShown(document.getElementById('connectPanel'), !(status.googleConnected || currentIsStaff), 'block');
+  setShown(document.getElementById('controlsPanel'), !!status.googleConnected, 'block');
 
   // Onboarding checklist - hide entirely once every step is done.
   const hasSynced = !!status.lastSyncedAt;
@@ -566,7 +649,7 @@ async function loadStatus() {
   const doneCount = steps.filter(x => x[1]).length;
   document.getElementById('checklistProgress').textContent = doneCount + ' of ' + steps.length + ' done';
   document.getElementById('checklistBarFill').style.width = Math.round(doneCount / steps.length * 100) + '%';
-  document.getElementById('checklistPanel').style.display = (doneCount === steps.length || currentIsStaff) ? 'none' : 'block';
+  setShown(document.getElementById('checklistPanel'), !(doneCount === steps.length || currentIsStaff), 'block');
 
   // Last-synced indicator
   const syncIndicator = document.getElementById('syncIndicator');
@@ -593,17 +676,27 @@ function avatarHtml(name) {
   let hash = 0;
   for (let i = 0; i < n.length; i++) hash = n.charCodeAt(i) + ((hash << 5) - hash);
   const color = AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-  return `<span class="avatar" style="background:${color};">${initials}</span>`;
+  const onGold = color === '#E8A33D' ? ' on-gold' : '';
+  return `<span class="avatar${onGold}" style="background:${color};">${escapeHtml(initials)}</span>`;
+}
+
+function escapeHtml(text) {
+  return String(text == null ? '' : text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function starIconsHtml(count) {
-  let html = '';
+  let html = '<span class="stars-icons" role="img" aria-label="' + count + ' out of 5 stars" style="white-space:nowrap;">';
   for (let i = 1; i <= 5; i++) {
     html += i <= count
-      ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>'
-      : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
+      ? '<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="#B7791F" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>'
+      : '<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A9099" stroke-width="1.8" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
   }
-  return html;
+  return html + '</span>';
 }
 
 let previousPendingCount = 0;
@@ -627,9 +720,85 @@ function updatePendingCount(count) {
   previousPendingCount = count;
 }
 
-document.getElementById('bellBtn').addEventListener('click', () => {
-  document.getElementById('reviewsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+// Notification bell: toggles a small panel listing reviews that need approval.
+(function () {
+  const bell = document.getElementById('bellBtn');
+  const panel = document.getElementById('notifPanel');
+  const STAR_NUM = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function showPendingReviews() {
+    const btn = document.querySelector('.filter-btn[data-filter="pending_approval"]');
+    if (btn) btn.click();
+    document.getElementById('reviewsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function render() {
+    const pending = (allReviews || []).filter(r => r.status === 'pending_approval');
+    let html = '<div class="notif-head"><span>Notifications</span><span style="font-weight:500; color:var(--muted);">' + pending.length + ' waiting</span></div>';
+    if (!pending.length) {
+      html += '<p class="notif-empty">You\u2019re all caught up. No reviews are waiting for your approval.</p>';
+    } else {
+      html += pending.slice(0, 6).map(r => {
+        const stars = STAR_NUM[r.starRating] || 0;
+        const reason = r.heldReason === 'sensitive' ? 'Held for your approval' : 'Needs your approval';
+        return '<button type="button" class="notif-item" data-review-id="' + esc(r.reviewId) + '">' +
+          '<span class="notif-who">' + esc(r.reviewer || 'A customer') + ' &middot; ' + stars + (stars === 1 ? ' star' : ' stars') + ' &middot; ' + reason + '</span>' +
+          '<span class="notif-text">' + esc(r.comment || '(No comment left)') + '</span></button>';
+      }).join('');
+      html += '<button type="button" class="notif-foot" id="notifShowAll">Show all reviews needing approval</button>';
+    }
+    panel.innerHTML = html;
+  }
+  function positionPanel() {
+    // Anchor under the bell; on narrow screens the CSS pins it to the viewport instead.
+    if (window.innerWidth <= 560) { panel.style.top = ''; return; }
+    const wrap = bell.parentElement;
+    if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+    panel.style.top = (bell.offsetTop + bell.offsetHeight + 8) + 'px';
+    panel.style.right = Math.max(0, wrap.clientWidth - (bell.offsetLeft + bell.offsetWidth)) + 'px';
+  }
+  function open() { render(); positionPanel(); panel.hidden = false; bell.setAttribute('aria-expanded', 'true'); }
+  function close(refocus) { if (panel.hidden) return; panel.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (refocus) bell.focus(); }
+  bell.addEventListener('click', (e) => { e.stopPropagation(); panel.hidden ? open() : close(false); });
+  panel.addEventListener('click', (e) => {
+    const item = e.target.closest('.notif-item, #notifShowAll');
+    if (!item) return;
+    close(false);
+    showPendingReviews();
+    const id = item.getAttribute('data-review-id');
+    if (id) {
+      const field = [...document.querySelectorAll('#reviewsOut [data-review-id]')].find(c => c.getAttribute('data-review-id') === id);
+      const card = field && (field.closest('.review-card') || field);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== bell) close(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+  window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
+})();
+
+(function () {
+  const btn = document.getElementById('ratingInfoBtn');
+  const pop = document.getElementById('ratingInfoPop');
+  if (!btn || !pop) return;
+  function placePop() {
+    const r = btn.getBoundingClientRect();
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.max(12, Math.round(r.right - 260)) + 'px';
+  }
+  function setOpen(open) {
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) placePop();
+  }
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(pop.hidden);
+  });
+  document.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', () => { if (!pop.hidden) placePop(); });
+  window.addEventListener('scroll', () => { if (!pop.hidden) placePop(); }, true);
+})();
 
 function skeletonReviewCards(count) {
   let html = '';
@@ -658,7 +827,7 @@ async function loadReviews() {
   // Show last-known data instantly instead of a skeleton flash, then quietly
   // refresh with real data once it arrives - makes the dashboard feel
   // instant on repeat visits instead of reloading from blank every time.
-  const cachedReviews = localStorage.getItem('repanchor_cached_reviews');
+  const cachedReviews = localStorage.getItem(cacheKey('cached_reviews'));
   if (cachedReviews) {
     try {
       allReviews = JSON.parse(cachedReviews);
@@ -674,15 +843,15 @@ async function loadReviews() {
   // connected, it goes away since real reviews take over from there. Your
   // admin account always keeps it, so you can keep testing new updates.
   const googleConnected = lastStatus && lastStatus.googleConnected;
-  previewPanel.style.display = (currentIsAdmin || !googleConnected) ? 'block' : 'none';
+  setShown(previewPanel, currentIsAdmin || !googleConnected, 'block');
 
   allReviews = Array.isArray(reviews) ? reviews : [];
-  localStorage.setItem('repanchor_cached_reviews', JSON.stringify(allReviews));
+  localStorage.setItem(cacheKey('cached_reviews'), JSON.stringify(allReviews));
   renderStats();
   const pendingCount = allReviews.filter(r => r.status === 'pending_approval').length;
   updatePendingCount(pendingCount);
 
-  const lastVisitKey = 'repanchor_last_visited_reviews';
+  const lastVisitKey = cacheKey('last_visited_reviews');
   previousReviewsVisit = localStorage.getItem(lastVisitKey);
   localStorage.setItem(lastVisitKey, new Date().toISOString());
 
@@ -735,7 +904,14 @@ function renderFilteredReviews() {
   // 'newest' keeps the original order from the server, which is already newest-first.
 
   if (reviews.length === 0) {
-    out.innerHTML = `
+    const pendingCaughtUp = activeReviewFilter === 'pending_approval' && !reviewSearchQuery.trim();
+    out.innerHTML = pendingCaughtUp ? `
+      <div class="empty-state">
+        <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#8a5a10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>All caught up</h4>
+        <p>No reviews waiting for approval.</p>
+      </div>
+    ` : `
       <div class="empty-state">
         <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10 10l4 4M14 10l-4 4" stroke="#8a5a10" stroke-width="2" stroke-linecap="round"/></svg></div>
         <h4>No matching reviews</h4>
@@ -754,7 +930,7 @@ function renderFilteredReviews() {
     const head = `
       <div class="review-head">
         ${avatarHtml(reviewerName)}
-        <span class="meta">${starIconsHtml(stars)} &middot; ${reviewerName}${timeStamp ? ` &middot; ${timeStamp}` : ''}${r.locationTitle && lastStatus && lastStatus.locationCount > 1 ? ` &middot; ${String(r.locationTitle).replace(/</g, '&lt;')}` : ''}</span>
+        <span class="meta">${starIconsHtml(stars)} &middot; ${escapeHtml(reviewerName)}${timeStamp ? ` &middot; ${escapeHtml(timeStamp)}` : ''}${r.locationTitle && lastStatus && lastStatus.locationCount > 1 ? ` &middot; ${escapeHtml(r.locationTitle)}` : ''}</span>
         ${isNew ? '<span class="new-pill">New</span>' : ''}
       </div>
     `;
@@ -762,9 +938,9 @@ function renderFilteredReviews() {
       return `
         <div class="review-card">
           ${head}
-          <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+          <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge posted">Auto-posted</span>
-          <p class="reply-text" style="margin-top:8px;">${(r.postedReply || '').replace(/</g, '&lt;')}</p>
+          <p class="reply-text" style="margin-top:8px;">${escapeHtml(r.postedReply || '')}</p>
         </div>
       `;
     }
@@ -772,15 +948,15 @@ function renderFilteredReviews() {
       return `
         <div class="review-card">
           ${head}
-          <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+          <p class="orig">"${escapeHtml(r.comment || '')}"</p>
           <span class="badge pending">Needs your approval</span>
           ${heldNoteHtml(r.heldReason)}
           ${(r.draftReplies || []).map((opt, i) => `
             <div class="reply-opt">
-              <textarea class="reply-edit" aria-label="Reply to ${escapeText(r.reviewer || 'a customer')}, option ${i + 1}" data-review-id="${r.reviewId}" data-opt-index="${i}" maxlength="4096">${opt.replace(/</g, '&lt;')}</textarea>
-              <div class="char-count" data-char-count>${opt.length} / 4096</div>
+              <textarea class="reply-edit" aria-label="Reply to ${escapeHtml(r.reviewer || 'a customer')}, option ${i + 1}" data-review-id="${escapeHtml(r.reviewId)}" data-opt-index="${i}" maxlength="4096">${escapeHtml(opt)}</textarea>
+              <div class="char-count quiet" data-char-count>${opt.length} / 4096</div>
               <button class="small secondary" data-copy-live="1">Copy</button>
-              <button class="small" data-post-live="${r.reviewId}" data-demo="${r.isDemo ? '1' : '0'}">Post this reply</button>
+              <button class="small" data-post-live="${escapeHtml(r.reviewId)}" data-demo="${r.isDemo ? '1' : '0'}">Post this reply</button>
             </div>
           `).join('')}
         </div>
@@ -789,7 +965,7 @@ function renderFilteredReviews() {
     return `
       <div class="review-card">
         ${head}
-        <p class="orig">"${(r.comment || '').replace(/</g, '&lt;')}"</p>
+        <p class="orig">"${escapeHtml(r.comment || '')}"</p>
         <p class="empty">No draft yet.</p>
       </div>
     `;
@@ -797,9 +973,9 @@ function renderFilteredReviews() {
 
   out.querySelectorAll('.reply-edit').forEach(textarea => {
     const counter = textarea.nextElementSibling;
+    updateCharCount(counter, textarea.value.length);
     textarea.addEventListener('input', () => {
-      counter.textContent = `${textarea.value.length} / 4096`;
-      counter.classList.toggle('over-limit', textarea.value.length > 4096);
+      updateCharCount(counter, textarea.value.length);
     });
   });
 
@@ -848,8 +1024,12 @@ function renderFilteredReviews() {
 
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     activeReviewFilter = btn.getAttribute('data-filter');
     renderFilteredReviews();
   });
@@ -874,6 +1054,7 @@ document.getElementById('stopImpersonatingBtn').addEventListener('click', async 
 document.getElementById('logoutLink').addEventListener('click', async (e) => {
   e.preventDefault();
   await fetch('/api/logout', { method: 'POST' });
+  clearDashboardCache();
   window.location.href = '/';
 });
 
@@ -904,25 +1085,19 @@ document.getElementById('digestBtn')?.addEventListener('click', async () => {
   document.getElementById('controlStatus').textContent = res.ok ? 'Digest sent.' : ('Error: ' + res.error);
 });
 
-function animateCountUp(el, target, duration = 900) {
-  const startTime = performance.now();
-  function tick(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = (target * eased).toFixed(1);
-    el.textContent = current + ' ★';
-    if (progress < 1) requestAnimationFrame(tick);
-    else el.textContent = target.toFixed(1) + ' ★';
-  }
-  requestAnimationFrame(tick);
+// Show the final average rating straight away. (This used to count up from 0,
+// which briefly flashed wrong numbers and confused screen readers.)
+function showRating(el, target) {
+  const n = Number(target);
+  el.textContent = (Number.isFinite(n) ? n.toFixed(1) : target) + ' \u2605';
 }
 
 document.getElementById('runSimBtn').addEventListener('click', async () => {
   const status = document.getElementById('simStatus');
   const ratingPanel = document.getElementById('ratingPanel');
   const digestPanel = document.getElementById('digestPanel');
-  ratingPanel.style.display = 'none';
-  digestPanel.style.display = 'none';
+  setShown(ratingPanel, false);
+  setShown(digestPanel, false);
   status.textContent = 'Generating a month of reviews for ' + currentBusinessName + '... this takes a little while since it drafts real replies for each one.';
 
   const res = await fetch('/api/run-simulation', { method: 'POST' }).then(r => r.json());
@@ -937,17 +1112,17 @@ document.getElementById('runSimBtn').addEventListener('click', async () => {
   document.getElementById('ratingReviewCount').textContent = res.reviewCount;
   document.getElementById('digestGood').textContent = res.digest.strengths;
   document.getElementById('digestBad').textContent = res.digest.improvements;
-  ratingPanel.style.display = 'flex';
-  digestPanel.style.display = 'block';
-  animateCountUp(document.getElementById('ratingStars'), res.avgRating);
+  setShown(ratingPanel, true, 'flex');
+  setShown(digestPanel, true, 'block');
+  showRating(document.getElementById('ratingStars'), res.avgRating);
   loadReviews();
   loadRatingHistory();
 });
 
 document.getElementById('clearSimBtn').addEventListener('click', async () => {
   const status = document.getElementById('simStatus');
-  document.getElementById('ratingPanel').style.display = 'none';
-  document.getElementById('digestPanel').style.display = 'none';
+  setShown(document.getElementById('ratingPanel'), false);
+  setShown(document.getElementById('digestPanel'), false);
   status.textContent = 'Clearing...';
   const res = await fetch('/api/demo-clear', { method: 'POST' }).then(r => r.json());
   status.textContent = res.ok ? 'Cleared.' : 'Error: ' + res.error;
@@ -977,18 +1152,18 @@ function renderChart(history) {
   const gridLines = [1, 2, 3, 4, 5].map(v => {
     const y = padT + (1 - (v - minRating) / (maxRating - minRating)) * plotH;
     return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1" />` +
-           `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--muted)">${v}</text>`;
+           `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
   }).join('');
 
   const dots = points.map(p => `
-    <circle class="chart-point" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--gold)" stroke="#fff" stroke-width="1.5">
-      <title>${p.label}: ${p.avgRating} ★ (${p.reviewCount} reviews)</title>
+    <circle class="chart-point" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#B7791F" stroke="#fff" stroke-width="1.5">
+      <title>${escapeHtml(p.label)}: ${escapeHtml(p.avgRating)} ★ (${escapeHtml(p.reviewCount)} reviews)</title>
     </circle>
   `).join('');
 
-  const labels = points.map(p => `<text x="${p.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="var(--muted)">${p.label.replace('Month ', 'M')}</text>`).join('');
+  const labels = points.map(p => `<text x="${p.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--muted)">${escapeHtml(String(p.label || '').replace('Month ', 'M').replace('Preview ', 'P'))}</text>`).join('');
 
-  out.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${gridLines}<path d="${pathD}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+  out.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${gridLines}<path d="${pathD}" fill="none" stroke="#B7791F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }
 
 function renderThemes(themeHistory) {
@@ -1019,7 +1194,7 @@ function renderThemes(themeHistory) {
     }
     return `
       <div class="theme-item">
-        <span class="theme-name"><span class="theme-dot ${t.sentiment}"></span>${t.theme}</span>
+        <span class="theme-name"><span class="theme-dot ${t.sentiment === 'negative' ? 'negative' : 'positive'}"></span>${escapeHtml(t.theme)}</span>
         ${trendHtml}
       </div>
     `;
@@ -1035,7 +1210,7 @@ function heldNoteHtml(reason) {
 }
 
 function escapeText(text) {
-  return String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escapeHtml(text);
 }
 
 function renderMentions(mentions) {
@@ -1047,7 +1222,7 @@ function renderMentions(mentions) {
   const section = (title, items) => items && items.length
     ? `<p class="digest-label" style="margin:10px 0 6px;">${title}</p>` + items.map(m => `
         <div class="theme-item">
-          <span class="theme-name"><span class="theme-dot ${m.sentiment}"></span>${escapeText(m.name)}</span>
+          <span class="theme-name"><span class="theme-dot ${m.sentiment === 'negative' ? 'negative' : 'positive'}"></span>${escapeText(m.name)}</span>
           <span class="theme-trend" style="color:var(--muted);">${m.mentions} mention${m.mentions === 1 ? '' : 's'}</span>
         </div>`).join('')
     : '';
@@ -1068,8 +1243,8 @@ function renderStats() {
   const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   reviews.forEach(r => { if (val[r.starRating]) counts[val[r.starRating]]++; });
   const total = reviews.length;
-  const posted = reviews.filter(r => r.status === 'posted' && r.postedReply);
-  const replyRate = Math.round(posted.length / total * 100);
+  const posted = reviews.filter(r => r.status === 'posted');
+  const replyRate = total ? Math.round(posted.length / total * 100) : 0;
   const hours = posted.filter(r => r.postedAt && r.createTime).map(r => (new Date(r.postedAt) - new Date(r.createTime)) / 36e5).filter(h => h >= 0).sort((a, b) => a - b);
   let speed = '—';
   if (hours.length) {
@@ -1080,7 +1255,11 @@ function renderStats() {
   const inRange = (from, to) => reviews.filter(r => { const t = new Date(r.createTime).getTime(); return t >= now - to * DAY && t < now - from * DAY; }).length;
   const last30 = inRange(0, 30), prev30 = inRange(30, 60);
   const diff = last30 - prev30;
-  const trend = prev30 === 0 && last30 === 0 ? 'No recent reviews' : (diff === 0 ? 'Same as the 30 days before' : (diff > 0 ? '▲ ' + diff : '▼ ' + Math.abs(diff)) + ' vs the 30 days before');
+  const trend = last30 === 0 && prev30 === 0
+    ? 'No recent reviews'
+    : prev30 === 0
+      ? last30 + ' new review' + (last30 === 1 ? '' : 's') + ' in the last 30 days'
+      : (diff === 0 ? 'Same as the 30 days before' : (diff > 0 ? '▲ ' + diff : '▼ ' + Math.abs(diff)) + ' vs the 30 days before');
   const auto = posted.filter(r => r.postedBy === 'auto').length;
   const max = Math.max(1, ...Object.values(counts));
   let bars = '';
@@ -1191,7 +1370,7 @@ async function loadBenchmark() {
 }
 
 async function loadRatingHistory() {
-  const cachedHistory = localStorage.getItem('repanchor_cached_history');
+  const cachedHistory = localStorage.getItem(cacheKey('cached_history'));
   if (cachedHistory) {
     try {
       const parsed = JSON.parse(cachedHistory);
@@ -1208,7 +1387,7 @@ async function loadRatingHistory() {
 
   const res = await fetch('/api/rating-history').then(r => r.json());
   if (res.ok) {
-    localStorage.setItem('repanchor_cached_history', JSON.stringify({ history: res.history, themeHistory: res.themeHistory }));
+    localStorage.setItem(cacheKey('cached_history'), JSON.stringify({ history: res.history, themeHistory: res.themeHistory }));
     renderChart(res.history);
     renderThemes(res.themeHistory);
     renderMentions(res.latestMentions);
@@ -1222,18 +1401,18 @@ async function loadRatingHistory() {
       const ratingPanel = document.getElementById('ratingPanel');
       document.getElementById('heroBizName').textContent = currentBusinessName;
       document.getElementById('ratingReviewCount').textContent = latest.reviewCount;
-      ratingPanel.style.display = 'flex';
-      animateCountUp(document.getElementById('ratingStars'), latest.avgRating);
+      setShown(ratingPanel, true, 'flex');
+      showRating(document.getElementById('ratingStars'), latest.avgRating);
     }
 
     // Restore the digest too, for the same reason.
     if (res.latestDigest) {
       document.getElementById('digestGood').textContent = res.latestDigest.strengths;
       document.getElementById('digestBad').textContent = res.latestDigest.improvements;
-      document.getElementById('digestPanel').style.display = 'block';
+      setShown(document.getElementById('digestPanel'), true, 'block');
     }
 
-    document.getElementById('recapLinkPanel').style.display = res.history.length >= 2 ? 'block' : 'none';
+    setShown(document.getElementById('recapLinkPanel'), res.history.length >= 2, 'flex');
   }
 }
 
@@ -1254,7 +1433,7 @@ async function loadRatingHistory() {
   document.getElementById('initialLoader').style.display = 'none';
   const pageWrap = document.getElementById('pageWrap');
   if (pageWrap) pageWrap.style.display = 'block';
-  if (me && (me.subscriptionStatus === 'active' || me.isAdmin)) {
+  if (me && (me.subscriptionStatus === 'active' || me.subscriptionStatus === 'past_due' || me.isAdmin)) {
     loadStatus();
     loadReviews();
     loadRatingHistory();
