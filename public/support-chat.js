@@ -37,7 +37,7 @@ body.rc-help-pad{padding-bottom:96px}\
 .rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22);flex:none}\
 #rc-close{background:none!important;border:none!important;color:#fff!important;font-size:26px!important;line-height:1;cursor:pointer;padding:2px 8px!important;border-radius:8px;width:auto!important;flex:none}\
 #rc-close:hover{background:#1d2e52}\
-#rc-msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F5F6F2;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}\
+#rc-msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F8F6F1;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}\
 .rc-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:rc-in .22s ease}\
 .rc-row.u{justify-content:flex-end}\
 .rc-av{width:28px;height:28px;border-radius:50%;background:#14213D;display:flex;align-items:center;justify-content:center;flex:none}\
@@ -84,7 +84,7 @@ body.rc-help-pad{padding-bottom:96px}\
 #rc-in,#rc-form input,#rc-form textarea{font-size:16px}\
 #rc-chips{padding-left:0}\
 .rc-col{max-width:86%}\
-#rc-btn{right:12px;bottom:12px;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}\
+#rc-btn{right:12px!important;bottom:16px;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}\
 #rc-btn .rc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}\
 body.rc-help-pad{padding-bottom:112px}}\
 @media(prefers-reduced-motion:reduce){#rc-panel,#rc-btn,.rc-row,.rc-typing i{transition:none;animation:none}}';
@@ -110,12 +110,12 @@ body.rc-help-pad{padding-bottom:112px}}\
   function placeHelpUi() {
     var cookie = document.querySelector('[aria-label="Cookie notice"]');
     var cookieH = cookie ? Math.ceil(cookie.getBoundingClientRect().height) : 0;
-    var offset = cookieH ? cookieH + 12 : 18;
-    $('rc-btn').style.bottom = offset + 'px';
-    panel.style.bottom = offset + 'px';
-    var helpH = $('rc-btn').offsetHeight || 50;
     var mobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-    document.body.style.paddingBottom = (offset + helpH + (mobile ? 36 : 20)) + 'px';
+    var offset = cookieH ? cookieH + (mobile ? 16 : 12) : (mobile ? 16 : 18);
+    $('rc-btn').style.setProperty('bottom', offset + 'px', 'important');
+    panel.style.setProperty('bottom', offset + 'px', 'important');
+    var helpH = $('rc-btn').offsetHeight || 50;
+    document.body.style.paddingBottom = (offset + helpH + (mobile ? 96 : 28)) + 'px';
   }
   placeHelpUi();
   window.addEventListener('resize', placeHelpUi);

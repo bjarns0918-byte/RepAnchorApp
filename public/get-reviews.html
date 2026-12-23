@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#14213D; --paper:#F5F6F2; --card:#fff; --line:#E2E4DE; --gold:#E8A33D; --muted:#5B6472; --teal:#1F7A6B; }
+  :root { --ink:#14213D; --paper:#F8F6F1; --card:#fff; --line:#E2E4DE; --gold:#E8A33D; --muted:#5B6472; --teal:#1F7A6B; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",-apple-system,sans-serif; line-height:1.5; }
   .wrap { max-width:620px; margin:0 auto; padding:40px 24px 80px; }
@@ -26,7 +26,8 @@
   button.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
   .linkbox { display:flex; gap:8px; margin:0 0 14px; }
-  .linkbox input { flex:1; min-width:0; font:14px "IBM Plex Sans",sans-serif; border:1px solid var(--line); border-radius:7px; padding:10px 12px; }
+  .linkbox { flex-wrap: wrap; }
+  .linkbox input { flex:1; min-width:0; width:100%; font:13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border:1px solid #8A9099; border-radius:7px; padding:10px 12px; overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
   .sign { border:2px solid var(--ink); border-radius:14px; padding:28px 24px; text-align:center; background:#fff; max-width:380px; margin:0 auto 18px; }
   .sign .biz { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:22px; }
   .sign .ask { font-size:18px; font-weight:600; margin:8px 0 14px; }
@@ -56,8 +57,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#main" style="position:absolute;left:12px;top:-48px;background:#14213D;color:#fff;padding:10px 14px;border-radius:7px;font-weight:600;z-index:10001;">Skip to content</a>
+<header class="wrap" style="padding-bottom:0;">
   <div class="top"><h1>Get more reviews</h1><a href="/">&larr; Back to dashboard</a></div>
+</header>
+<main class="wrap" id="main" style="padding-top:0;">
 
   <div class="panel no-print" id="noLink" style="display:none;">
     <h2>We need your Google review link first</h2>
@@ -96,7 +100,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
       <li>Ask everyone, not just happy customers. Google's rules don't allow offering a discount or gift in exchange for a review, or only asking people you expect to be positive.</li>
     </ul>
   </div>
-</div>
+</main>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }

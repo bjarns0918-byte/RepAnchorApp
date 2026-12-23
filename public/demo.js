@@ -80,8 +80,8 @@
       createTime: ago(row[3]),
       status: pendingJonah ? 'pending_approval' : 'posted',
       draftReplies: pendingJonah ? [
-        "Thanks for the honest note, Jonah. Glad the pizza was good, and sorry the wait ran past the quote. We're tightening how we time orders on busy nights.",
-        "Appreciate you telling us, Jonah. A longer wait than promised isn't the visit we want. If you come back, ask for me and I'll make sure your order is tracked closely."
+        "Jonah, glad the pizza itself was good. Sorry we missed the time we quoted — that's on us, and we're tightening how we call out waits on busy nights.",
+        "Thanks for saying something, Jonah. A longer wait than promised isn't the visit we want. If you come back, ask for me and I'll keep an eye on your order."
       ] : undefined,
       postedReply: pendingJonah ? undefined : (extraReplies[row[0]] || ('Thanks, ' + first + '! Glad you stopped in.')),
       postedAt: pendingJonah ? undefined : ago(row[3] - 0.05),
@@ -281,13 +281,6 @@
     barCta.textContent = ctaLabel();
     bar.appendChild(barText);
     bar.appendChild(barCta);
-    if (!isDemoDashboard) {
-      var back = document.createElement('a');
-      back.href = '/demo';
-      back.textContent = 'Back to demo dashboard';
-      back.style.cssText = 'color:#14213D; text-decoration:underline; min-height:44px; display:inline-flex; align-items:center;';
-      bar.appendChild(back);
-    }
     document.body.insertBefore(bar, document.body.firstChild);
     applyDemoOffsets(bar);
     window.addEventListener('resize', function () { applyDemoOffsets(bar); });
@@ -378,7 +371,7 @@
         });
         n.appendChild(btn);
       }
-      var anchor = document.querySelector('.wave-divider');
+      var anchor = document.getElementById('banner') || document.querySelector('.brand');
       if (anchor) anchor.parentNode.insertBefore(n, anchor.nextSibling);
       else document.body.appendChild(n);
     })();
@@ -386,22 +379,9 @@
 
   // Settings in the demo: show the sample values, but make it clear nothing is saved.
   function makeSettingsReadOnly() {
-    var note = document.createElement('p');
-    note.id = 'demoSettingsNote';
-    note.style.cssText = 'margin:0 0 16px; padding:10px 14px; border:1px solid #E8A33D; background:#FDF6EA; border-radius:8px; font-size:13px; color:#14213D;';
-    note.textContent = 'Preview only. These are sample settings for the demo restaurant, and changes are not saved. Saving settings is available in your RepAnchor account.';
     var tabs = document.getElementById('tabBar');
-    if (tabs) {
-      tabs.parentNode.insertBefore(note, tabs);
-      if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
-        tabs.style.boxShadow = 'inset -18px 0 12px -12px rgba(20,33,61,0.28)';
-        tabs.setAttribute('aria-description', 'Swipe sideways to see more settings tabs');
-        var cue = document.createElement('p');
-        cue.id = 'demoTabCue';
-        cue.style.cssText = 'margin:-10px 0 14px; font-size:12px; color:#5B6472;';
-        cue.textContent = 'Swipe the tabs sideways to see every settings section.';
-        tabs.parentNode.insertBefore(cue, tabs.nextSibling);
-      }
+    if (tabs && window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      tabs.setAttribute('aria-description', 'Swipe sideways to see more settings tabs');
     }
     document.querySelectorAll('a[href="/api/export-data"], a[download="repanchor-data.json"]').forEach(function (a) {
       a.addEventListener('click', function (e) {
