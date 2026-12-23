@@ -453,20 +453,27 @@
 
 <script>
 fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
-  if (!cfg || !cfg.waitlistMode) return;
+  var waitlistMode = !!(cfg && cfg.waitlistMode);
   document.querySelectorAll('a[href^="/signup.html"]').forEach(function (a) {
-    a.textContent = 'Join the waitlist';
+    a.textContent = waitlistMode ? 'Join the waitlist' : 'Start your 7-day free trial';
   });
   document.querySelectorAll('.closing-cta p').forEach(function (el) {
-    if (/Try it free for 7 days/.test(el.textContent)) el.textContent = "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens.";
+    el.textContent = waitlistMode
+      ? "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens."
+      : 'Try it free for 7 days—no charge until day 8, and you can cancel in two clicks.';
   });
-  document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = true; });
-  document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = false; });
+  document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = waitlistMode; });
+  document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = !waitlistMode; });
   document.querySelectorAll('.faq-item').forEach(function (item) {
     var h = item.querySelector('h3'), p = item.querySelector('p');
-    if (h && p && h.textContent.trim() === 'How do I start using RepAnchor?') {
+    if (!h || !p) return;
+    var title = h.textContent.trim();
+    if (waitlistMode && title === 'How do I start using RepAnchor?') {
       h.textContent = 'How does the waitlist work?';
       p.textContent = 'Join the waitlist with your restaurant name and email. Joining is free and nothing is charged. When your spot opens, you can start a 7-day free trial. After that, RepAnchor is $40 per month or $455 per year.';
+    } else if (!waitlistMode && title === 'How does the waitlist work?') {
+      h.textContent = 'How do I start using RepAnchor?';
+      p.textContent = 'Start a 7-day free trial, then connect your Google Business Profile. Setup takes about 5 minutes. After the trial, RepAnchor is $40 per month or $455 per year.';
     }
   });
 }).catch(function () {});

@@ -305,7 +305,8 @@ try {
   const location = oauthStart.res.headers.get("location") || "";
   check("Google OAuth redirect includes state", oauthStart.status === 302 && /[?&]state=/.test(location));
   const oauthBad = await req("/auth/google/callback?code=abc&state=wrong", { cookies: ownerAgain.cookies });
-  check("Google OAuth callback rejects bad state", oauthBad.status === 400);
+  const oauthBadLocation = oauthBad.res.headers.get("location") || "";
+  check("Google OAuth callback rejects bad state", oauthBad.status === 302 && /google=expired/.test(oauthBadLocation), `status ${oauthBad.status} location ${oauthBadLocation}`);
 
   // --- Local 2FA QR ---
   const twoFa = await req("/api/2fa/setup", { method: "POST", cookies: ownerAgain.cookies });

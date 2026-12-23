@@ -15,7 +15,7 @@ function showToast(message, type) {
   if (!layer) {
     layer = document.createElement('div');
     layer.id = 'toastLayer';
-    layer.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 24px);';
+    layer.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:10050; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 24px);';
     document.body.appendChild(layer);
   }
   layer.style.top = toastTopOffset() + 'px';
@@ -25,7 +25,8 @@ function showToast(message, type) {
     : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const toast = document.createElement('div');
-  toast.style.cssText = 'display:flex; align-items:center; gap:8px; background:' + bg + '; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; font-family:"IBM Plex Sans",-apple-system,sans-serif; opacity:0; transform:translateY(-8px); transition:opacity 0.25s ease, transform 0.25s ease; box-shadow:0 4px 14px rgba(0,0,0,0.18);';
+  var mobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  toast.style.cssText = 'display:flex; align-items:center; gap:8px; background:' + bg + '; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; font-family:"IBM Plex Sans",-apple-system,sans-serif; opacity:' + (mobile ? '1' : '0') + '; transform:translateY(' + (mobile ? '0' : '-8px') + '); transition:opacity 0.25s ease, transform 0.25s ease; box-shadow:0 4px 14px rgba(0,0,0,0.28); z-index:10050;';
   const safeMessage = String(message == null ? '' : message)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   toast.innerHTML = icon + '<span>' + safeMessage + '</span>';

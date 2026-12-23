@@ -51,16 +51,20 @@ import {
   setWaitlistMode,
   addToWaitlist,
   listWaitlist,
-  removeFromWaitlist
+  removeFromWaitlist,
+  hasProcessedStripeEvent,
+  markStripeEventProcessed,
+  DATA_DIR
 } from "./lib/store.js";
-import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess } from "./lib/stripeBilling.js";
+import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess, retrieveCheckoutSession, checkoutSessionIsPaid, billingPlanFromPriceId } from "./lib/stripeBilling.js";
 import { fetchWithTimeout } from "./lib/http.js";
 import { sendEmail } from "./lib/emailer.js";
 import { generateTotpSecret, verifyTotpCode, buildOtpauthUri } from "./lib/totp.js";
-import { getGoogleAuthUrl, exchangeCodeForTokens, getValidAccessToken } from "./lib/googleAuth.js";
+import { getGoogleAuthUrl, exchangeCodeForTokens, getValidAccessToken, isGoogleReconnectError } from "./lib/googleAuth.js";
 import { listAllLocations } from "./lib/googleReviews.js";
 import { getSyncLocations, locationForReview, isSafeReviewUrl, getReviewUrl } from "./lib/locations.js";
-import { syncOneBusiness, runDigestForBusiness, postApprovedReply, startScheduler } from "./lib/scheduler.js";
+import { syncOneBusiness, runDigestForBusiness, postApprovedReply, startScheduler, stopScheduler, markGoogleReconnectRequired } from "./lib/scheduler.js";
+import { FileSessionStore } from "./lib/sessionStore.js";
 import { draftReply, draftAutoPostReply, buildDigest, generateSampleReviews, randomStarPlan, extractThemes, extractMentions } from "./lib/claude.js";
 import { decideAutoPost, normalizeVoiceSettings } from "./lib/replyRules.js";
 import { searchCompetitors, fetchPlace, isValidPlaceId, MAX_COMPETITORS } from "./lib/competitors.js";
@@ -243,7 +247,68 @@ const competitorSearchLimiter = rateLimit({
 
 // --- Stripe webhook needs the RAW request body to verify its signature, so ---
 // --- this route must be registered before express.json() below. ---
-app.post("/webhook/stripe", express.raw({ type: "application/json" }), (req, res) => {
+function escapeEmailHtml(text) {
+  return String(text == null ? "" : text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function welcomeEmailHtml(business) {
+  const name = escapeEmailHtml(business.businessName);
+  const dashboardUrl = `${process.env.BASE_URL || ""}/`;
+  return `
+    <p style="font-size:16px; font-weight:700; color:#14213D; margin:0 0 14px;">Welcome to RepAnchor, ${name}.</p>
+    <p>Your 7-day free trial is ready. Here's the short path to getting reviews answered:</p>
+    <ol style="padding-left:20px;">
+      <li style="margin-bottom:8px;"><strong>Connect Google.</strong> Open your dashboard and link your Google Business Profile. It takes about 5 minutes.</li>
+      <li style="margin-bottom:8px;"><strong>Check your reply tone.</strong> Open Settings and make sure the voice sounds like your restaurant.</li>
+      <li style="margin-bottom:8px;"><strong>Let it run.</strong> 4- and 5-star reviews get a warm reply automatically. Tougher reviews wait for your approval.</li>
+    </ol>
+    <p style="margin-top:20px;"><a href="${dashboardUrl}" style="display:inline-block; background:#14213D; color:#fff; padding:10px 18px; border-radius:7px; text-decoration:none; font-size:14px;">Open your dashboard</a></p>
+    <p style="margin-top:18px;">If you have questions, reply to this email or write to <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a>.</p>
+    <p>— Ben, RepAnchor</p>
+  `;
+}
+
+function trialCheckInEmailHtml(business) {
+  const name = escapeEmailHtml(business.businessName);
+  const dashboardUrl = `${process.env.BASE_URL || ""}/`;
+  return `
+    <p style="font-size:16px; font-weight:700; color:#14213D; margin:0 0 14px;">How are your RepAnchor replies sounding?</p>
+    <p>Hi ${name},</p>
+    <p>You're two days from the end of your free trial. This is a good moment to skim a few posted replies and make sure they sound like you.</p>
+    <p>If a phrase feels off, open Settings and adjust your tone. 1- to 3-star reviews still wait for your approval before anything goes live.</p>
+    <p style="margin-top:20px;"><a href="${dashboardUrl}" style="display:inline-block; background:#14213D; color:#fff; padding:10px 18px; border-radius:7px; text-decoration:none; font-size:14px;">Review your replies</a></p>
+    <p style="margin-top:18px;">You can cancel in two clicks from Settings if RepAnchor isn't a fit. No charge if you cancel before the trial ends.</p>
+    <p>— Ben, RepAnchor</p>
+  `;
+}
+
+async function activateCheckoutForBusiness(businessId, session) {
+  if (!businessId || !session) return null;
+  if (!checkoutSessionIsPaid(session) && session.payment_status) return getBusinessById(businessId);
+  const existing = getBusinessById(businessId);
+  if (!existing) return null;
+  const wasFirstTime = !existing.stripeCustomerId;
+  const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  const business = updateBusiness(businessId, {
+    subscriptionStatus: "active",
+    stripeCustomerId: session.customer || existing.stripeCustomerId,
+    stripeSubscriptionId: subscriptionId || existing.stripeSubscriptionId,
+    billingPlan: session.metadata?.billingPlan === "annual" ? "annual" : (existing.billingPlan || "monthly"),
+    trialUsed: true,
+    cancelAtPeriodEnd: false
+  });
+  console.log(`[stripe] Subscription activated for business ${businessId}`);
+  if (business && wasFirstTime && !existing.welcomeEmailSentAt) {
+    sendEmail(business.email, "Welcome to RepAnchor — let's get your Google reviews connected", welcomeEmailHtml(business)).then(() => {
+      updateBusiness(business.id, { welcomeEmailSentAt: new Date().toISOString() });
+    }).catch((err) => {
+      console.error(`[stripe] Failed to send welcome email to ${business.email}:`, err.message);
+    });
+  }
+  return business;
+}
+
+app.post("/webhook/stripe", express.raw({ type: "application/json" }), async (req, res) => {
   let event;
   try {
     event = verifyWebhookSignature(req.body, req.headers["stripe-signature"]);
@@ -252,43 +317,61 @@ app.post("/webhook/stripe", express.raw({ type: "application/json" }), (req, res
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object;
-    const businessId = session.client_reference_id;
-    if (businessId) {
-      const wasFirstTime = !getBusinessById(businessId)?.stripeCustomerId;
-      const business = updateBusiness(businessId, {
-        subscriptionStatus: "active",
-        stripeCustomerId: session.customer,
-        stripeSubscriptionId: session.subscription
-      });
-      console.log(`[stripe] Subscription activated for business ${businessId}`);
+  if (hasProcessedStripeEvent(event.id)) {
+    return res.json({ received: true, duplicate: true });
+  }
 
-      if (business && wasFirstTime) {
-        const html = `
-          <p style="font-size:16px; font-weight:700; color:#14213D; margin:0 0 14px;">Welcome to RepAnchor, ${String(business.businessName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}!</p>
-          <p>Your 7-day free trial has started - here's what happens next:</p>
-          <ol style="padding-left:20px;">
-            <li style="margin-bottom:8px;">Log in and click <strong>"Connect Google"</strong> to link your Google Business Profile. (Google is still finishing approval of our connection - if you see a "coming soon" message, your account is safe and we'll email you the moment it's ready.)</li>
-            <li style="margin-bottom:8px;">Once connected, we'll automatically post replies to your best reviews and draft replies for anything trickier, waiting for your approval.</li>
-            <li style="margin-bottom:8px;">Every month, you'll get a simple digest showing what's working and what needs attention.</li>
-          </ol>
-          <p>Not sure where to start? Just reply to this email or reach out at <a href="mailto:repanchorapp@gmail.com">repanchorapp@gmail.com</a> - we read every message.</p>
-          <p style="margin-top:20px;"><a href="${process.env.BASE_URL}/" style="display:inline-block; background:#14213D; color:#fff; padding:10px 18px; border-radius:7px; text-decoration:none; font-size:14px;">Go to your dashboard</a></p>
-        `;
-        sendEmail(business.email, "Welcome to RepAnchor", html).catch((err) => {
-          console.error(`[stripe] Failed to send welcome email to ${business.email}:`, err.message);
+  try {
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object;
+      const businessId = session.client_reference_id || session.metadata?.businessId;
+      if (businessId && checkoutSessionIsPaid(session)) {
+        await activateCheckoutForBusiness(businessId, session);
+      } else if (businessId) {
+        console.log(`[stripe] Ignoring checkout.session.completed for ${businessId} with payment_status=${session.payment_status}`);
+      }
+    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+      const subscription = event.data.object;
+      const business = getBusinessByStripeCustomerId(subscription.customer);
+      if (business) {
+        const status = mapStripeSubscriptionStatus(subscription.status);
+        const priceId = subscription.items?.data?.[0]?.price?.id;
+        const billingPlan = billingPlanFromPriceId(priceId) || business.billingPlan;
+        updateBusiness(business.id, {
+          subscriptionStatus: status,
+          billingPlan,
+          cancelAtPeriodEnd: !!subscription.cancel_at_period_end,
+          stripeSubscriptionId: subscription.id || business.stripeSubscriptionId
         });
+        console.log(`[stripe] ${business.businessName} subscription status -> ${status} (Stripe status: ${subscription.status})`);
+      }
+    } else if (event.type === "invoice.payment_failed") {
+      const invoice = event.data.object;
+      const business = getBusinessByStripeCustomerId(invoice.customer);
+      if (business) {
+        updateBusiness(business.id, { subscriptionStatus: "past_due" });
+        console.log(`[stripe] ${business.businessName} payment failed -> past_due`);
+      }
+    } else if (event.type === "customer.subscription.trial_will_end") {
+      const subscription = event.data.object;
+      const business = getBusinessByStripeCustomerId(subscription.customer);
+      if (business && business.trialCheckInSentFor !== subscription.id) {
+        try {
+          await sendEmail(
+            business.email,
+            "How are your RepAnchor replies sounding? (2 days left in your trial)",
+            trialCheckInEmailHtml(business)
+          );
+          updateBusiness(business.id, { trialCheckInSentFor: subscription.id });
+        } catch (err) {
+          console.error(`[stripe] Failed to send trial check-in email to ${business.email}:`, err.message);
+        }
       }
     }
-  } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-    const subscription = event.data.object;
-    const business = getBusinessByStripeCustomerId(subscription.customer);
-    if (business) {
-      const status = mapStripeSubscriptionStatus(subscription.status);
-      updateBusiness(business.id, { subscriptionStatus: status });
-      console.log(`[stripe] ${business.businessName} subscription status -> ${status} (Stripe status: ${subscription.status})`);
-    }
+    markStripeEventProcessed(event.id);
+  } catch (err) {
+    console.error("[stripe] Webhook handler failed:", err.message);
+    return res.status(500).json({ received: false });
   }
 
   res.json({ received: true });
@@ -302,12 +385,16 @@ if (!sessionSecret || sessionSecret === "change_this_to_a_long_random_string" ||
   console.warn("[server] SESSION_SECRET is not set to a real value - using a temporary random one. Set it in Render.");
   sessionSecret = (await import("crypto")).randomBytes(32).toString("hex");
 }
+const SESSION_DIR = path.join(DATA_DIR, "sessions");
+fs.mkdirSync(SESSION_DIR, { recursive: true });
+const cookieSecure = process.env.NODE_ENV === "production" || String(process.env.BASE_URL || "").startsWith("https://");
 app.use(
   session({
+    store: new FileSessionStore(SESSION_DIR),
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: "lax", secure: "auto" } // 30 days
+    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: "lax", secure: cookieSecure } // 30 days
   })
 );
 app.use(applySecurityHeaders);
@@ -320,6 +407,9 @@ function destroySessionAndUnauthorized(req, res, message) {
 
 function requireLogin(req, res, next) {
   if (!req.session.businessId) {
+    if (req.path === "/auth/google" || req.path === "/auth/google/callback") {
+      return res.redirect("/login.html");
+    }
     return res.status(401).json({ ok: false, error: "Please log in first." });
   }
   const business = getBusinessById(req.session.businessId);
@@ -426,6 +516,10 @@ function sendContentPage(req, res, name) {
     waitlistMode: isWaitlistMode()
   }));
 }
+
+app.get("/healthz", (req, res) => {
+  res.status(200).json({ ok: true });
+});
 
 app.get("/robots.txt", (req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
@@ -753,6 +847,13 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
     if (!isNonEmptyString(email) || !isNonEmptyString(password) || !isNonEmptyString(businessName)) {
       return res.status(400).json({ ok: false, error: "Email, password, and business name are all required." });
     }
+    const cleanEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 320) {
+      return res.status(400).json({ ok: false, error: "That email address doesn't look right. Please check it and try again." });
+    }
+    if (password.length > 200 || businessName.trim().length > 200) {
+      return res.status(400).json({ ok: false, error: "That's too long. Please shorten it and try again." });
+    }
     if (phone != null && typeof phone !== "string") {
       return res.status(400).json({ ok: false, error: "Phone number must be text." });
     }
@@ -764,7 +865,7 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
       return res.status(400).json({ ok: false, error: "Verification check failed. Please try again." });
     }
     const passwordHash = hashPassword(password);
-    const business = createBusiness({ email: email.trim(), passwordHash, businessName: businessName.trim(), phone, billingPlan: plan });
+    const business = createBusiness({ email: cleanEmail, passwordHash, businessName: businessName.trim(), phone, billingPlan: plan });
     try {
       await establishSession(req, {
         businessId: business.id,
@@ -938,6 +1039,20 @@ app.post("/api/reset-password", resetPasswordLimiter, (req, res) => {
   }
 });
 
+app.get("/api/session", (req, res) => {
+  if (!req.session || !req.session.businessId) {
+    return res.json({ ok: true, loggedIn: false });
+  }
+  const business = getBusinessById(req.session.businessId);
+  if (!business) return res.json({ ok: true, loggedIn: false });
+  res.json({
+    ok: true,
+    loggedIn: true,
+    subscriptionStatus: business.subscriptionStatus,
+    email: business.email
+  });
+});
+
 app.get("/api/me", requireLogin, (req, res) => {
   res.json({
     ok: true,
@@ -947,8 +1062,40 @@ app.get("/api/me", requireLogin, (req, res) => {
     isAdmin: !!req.business.isAdmin && !req.isStaff,
     isStaff: req.isStaff,
     isImpersonating: req.isImpersonating,
-    subscriptionStatus: req.business.subscriptionStatus
+    subscriptionStatus: req.business.subscriptionStatus,
+    googleReconnectRequired: !!req.business.googleReconnectRequired,
+    cancelAtPeriodEnd: !!req.business.cancelAtPeriodEnd,
+    billingPlan: req.business.billingPlan || "monthly"
   });
+});
+
+app.get("/api/checkout-status", requireLogin, async (req, res) => {
+  try {
+    const sessionId = String(req.query.session_id || "");
+    if (sessionId && process.env.STRIPE_SECRET_KEY) {
+      const session = await retrieveCheckoutSession(sessionId);
+      const ownerId = session.client_reference_id || session.metadata?.businessId;
+      if (ownerId && ownerId !== req.business.id) {
+        return res.status(403).json({ ok: false, error: "That checkout session doesn't belong to this account." });
+      }
+      if (checkoutSessionIsPaid(session)) {
+        await activateCheckoutForBusiness(req.business.id, session);
+      }
+    }
+    const fresh = getBusinessById(req.business.id);
+    res.json({
+      ok: true,
+      subscriptionStatus: fresh.subscriptionStatus,
+      active: hasActiveAccess(fresh)
+    });
+  } catch (err) {
+    const fresh = getBusinessById(req.business.id);
+    res.json({
+      ok: true,
+      subscriptionStatus: fresh?.subscriptionStatus || req.business.subscriptionStatus,
+      active: hasActiveAccess(fresh || req.business)
+    });
+  }
 });
 
 // Admin-only overview of every real customer account - lets you see who's
@@ -1151,9 +1298,20 @@ app.post("/api/create-checkout", requireLogin, requireOwner, async (req, res) =>
     if (isWaitlistMode() && !req.business.isAdmin) {
       return res.status(403).json({ ok: false, waitlist: true, error: "We're not starting new trials just yet. We'll email you as soon as your spot is ready." });
     }
+    if (req.business.subscriptionStatus === "active" || req.business.subscriptionStatus === "past_due") {
+      return res.status(400).json({ ok: false, error: "You already have an active subscription." });
+    }
+    const plan = req.body && req.body.plan;
+    if (plan === "annual" || plan === "monthly") {
+      updateBusiness(req.business.id, { billingPlan: plan });
+      req.business.billingPlan = plan;
+    }
     const checkoutUrl = await createCheckoutSession(req.business);
     res.json({ ok: true, checkoutUrl });
   } catch (err) {
+    if (err && err.code === "already_subscribed") {
+      return res.status(400).json({ ok: false, error: err.message });
+    }
     return logAndFail(res, err, "[checkout]", "Couldn't start checkout. Please try again.");
   }
 });
@@ -1736,15 +1894,27 @@ app.post("/api/locations", requireLogin, requireOwner, (req, res) => {
 // Re-reads the list from Google, e.g. after the owner adds a new location.
 app.post("/api/locations/refresh", requireLogin, requireOwner, async (req, res) => {
   try {
-    const business = req.business;
-    if (!business.googleTokens) return res.status(400).json({ ok: false, error: "Connect Google first." });
-    const accessToken = await getValidAccessToken(business.googleTokens, (tokens) =>
-      updateBusiness(business.id, { googleTokens: tokens })
-    );
-    const locations = await listAllLocations(accessToken);
-    updateBusiness(business.id, { locations });
-    res.json({ ok: true, count: locations.length });
+    const result = await withBusinessLock(req.business.id, async () => {
+      const business = getBusinessById(req.business.id);
+      if (!business || !business.googleTokens) {
+        const err = new Error("Connect Google first.");
+        err.status = 400;
+        throw err;
+      }
+      const accessToken = await getValidAccessToken(business.googleTokens, (tokens) =>
+        updateBusiness(business.id, { googleTokens: { ...business.googleTokens, ...tokens, refresh_token: tokens.refresh_token || business.googleTokens.refresh_token } })
+      );
+      const locations = await listAllLocations(accessToken);
+      updateBusiness(business.id, { locations, googleReconnectRequired: false });
+      return locations.length;
+    });
+    res.json({ ok: true, count: result });
   } catch (err) {
+    if (err && err.status === 400) return res.status(400).json({ ok: false, error: err.message });
+    if (isGoogleReconnectError(err)) {
+      await markGoogleReconnectRequired(req.business);
+      return res.status(401).json({ ok: false, error: "Google needs to be reconnected. Open the dashboard and connect Google again." });
+    }
     return logAndFail(res, err, "[locations-refresh]", "Couldn't refresh locations. Please try again.");
   }
 });
@@ -1806,44 +1976,67 @@ app.get("/r/:id", (req, res) => {
 app.get("/auth/google", requireLogin, requireOwner, (req, res) => {
   const state = crypto.randomBytes(24).toString("hex");
   req.session.googleOAuthState = state;
-  res.redirect(getGoogleAuthUrl(state));
+  req.session.save((err) => {
+    if (err) {
+      console.error("[google] Failed to save OAuth state:", err.message);
+      return res.redirect("/?google=error");
+    }
+    res.redirect(getGoogleAuthUrl(state));
+  });
 });
 
 app.get("/auth/google/callback", requireLogin, requireOwner, async (req, res) => {
   try {
+    if (req.query.error) {
+      const denied = String(req.query.error) === "access_denied";
+      return res.redirect(denied ? "/?google=denied" : "/?google=error");
+    }
     const { code, state } = req.query;
     const expectedState = req.session.googleOAuthState;
     delete req.session.googleOAuthState;
     if (!expectedState || typeof state !== "string" || state.length !== expectedState.length || !hashesEqual(state, expectedState)) {
-      return res.status(400).send("Google sign-in could not be verified. Please try connecting again.");
+      return res.redirect("/?google=expired");
     }
-    if (!code) return res.status(400).send("Missing authorization code.");
+    if (!code) return res.redirect("/?google=error");
     const tokens = await exchangeCodeForTokens(code);
-    const locations = await listAllLocations(tokens.access_token);
-    // If they're reconnecting, keep whichever locations they'd already chosen.
-    const prevSel = Array.isArray(req.business.selectedLocationIds) ? req.business.selectedLocationIds : null;
-    const keep = prevSel ? prevSel.filter((id) => locations.some((l) => l.locationId === id)) : null;
-    const selectedLocationIds = keep && keep.length ? keep : null; // null = all locations
-    const primary = locations.find((l) => !selectedLocationIds || selectedLocationIds.includes(l.locationId)) || locations[0];
-    updateBusiness(req.business.id, {
-      googleTokens: tokens,
-      locations,
-      selectedLocationIds,
-      accountId: primary.accountId,
-      locationId: primary.locationId,
-      locationTitle: primary.title
+    await withBusinessLock(req.business.id, async () => {
+      const business = getBusinessById(req.business.id) || req.business;
+      if (!tokens.refresh_token && business.googleTokens && business.googleTokens.refresh_token) {
+        tokens.refresh_token = business.googleTokens.refresh_token;
+      }
+      const locations = await listAllLocations(tokens.access_token);
+      // If they're reconnecting, keep whichever locations they'd already chosen.
+      const prevSel = Array.isArray(business.selectedLocationIds) ? business.selectedLocationIds : null;
+      const keep = prevSel ? prevSel.filter((id) => locations.some((l) => l.locationId === id)) : null;
+      const selectedLocationIds = keep && keep.length ? keep : null; // null = all locations
+      const primary = locations.find((l) => !selectedLocationIds || selectedLocationIds.includes(l.locationId)) || locations[0];
+      updateBusiness(business.id, {
+        googleTokens: tokens,
+        locations,
+        selectedLocationIds,
+        accountId: primary.accountId,
+        locationId: primary.locationId,
+        locationTitle: primary.title,
+        googleConnectedAt: business.googleConnectedAt || new Date().toISOString(),
+        googleAccessPending: false,
+        googleReconnectRequired: false,
+        googleReconnectEmailSentAt: null
+      });
+      console.log(`Connected Google Business Profile for: ${primary.title} (${locations.length} location${locations.length === 1 ? "" : "s"})`);
     });
-    console.log(`Connected Google Business Profile for: ${primary.title} (${locations.length} location${locations.length === 1 ? "" : "s"})`);
     res.redirect("/?connected=1");
   } catch (err) {
     console.error("Google auth callback failed:", err.message);
+    if (/No locations found/i.test(err.message)) {
+      return res.redirect("/?google=nolocations");
+    }
     // Until Google approves our Business Profile API access, every call fails with a zero quota (429) or a
     // permission/not-enabled error. Show a friendly page and note it on the account instead of the raw error.
     if (/\(429\)|RESOURCE_EXHAUSTED|RATE_LIMIT_EXCEEDED|\(403\)|PERMISSION_DENIED|has not been used in project/i.test(err.message)) {
       try { updateBusiness(req.business.id, { googleAccessPending: true, googleAccessPendingAt: new Date().toISOString() }); } catch (e) { console.error("[google-pending] note failed:", e.message); }
       return res.redirect("/google-pending");
     }
-    res.status(500).send("Something went wrong connecting Google. Please try again.");
+    res.redirect("/?google=error");
   }
 });
 
@@ -1892,7 +2085,10 @@ app.get("/api/status", requireLogin, (req, res) => {
     isAdmin: !!req.business.isAdmin && !req.isStaff,
     businessName: req.business.businessName,
     lastSyncedAt: req.business.lastSyncedAt || null,
-    settingsReviewed: !!req.business.settingsReviewedAt
+    settingsReviewed: !!req.business.settingsReviewedAt,
+    googleReconnectRequired: !!req.business.googleReconnectRequired,
+    googleAccessPending: !!req.business.googleAccessPending,
+    cancelAtPeriodEnd: !!req.business.cancelAtPeriodEnd
   });
 });
 
@@ -1920,18 +2116,44 @@ app.post("/api/post-reply", requireLogin, requireActive, async (req, res) => {
     if (!reviewId || !replyText) {
       return res.status(400).json({ ok: false, error: "Missing reviewId or replyText." });
     }
-    const business = req.business;
-    if (!business.googleTokens || !business.accountId || !business.locationId) {
-      return res.status(400).json({ ok: false, error: "Google not connected." });
-    }
-    const accessToken = await getValidAccessToken(business.googleTokens, (tokens) =>
-      updateBusiness(business.id, { googleTokens: tokens })
-    );
-    // Reply on the location the review actually belongs to (matters for multi-location owners).
-    const target = locationForReview(business, business.reviews[reviewId]);
-    await postApprovedReply(accessToken, target.accountId, target.locationId, business.id, reviewId, replyText);
+    await withBusinessLock(req.business.id, async () => {
+      const business = getBusinessById(req.business.id);
+      if (!business.googleTokens || !business.accountId || !business.locationId) {
+        const err = new Error("Google not connected.");
+        err.status = 400;
+        throw err;
+      }
+      const stored = business.reviews[reviewId];
+      if (stored && stored.postedBy === "google" && stored.postedReply) {
+        const err = new Error("This review already has a reply on Google. RepAnchor will not overwrite it.");
+        err.status = 409;
+        throw err;
+      }
+      const accessToken = await getValidAccessToken(business.googleTokens, (tokens) =>
+        updateBusiness(business.id, { googleTokens: { ...business.googleTokens, ...tokens, refresh_token: tokens.refresh_token || business.googleTokens.refresh_token } })
+      );
+      // Reply on the location the review actually belongs to (matters for multi-location owners).
+      const target = locationForReview(business, stored);
+      await postApprovedReply(accessToken, target.accountId, target.locationId, business.id, reviewId, replyText);
+    });
     res.json({ ok: true });
   } catch (err) {
+    if (err && (err.status === 400 || err.status === 409 || err.code === "google_reply_exists")) {
+      if (err.code === "google_reply_exists" && err.liveReview) {
+        upsertReview(req.business.id, {
+          reviewId: req.body.reviewId,
+          status: "posted",
+          postedReply: err.existingReply,
+          postedBy: "google",
+          reviewReply: err.liveReview.reviewReply || null
+        });
+      }
+      return res.status(err.status || 409).json({ ok: false, error: err.message });
+    }
+    if (isGoogleReconnectError(err)) {
+      await markGoogleReconnectRequired(req.business);
+      return res.status(401).json({ ok: false, error: "Google needs to be reconnected. Open the dashboard and connect Google again." });
+    }
     return logAndFail(res, err, "[post-reply]", "Couldn't post that reply. Please try again.");
   }
 });
@@ -2308,7 +2530,27 @@ if (process.env.DASHBOARD_USERNAME && process.env.DASHBOARD_PASSWORD) {
   console.log("No DASHBOARD_USERNAME/DASHBOARD_PASSWORD set - you won't have a free admin account.");
 }
 
-app.listen(PORT, "0.0.0.0", () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`RepAnchor server running at http://localhost:${PORT}`);
   startScheduler();
 });
+
+let shuttingDown = false;
+async function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[server] ${signal} received - shutting down cleanly.`);
+  try {
+    await stopScheduler();
+  } catch (err) {
+    console.error("[server] Failed to stop scheduler:", err.message);
+  }
+  server.close(() => {
+    console.log("[server] HTTP server closed.");
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 10000).unref();
+}
+
+process.on("SIGTERM", () => { gracefulShutdown("SIGTERM"); });
+process.on("SIGINT", () => { gracefulShutdown("SIGINT"); });

@@ -84,8 +84,9 @@ body.rc-help-pad{padding-bottom:96px}\
 #rc-in,#rc-form input,#rc-form textarea{font-size:16px}\
 #rc-chips{padding-left:0}\
 .rc-col{max-width:86%}\
-#rc-btn{right:12px;bottom:12px;width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}\
-#rc-btn .rc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}\
+#rc-btn{right:12px;bottom:12px;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}\
+#rc-btn .rc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}\
+body.rc-help-pad{padding-bottom:112px}}\
 @media(prefers-reduced-motion:reduce){#rc-panel,#rc-btn,.rc-row,.rc-typing i{transition:none;animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -113,7 +114,8 @@ body.rc-help-pad{padding-bottom:96px}\
     $('rc-btn').style.bottom = offset + 'px';
     panel.style.bottom = offset + 'px';
     var helpH = $('rc-btn').offsetHeight || 50;
-    document.body.style.paddingBottom = (offset + helpH + 20) + 'px';
+    var mobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    document.body.style.paddingBottom = (offset + helpH + (mobile ? 36 : 20)) + 'px';
   }
   placeHelpUi();
   window.addEventListener('resize', placeHelpUi);
