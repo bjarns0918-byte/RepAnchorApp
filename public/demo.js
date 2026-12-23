@@ -23,6 +23,43 @@
     { reviewId: 'd8', reviewer: 'Lee H.', starRating: 'FIVE', comment: 'Friendly staff, quick delivery, still hot when it arrived.', createTime: ago(6.8), status: 'posted', postedReply: "Thanks, Lee! We work hard to get every delivery to you hot. Appreciate the kind words!", postedAt: ago(6.7), postedBy: 'auto' }
   ];
 
+  // Extra sample reviews so this month's list, star breakdown, and "27 reviews" hero all match.
+  var extra = [
+    ['Nina S.', 'FIVE', 'The pepperoni was crisp and the crust had a great chew.', 7.4],
+    ['Omar F.', 'FIVE', 'Ordered for the office and everything arrived hot.', 8.1],
+    ['Helen W.', 'FOUR', 'Tasty pies, though the dining room was a little warm.', 8.8],
+    ['Luis G.', 'FIVE', 'Maria remembered our usual order. Felt like regulars.', 9.5],
+    ['Kate B.', 'FIVE', 'Best garlic knots on this side of town.', 10.2],
+    ['Jonah P.', 'THREE', 'Pizza was good, but we waited longer than the quote.', 11.0],
+    ['Rita C.', 'FIVE', 'Quick lunch, friendly counter, and a perfect margherita.', 12.3],
+    ['Evan D.', 'FIVE', 'The crust is the reason we keep coming back.', 13.1],
+    ['Sofia M.', 'FOUR', 'Loved the salad, pizza was a little salty tonight.', 14.0],
+    ['Ben A.', 'FIVE', 'Kids ate every slice. Easy weeknight dinner.', 15.2],
+    ['Tara N.', 'FIVE', 'Delivery driver was kind and the food was still steaming.', 16.4],
+    ['Will H.', 'FIVE', 'Great neighborhood spot. We will be back this weekend.', 17.6],
+    ['Ivy R.', 'FOUR', 'Good pizza, parking took a few extra minutes.', 18.8],
+    ['Noah K.', 'FIVE', 'The staff checked on our table without hovering.', 20.1],
+    ['Amelia J.', 'FIVE', 'Fresh basil, blistered crust, really well done.', 21.5],
+    ['Paul V.', 'FIVE', 'Called ahead and it was ready right on time.', 22.7],
+    ['Gina L.', 'FIVE', 'Warm welcome and a pie that tasted homemade.', 24.0],
+    ['Theo C.', 'FIVE', 'Consistently good. This is our Friday place.', 25.4],
+    ['Maya E.', 'FIVE', 'Thank you for the extra napkins and a smile.', 27.2]
+  ];
+  extra.forEach(function (row, i) {
+    var first = row[0].split(' ')[0];
+    reviews.push({
+      reviewId: 'd' + (9 + i),
+      reviewer: row[0],
+      starRating: row[1],
+      comment: row[2],
+      createTime: ago(row[3]),
+      status: 'posted',
+      postedReply: 'Thanks, ' + first + '! We appreciate you taking the time to write, and we hope to see you again soon.',
+      postedAt: ago(row[3] - 0.05),
+      postedBy: 'auto'
+    });
+  });
+
   var history = [
     { label: 'May', avgRating: 4.2, reviewCount: 18 }, { label: 'Jun', avgRating: 4.3, reviewCount: 21 },
     { label: 'Jul', avgRating: 4.3, reviewCount: 22 }, { label: 'Aug', avgRating: 4.4, reviewCount: 25 },
@@ -39,14 +76,31 @@
       latestMentions: { people: [ { name: 'Maria', sentiment: 'positive', mentions: 4 }, { name: 'Dev', sentiment: 'positive', mentions: 2 } ], dishes: [ { name: 'Margherita', sentiment: 'positive', mentions: 6 }, { name: 'Garlic knots', sentiment: 'positive', mentions: 4 } ] },
       latestDigest: { strengths: 'Guests keep praising the crust and how fast orders come out. Maria is named in four reviews, and the margherita is the most mentioned dish.', improvements: 'Waits on busy Friday nights came up twice, and two guests mentioned parking. A quick text update when a table is running late could turn those 2 and 3 star reviews around.' } },
     '/api/benchmark': { ok: true, configured: true, available: true, enough: true, area: 'River Forest, IL', yourRating: 4.6, comparison: { diff: 0.3, percentile: 78 }, stats: { avgRating: 4.3, medianReviewCount: 96, n: 24 } },
-    '/api/competitors': { ok: true, available: true, max: 5, yourRating: 4.6, competitors: [ { placeId: 'demo-a', name: 'Sample Competitor A', address: 'Sample address', rating: 4.4, count: 312 }, { placeId: 'demo-b', name: 'Sample Competitor B', address: 'Sample address', rating: 4.1, count: 188 }, { placeId: 'demo-c', name: 'Sample Competitor C', address: 'Sample address', rating: 4.7, count: 96 } ] },
+    '/api/competitors': { ok: true, available: true, max: 5, yourRating: 4.6, competitors: [
+      { placeId: 'demo-a', name: 'Corner Oven Pizzeria', address: '412 Lake Street, Oak Park, IL', rating: 4.4, count: 312 },
+      { placeId: 'demo-b', name: 'Marigold Hearth', address: '88 Madison Street, Forest Park, IL', rating: 4.1, count: 188 },
+      { placeId: 'demo-c', name: 'North Avenue Pie Co.', address: '7312 North Avenue, River Forest, IL', rating: 4.7, count: 96 }
+    ] },
     '/api/reviews': null
   };
 
   function json(body, status) {
     return Promise.resolve(new Response(JSON.stringify(body), { status: status || 200, headers: { 'Content-Type': 'application/json' } }));
   }
-  var DEMO_MSG = 'This is a demo with sample data. Start your free trial to use it on your own reviews.';
+
+  var waitlistMode = true;
+  function ctaLabel() { return waitlistMode ? 'Join the waitlist' : 'Start your free trial'; }
+  function gatedToast() {
+    return waitlistMode
+      ? 'That part needs an account. Join the waitlist and we\'ll email you when your spot is ready.'
+      : 'That part needs an account. Start a free trial to try it.';
+  }
+  function demoMsg() {
+    return waitlistMode
+      ? 'This is a demo with sample data. Join the waitlist to use it on your own reviews.'
+      : 'This is a demo with sample data. Start your free trial to use it on your own reviews.';
+  }
+
   var realFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -60,10 +114,10 @@
       } catch (e) {}
       return json({ ok: true });
     }
-    if (path.indexOf('/api/support-') === 0) return realFetch(input, init); // the help chat is real, so visitors can ask questions
+    if (path.indexOf('/api/support-') === 0 || path === '/api/public/config') return realFetch(input, init);
     if (API[path]) return json(API[path]);
     if (path === '/api/sync-now' || path === '/api/digest-now') return json({ ok: true });
-    return json({ ok: false, error: DEMO_MSG });
+    return json({ ok: false, error: demoMsg() });
   };
 
   // Keep demo data out of the browser cache the real dashboard uses.
@@ -71,13 +125,36 @@
   Storage.prototype.getItem = function (k) { return /^repanchor_(cached|last_visited)/.test(k) ? null : origGet.call(this, k); };
   Storage.prototype.setItem = function (k, v) { if (/^repanchor_(cached|last_visited)/.test(k)) return; return origSet.call(this, k, v); };
 
+  document.title = 'RepAnchor — Live demo';
+
   document.addEventListener('DOMContentLoaded', function () {
+    var preview = document.getElementById('previewPanel');
+    if (preview) {
+      preview.hidden = true;
+      preview.style.display = 'none';
+      preview.setAttribute('aria-hidden', 'true');
+    }
+
     var bar = document.createElement('div');
+    bar.id = 'demoBanner';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Demo notice');
-    bar.style.cssText = 'position:sticky; top:0; z-index:1001; background:#E8A33D; color:#14213D; text-align:center; font:600 13px "IBM Plex Sans",-apple-system,sans-serif; padding:9px 14px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:center;';
-    bar.innerHTML = '<span>You\'re viewing a demo with sample data for a made-up restaurant.</span><a href="/signup.html" style="background:#14213D; color:#fff; text-decoration:none; padding:5px 12px; border-radius:6px;">Start your free trial</a>';
+    var compactBanner = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    bar.style.cssText = 'position:sticky; top:0; z-index:1001; background:#E8A33D; color:#14213D; text-align:center; font:600 13px "IBM Plex Sans",-apple-system,sans-serif; padding:' + (compactBanner ? '8px 12px' : '9px 14px') + '; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:center;';
+    var barText = document.createElement('span');
+    barText.textContent = "You're viewing a demo with sample data for a made-up restaurant.";
+    var barCta = document.createElement('a');
+    barCta.href = '/signup.html';
+    barCta.style.cssText = 'background:#14213D; color:#fff; text-decoration:none; padding:10px 14px; border-radius:6px; min-height:44px; display:inline-flex; align-items:center;';
+    barCta.textContent = ctaLabel();
+    bar.appendChild(barText);
+    bar.appendChild(barCta);
     document.body.insertBefore(bar, document.body.firstChild);
+
+    realFetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
+      waitlistMode = !!(cfg && cfg.waitlistMode);
+      barCta.textContent = ctaLabel();
+    }).catch(function () {});
 
     // Anything that would leave the demo goes to sign up instead.
     document.addEventListener('click', function (e) {
@@ -87,7 +164,7 @@
       if (/^\/(settings|get-reviews|report|recap|admin|auth|api)/.test(h) || a.id === 'logoutLink') {
         e.preventDefault();
         e.stopPropagation();
-        if (typeof showToast === 'function') showToast('That part needs an account. Start a free trial to try it.');
+        if (typeof showToast === 'function') showToast(gatedToast());
       }
     }, true);
   });

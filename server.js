@@ -447,7 +447,7 @@ app.post("/api/contact-us", contactFormLimiter, async (req, res) => {
 // --- AI support chat (works for visitors and logged-in customers) ---
 app.get("/api/support-chat/config", (req, res) => {
   const b = req.session && req.session.businessId ? getBusinessById(req.session.businessId) : null;
-  res.json({ ok: true, loggedIn: !!b && !b.isAdmin, hasSubscription: !!b && b.subscriptionStatus === "active" });
+  res.json({ ok: true, loggedIn: !!b && !b.isAdmin, hasSubscription: !!b && b.subscriptionStatus === "active", waitlistMode: isWaitlistMode() });
 });
 
 app.post("/api/support-chat", supportChatLimiter, async (req, res) => {
@@ -493,7 +493,7 @@ app.post("/api/support-chat", supportChatLimiter, async (req, res) => {
         }
       }
     }
-    const { reply, handoff, actions } = await askSupport(messages, account);
+    const { reply, handoff, actions } = await askSupport(messages, account, { waitlistMode: isWaitlistMode() });
     try {
       logSupportExchange({ convId, businessId: b ? b.id : null, businessName: b ? b.businessName : null, userMessage: lastUser, reply, handoff });
     } catch (err) {
