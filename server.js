@@ -69,6 +69,7 @@ import { buildResultsReport } from "./lib/report.js";
 import { BENCHMARK_CACHE_MS, computeBenchmarkStats, compareToArea, fetchAreaPlaces } from "./lib/benchmark.js";
 import {
   applySecurityHeaders,
+  CONTENT_PAGES,
   getSiteUrl,
   llmsTxt,
   PUBLIC_PAGE_NAMES,
@@ -411,6 +412,21 @@ function sendPublicPage(req, res, name) {
   }));
 }
 
+function sendContentPage(req, res, name) {
+  const page = CONTENT_PAGES[name];
+  let html = pageCache.get(name);
+  if (!html) {
+    html = fs.readFileSync(path.join(__dirname, page.file), "utf8");
+    pageCache.set(name, html);
+  }
+  res.set("Cache-Control", "no-cache");
+  res.type("html").send(renderPublicHtml(html, {
+    siteUrl: getSiteUrl(req),
+    pageName: name,
+    waitlistMode: isWaitlistMode()
+  }));
+}
+
 app.get("/robots.txt", (req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
   res.type("text/plain").send(robotsTxt(getSiteUrl(req)));
@@ -456,6 +472,20 @@ app.get("/landing.html", (req, res) => {
 app.get(new RegExp(`^/(${PUBLIC_PAGE_NAMES.join("|")}|forgot-password)\\.html$`), (req, res) => {
   sendPublicPage(req, res, req.path.slice(1, -5));
 });
+
+const CONTENT_CANONICAL_PATHS = new Set(Object.values(CONTENT_PAGES).map((page) => page.path));
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const trimmed = req.path.replace(/\/+$/, "") || "/";
+  const withoutHtml = trimmed.replace(/\.html$/i, "");
+  if (CONTENT_CANONICAL_PATHS.has(withoutHtml) && req.path !== withoutHtml) {
+    return res.redirect(301, withoutHtml);
+  }
+  next();
+});
+for (const [name, page] of Object.entries(CONTENT_PAGES)) {
+  app.get(page.path, (req, res) => sendContentPage(req, res, name));
+}
 
 app.get("/favicon.ico", (req, res) => {
   res.redirect(302, "/favicon.png");
