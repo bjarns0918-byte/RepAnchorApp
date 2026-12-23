@@ -4,22 +4,24 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RepAnchor — AI review replies for local restaurants</title>
+<title>RepAnchor: Google Review Reply Software for Restaurants</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta name="description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
+<link rel="canonical" href="__ORIGIN__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RepAnchor">
-<meta property="og:title" content="RepAnchor — AI review replies for local restaurants">
-<meta property="og:description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta property="og:title" content="RepAnchor: Google Review Reply Software for Restaurants">
+<meta property="og:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta property="og:image" content="__ORIGIN__/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="__ORIGIN__/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RepAnchor — AI review replies for local restaurants">
-<meta name="twitter:description" content="RepAnchor automatically drafts and posts replies to your Google reviews, so you never fall behind on customer feedback again.">
+<meta name="twitter:title" content="RepAnchor: Google Review Reply Software for Restaurants">
+<meta name="twitter:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta name="twitter:image" content="__ORIGIN__/og-image.png">
+<!-- JSON_LD -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,7 +168,13 @@
 
   section.faq { padding: 60px 0 90px; }
   .faq-item { border-bottom: 1px solid var(--line); padding: 18px 0; }
-  .faq-item h4 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
+  .faq-item h3 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
+  section.clarity { padding: 50px 0 10px; }
+  .clarity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .clarity-grid { grid-template-columns: 1fr; } }
+  .clarity-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .clarity-card h3 { font-family: "Fraunces", Georgia, serif; font-size: 16px; margin: 0 0 6px; }
+  .clarity-card p { font-size: 14px; color: var(--muted); margin: 0; }
   .faq-item p { font-size: 14px; color: var(--muted); margin: 0; }
 
   footer { border-top: 1px solid var(--line); padding: 24px 0; }
@@ -262,8 +270,8 @@
 
   <section class="hero">
     <div>
-      <h1>Never fall behind on Google reviews again.</h1>
-      <p class="lead">RepAnchor writes and posts replies to your Google reviews for you, and flags the tough ones for your approval.</p>
+      <h1>Google review reply software for restaurants.</h1>
+      <p class="lead">RepAnchor writes and posts replies to your Google reviews, and flags the tough ones for your approval so independent restaurants never fall behind.</p>
       <div class="hero-ctas">
         <a href="/signup.html" class="btn">Start your free 7-day trial</a>
         <a href="#pricing" class="btn secondary">See pricing</a>
@@ -311,6 +319,29 @@
       <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3v18M6 3c0 3 3 3 3 6s-3 3-3 6M18 3v18M15 3v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V3" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Built for restaurants like yours</span>
       <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z" stroke="#8a5a10" stroke-width="1.6" stroke-linejoin="round"/></svg> Powered by real Google reviews</span>
       <span class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#8a5a10" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/></svg> Set up in about 5 minutes</span>
+    </div>
+  </section>
+
+  <section class="clarity" id="what-is-repanchor">
+    <p class="section-label">What is RepAnchor?</p>
+    <h2 class="section-title">The facts about RepAnchor, in plain language.</h2>
+    <div class="clarity-grid">
+      <div class="clarity-card">
+        <h3>What is RepAnchor?</h3>
+        <p>RepAnchor is Google review reply automation software. It connects to a restaurant's Google Business Profile, drafts replies, posts the straightforward ones, and holds tougher replies for approval.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>Who is it for?</h3>
+        <p>Independent and local restaurants, including single-location and multi-location operators who need Google reviews answered without writing every reply by hand.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>What does it cost?</h3>
+        <p>RepAnchor is $40 per month or $455 per year. After a restaurant can sign up, there is a 7-day free trial, and the subscription can be canceled anytime.</p>
+      </div>
+      <div class="clarity-card">
+        <h3>How do restaurants get started?</h3>
+        <p>Start a 7-day free trial, then connect Google once. Setup takes about 5 minutes.</p>
+      </div>
     </div>
   </section>
 
@@ -461,35 +492,47 @@
     <h2 class="section-title">Questions people actually ask.</h2>
 
     <div class="faq-item">
-      <h4>Do I need to be technical to use this?</h4>
+      <h3>What is RepAnchor?</h3>
+      <p>RepAnchor is Google review reply automation software for independent and local restaurants. It connects to a restaurant's Google Business Profile, automatically posts replies to 4 and 5-star reviews, drafts replies to 1 to 3-star reviews for the owner to approve, and sends a monthly digest.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Who is RepAnchor for?</h3>
+      <p>RepAnchor is for independent and local restaurants, including single-location and multi-location restaurants, that want Google reviews answered without writing every reply by hand.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How much does RepAnchor cost?</h3>
+      <p>RepAnchor costs $40 per month or $455 per year. After a restaurant is able to sign up, there is a 7-day free trial. You can cancel anytime from account settings.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Do I need to be technical to use this?</h3>
       <p>No. You connect your Google Business Profile once, and everything after that runs automatically in the background.</p>
     </div>
     <div class="faq-item">
-      <h4>Will it post something embarrassing without me knowing?</h4>
+      <h3>Will it post something embarrassing without me knowing?</h3>
       <p>Only straightforwardly positive reviews (4-5 stars) get auto-posted. Anything more sensitive (1-3 stars) waits in your dashboard for your approval first - it never posts without your say-so.</p>
     </div>
     <div class="faq-item">
-      <h4>Can I cancel anytime?</h4>
+      <h3>Can I cancel anytime?</h3>
       <p>Yes, directly from your account settings - no phone calls, no emails required. You keep access through the end of your current billing period.</p>
     </div>
     <div class="faq-item">
-      <h4>Does this work with Yelp or Facebook too?</h4>
+      <h3>Does this work with Yelp or Facebook too?</h3>
       <p>Right now, RepAnchor focuses entirely on Google, since it's where most restaurants get reviewed and where the deepest integration is possible.</p>
     </div>
     <div class="faq-item">
-      <h4>What does the 7-day free trial include?</h4>
+      <h3>What does the 7-day free trial include?</h3>
       <p>Everything: automatic replies, drafts for tougher reviews, urgent-review alerts, and your summary email. There's no limited version and no sales call. Cancel before day 7 and you pay nothing.</p>
     </div>
     <div class="faq-item">
-      <h4>What if the AI writes a reply I don't like?</h4>
+      <h3>What if the AI writes a reply I don't like?</h3>
       <p>Your 1 to 3-star replies always wait for you, so you can edit or reject them before anything posts. For happy reviews you can also change the reply tone in Settings, and you can edit or remove a posted reply on Google at any time.</p>
     </div>
     <div class="faq-item">
-      <h4>Can I get a refund?</h4>
+      <h3>Can I get a refund?</h3>
       <p>Yes. If you're not satisfied, click "Request a refund" in your account settings within 24 hours of being charged and your payment is refunded in full automatically. After that you can still cancel anytime and won't be charged again. <a href="/refunds.html" style="color:var(--ink); font-weight:600;">Read the full policy.</a></p>
     </div>
     <div class="faq-item">
-      <h4>What happens after the free trial?</h4>
+      <h3>What happens after the free trial?</h3>
       <p>You're charged automatically at the end of 7 days, based on the plan you chose. You can cancel before then and you won't be charged at all.</p>
     </div>
   </section>
