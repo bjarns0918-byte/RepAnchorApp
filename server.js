@@ -5,28 +5,35 @@ import rateLimit from "express-rate-limit";
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 import { fileURLToPath } from "url";
 
-import { hashPassword, verifyPassword, generateResetToken, hashResetToken, generateConfirmationCode, hashConfirmationCode } from "./lib/auth.js";
+import { hashPassword, verifyPassword, generateResetToken, hashResetToken, generateConfirmationCode, hashConfirmationCode, hashesEqual } from "./lib/auth.js";
 import {
   createBusiness,
   getBusinessByEmail,
   getBusinessById,
   getBusinessByStripeCustomerId,
   getBusinessByResetTokenHash,
+  findTeamMemberByResetTokenHash,
+  setTeamMemberResetToken,
+  clearTeamMemberResetToken,
   updateBusiness,
   ensureAdminAccount,
   getAllReviews,
   upsertReview,
   clearDemoReviews,
   appendRatingSnapshot,
-  clearRatingHistory,
+  clearDemoRatingHistory,
   appendThemeSnapshot,
-  clearThemeHistory,
+  clearDemoThemeHistory,
   setResetToken,
   clearResetToken,
   setCancelCode,
   clearCancelCode,
+  recordCancelCodeFailure,
+  bumpBusinessSessionVersion,
+  bumpTeamMemberSessionVersion,
   deleteBusiness,
   addTeamMember,
   removeTeamMember,
@@ -46,8 +53,9 @@ import {
   listWaitlist,
   removeFromWaitlist
 } from "./lib/store.js";
-import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel } from "./lib/stripeBilling.js";
-import { sendEmail, sendUrgentReviewAlert } from "./lib/emailer.js";
+import { createCheckoutSession, verifyWebhookSignature, createPortalSession, cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately, getRefundableCharge, refundLatestChargeAndCancel, mapStripeSubscriptionStatus, hasActiveAccess } from "./lib/stripeBilling.js";
+import { fetchWithTimeout } from "./lib/http.js";
+import { sendEmail } from "./lib/emailer.js";
 import { generateTotpSecret, verifyTotpCode, buildOtpauthUri } from "./lib/totp.js";
 import { getGoogleAuthUrl, exchangeCodeForTokens, getValidAccessToken } from "./lib/googleAuth.js";
 import { listAllLocations } from "./lib/googleReviews.js";
@@ -60,12 +68,11 @@ import { sanitizeMessages, askSupport, underDailyBudget, mentionsBilling } from 
 import { buildResultsReport } from "./lib/report.js";
 import { BENCHMARK_CACHE_MS, computeBenchmarkStats, compareToArea, fetchAreaPlaces } from "./lib/benchmark.js";
 
-const AUTO_POST_STARS = ["FOUR", "FIVE"];
-const URGENT_ALERT_STARS = ["ONE", "TWO"];
 const STAR_MAP = { 1: "ONE", 2: "TWO", 3: "THREE", 4: "FOUR", 5: "FIVE" };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+app.disable("x-powered-by");
 
 // Smaller downloads (faster first load on slow connections). Optional: skipped quietly if the package isn't installed.
 try {
@@ -78,6 +85,38 @@ try {
 // Render sits behind a proxy, so this is required for rate limiting (and
 // anything else relying on the real client IP) to work correctly.
 app.set("trust proxy", 1);
+
+const SAFE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'"
+].join("; ");
+
+function isBadgeWidgetRequest(req) {
+  return req.path === "/badge-widget.html" || req.path === "/badge-widget";
+}
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  if (isBadgeWidgetRequest(req)) {
+    // The rating badge is meant to be embedded on a customer's own website.
+    res.setHeader("Content-Security-Policy", `${SAFE_CSP}; frame-ancestors *`);
+  } else {
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", `${SAFE_CSP}; frame-ancestors 'none'`);
+  }
+  next();
+});
 
 function rateLimitHandler(req, res) {
   res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit and try again." });
@@ -148,6 +187,22 @@ const waitlistLimiter = rateLimit({
   handler: rateLimitHandler
 });
 
+const resetPasswordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler
+});
+
+const twoFactorConfirmLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler
+});
+
 // Limits how often the "Run preview" demo feature can be used - keeps a
 // hesitant/bad-faith signup from generating unlimited free AI content
 // before connecting Google. Your admin account is exempt, so testing stays
@@ -158,7 +213,7 @@ const previewLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimitHandler,
-  skip: (req) => !!(req.business && req.business.isAdmin)
+  skip: (req) => !!(req.business && req.business.isAdmin && !req.isStaff)
 });
 
 // Settings "sample reply" button: one short AI call each, so keep it modest.
@@ -168,12 +223,12 @@ const replyPreviewLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: rateLimitHandler,
-  skip: (req) => !!(req.business && req.business.isAdmin)
+  skip: (req) => !!(req.business && req.business.isAdmin && !req.isStaff)
 });
 
 const competitorSearchLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, handler: rateLimitHandler,
-  skip: (req) => !!(req.business && req.business.isAdmin)
+  skip: (req) => !!(req.business && req.business.isAdmin && !req.isStaff)
 });
 
 // --- Stripe webhook needs the RAW request body to verify its signature, so ---
@@ -220,8 +275,7 @@ app.post("/webhook/stripe", express.raw({ type: "application/json" }), (req, res
     const subscription = event.data.object;
     const business = getBusinessByStripeCustomerId(subscription.customer);
     if (business) {
-      const isActiveLike = ["active", "trialing"].includes(subscription.status);
-      const status = isActiveLike ? "active" : "canceled";
+      const status = mapStripeSubscriptionStatus(subscription.status);
       updateBusiness(business.id, { subscriptionStatus: status });
       console.log(`[stripe] ${business.businessName} subscription status -> ${status} (Stripe status: ${subscription.status})`);
     }
@@ -230,7 +284,7 @@ app.post("/webhook/stripe", express.raw({ type: "application/json" }), (req, res
   res.json({ received: true });
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 // A guessable fallback secret would let anyone forge a login cookie, so if SESSION_SECRET is missing
 // we generate a random one for this run (everyone gets logged out on restart until it's set in Render).
 let sessionSecret = process.env.SESSION_SECRET;
@@ -248,24 +302,42 @@ app.use(
 );
 
 // --- Auth middleware ---
+function destroySessionAndUnauthorized(req, res, message) {
+  req.session.destroy(() => {});
+  return res.status(401).json({ ok: false, error: message });
+}
+
 function requireLogin(req, res, next) {
   if (!req.session.businessId) {
     return res.status(401).json({ ok: false, error: "Please log in first." });
   }
   const business = getBusinessById(req.session.businessId);
   if (!business) {
-    req.session.destroy(() => {});
-    return res.status(401).json({ ok: false, error: "Account not found. Please log in again." });
+    return destroySessionAndUnauthorized(req, res, "Account not found. Please log in again.");
   }
+
+  const isStaff = req.session.role === "staff";
+  if (isStaff) {
+    const member = (business.teamMembers || []).find((t) => t.id === req.session.teamMemberId);
+    if (!member) {
+      return destroySessionAndUnauthorized(req, res, "Your access to this account was removed. Please log in again.");
+    }
+    if ((req.session.sessionVersion || 0) !== (member.sessionVersion || 0)) {
+      return destroySessionAndUnauthorized(req, res, "Your session expired. Please log in again.");
+    }
+  } else if ((req.session.sessionVersion || 0) !== (business.sessionVersion || 0)) {
+    return destroySessionAndUnauthorized(req, res, "Your session expired. Please log in again.");
+  }
+
   req.business = business;
-  req.isStaff = req.session.role === "staff";
+  req.isStaff = isStaff;
   req.teamMemberId = req.session.teamMemberId || null;
   req.isImpersonating = !!req.session.impersonatingAdminId;
   next();
 }
 
 function requireActive(req, res, next) {
-  if (req.business.isAdmin || req.business.subscriptionStatus === "active") return next();
+  if (hasActiveAccess(req.business)) return next();
   return res.status(402).json({
     ok: false,
     error: "Your subscription isn't active yet.",
@@ -280,6 +352,36 @@ function requireOwner(req, res, next) {
     return res.status(403).json({ ok: false, error: "Only the account owner can do this." });
   }
   next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.business.isAdmin || req.isStaff) {
+    return res.status(403).json({ ok: false, error: "Admin access only." });
+  }
+  next();
+}
+
+function establishSession(req, data) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((err) => {
+      if (err) return reject(err);
+      Object.assign(req.session, data);
+      req.session.save((saveErr) => (saveErr ? reject(saveErr) : resolve()));
+    });
+  });
+}
+
+function clientError(res, status, message) {
+  return res.status(status).json({ ok: false, error: message });
+}
+
+function logAndFail(res, err, logLabel, fallback = "Something went wrong. Please try again.") {
+  console.error(logLabel, err && err.message ? err.message : err);
+  return clientError(res, 500, fallback);
+}
+
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 // --- Page routes: only show the dashboard to someone who's logged in ---
@@ -322,7 +424,7 @@ async function verifyTurnstile(token) {
   if (!process.env.TURNSTILE_SECRET_KEY) return true;
   if (!token) return false;
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    const res = await fetchWithTimeout("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token })
@@ -433,8 +535,8 @@ app.post("/api/contact-us", contactFormLimiter, async (req, res) => {
     }
     const html = `
       <p><strong>New contact form message</strong></p>
-      <p><strong>From:</strong> ${name.replace(/</g, "&lt;")} (${email.replace(/</g, "&lt;")})</p>
-      <p style="white-space:pre-wrap; background:#f5f5f2; padding:12px 14px; border-radius:8px;">${message.replace(/</g, "&lt;")}</p>
+      <p><strong>From:</strong> ${name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")} (${email.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")})</p>
+      <p style="white-space:pre-wrap; background:#f5f5f2; padding:12px 14px; border-radius:8px;">${message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
     `;
     await sendEmail(recipient, `Contact form: ${name}`, html, { footer: false });
     res.json({ ok: true });
@@ -447,7 +549,7 @@ app.post("/api/contact-us", contactFormLimiter, async (req, res) => {
 // --- AI support chat (works for visitors and logged-in customers) ---
 app.get("/api/support-chat/config", (req, res) => {
   const b = req.session && req.session.businessId ? getBusinessById(req.session.businessId) : null;
-  res.json({ ok: true, loggedIn: !!b && !b.isAdmin, hasSubscription: !!b && b.subscriptionStatus === "active" });
+    res.json({ ok: true, loggedIn: !!b && !b.isAdmin, hasSubscription: !!b && hasActiveAccess(b) && !b.isAdmin });
 });
 
 app.post("/api/support-chat", supportChatLimiter, async (req, res) => {
@@ -543,9 +645,12 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
     if (isWaitlistMode()) {
       return res.status(403).json({ ok: false, waitlist: true, error: "We're not taking new accounts just yet. Please join the waitlist and we'll email you when your spot is ready." });
     }
-    const { email, password, phone, businessName, plan, turnstileToken } = req.body;
-    if (!email || !password || !businessName) {
+    const { email, password, phone, businessName, plan, turnstileToken } = req.body || {};
+    if (!isNonEmptyString(email) || !isNonEmptyString(password) || !isNonEmptyString(businessName)) {
       return res.status(400).json({ ok: false, error: "Email, password, and business name are all required." });
+    }
+    if (phone != null && typeof phone !== "string") {
+      return res.status(400).json({ ok: false, error: "Phone number must be text." });
     }
     if (password.length < 8) {
       return res.status(400).json({ ok: false, error: "Password must be at least 8 characters." });
@@ -555,62 +660,104 @@ app.post("/api/signup", signupLimiter, async (req, res) => {
       return res.status(400).json({ ok: false, error: "Verification check failed. Please try again." });
     }
     const passwordHash = hashPassword(password);
-    const business = createBusiness({ email, passwordHash, businessName, phone, billingPlan: plan });
-    req.session.businessId = business.id;
-    req.session.role = "owner";
-    req.session.teamMemberId = null;
-    const checkoutUrl = await createCheckoutSession(business);
-    res.json({ ok: true, checkoutUrl });
-  } catch (err) {
-    res.status(400).json({ ok: false, error: err.message });
-  }
-});
-
-app.post("/api/login", loginLimiter, (req, res) => {
-  const { email, password } = req.body;
-  const business = getBusinessByEmail(email || "");
-  if (business && verifyPassword(password || "", business.passwordHash)) {
-    if (business.twoFactorEnabled) {
-      // Don't fully log in yet - just remember who's pending until they
-      // provide a valid code from their authenticator app.
-      req.session.pending2faBusinessId = business.id;
-      return res.json({ ok: true, requires2fa: true });
+    const business = createBusiness({ email: email.trim(), passwordHash, businessName: businessName.trim(), phone, billingPlan: plan });
+    try {
+      await establishSession(req, {
+        businessId: business.id,
+        role: "owner",
+        teamMemberId: null,
+        sessionVersion: business.sessionVersion || 0
+      });
+    } catch (err) {
+      console.error("[signup] Failed to start session:", err.message);
     }
-    req.session.businessId = business.id;
-    req.session.role = "owner";
-    req.session.teamMemberId = null;
-    return res.json({ ok: true });
+    try {
+      const checkoutUrl = await createCheckoutSession(business);
+      return res.json({ ok: true, checkoutUrl });
+    } catch (err) {
+      console.error("[signup] Stripe checkout failed after account creation:", err.message);
+      return res.status(502).json({
+        ok: false,
+        accountCreated: true,
+        error: "Your account was created, but checkout couldn't start. Please log in and try starting your trial again."
+      });
+    }
+  } catch (err) {
+    const message = err && err.message === "An account with this email already exists."
+      ? err.message
+      : "Couldn't create your account. Please try again.";
+    if (message !== err.message) console.error("[signup] failed:", err.message);
+    res.status(400).json({ ok: false, error: message });
   }
-
-  const teamMatch = findTeamMemberByEmail(email || "");
-  if (teamMatch && verifyPassword(password || "", teamMatch.member.passwordHash)) {
-    req.session.businessId = teamMatch.business.id;
-    req.session.role = "staff";
-    req.session.teamMemberId = teamMatch.member.id;
-    return res.json({ ok: true });
-  }
-
-  return res.status(401).json({ ok: false, error: "Invalid email or password." });
 });
 
-app.post("/api/login-2fa", loginLimiter, (req, res) => {
-  const { code } = req.body;
-  const pendingId = req.session.pending2faBusinessId;
-  if (!pendingId) {
-    return res.status(400).json({ ok: false, error: "No pending login found. Please log in again." });
+app.post("/api/login", loginLimiter, async (req, res) => {
+  try {
+    const email = req.body && req.body.email;
+    const password = req.body && req.body.password;
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(401).json({ ok: false, error: "Invalid email or password." });
+    }
+    const business = getBusinessByEmail(email || "");
+    if (business && verifyPassword(password || "", business.passwordHash)) {
+      if (business.twoFactorEnabled) {
+        // Don't fully log in yet - just remember who's pending until they
+        // provide a valid code from their authenticator app.
+        req.session.pending2faBusinessId = business.id;
+        return res.json({ ok: true, requires2fa: true });
+      }
+      await establishSession(req, {
+        businessId: business.id,
+        role: "owner",
+        teamMemberId: null,
+        sessionVersion: business.sessionVersion || 0
+      });
+      return res.json({ ok: true });
+    }
+
+    const teamMatch = findTeamMemberByEmail(email || "");
+    if (teamMatch && verifyPassword(password || "", teamMatch.member.passwordHash)) {
+      // Staff use their own password. Owner 2FA still gates the owner login;
+      // staff sessions never inherit owner or admin privileges.
+      await establishSession(req, {
+        businessId: teamMatch.business.id,
+        role: "staff",
+        teamMemberId: teamMatch.member.id,
+        sessionVersion: teamMatch.member.sessionVersion || 0
+      });
+      return res.json({ ok: true });
+    }
+
+    return res.status(401).json({ ok: false, error: "Invalid email or password." });
+  } catch (err) {
+    return logAndFail(res, err, "[login]", "Couldn't log in. Please try again.");
   }
-  const business = getBusinessById(pendingId);
-  if (!business || !business.twoFactorSecret) {
-    return res.status(400).json({ ok: false, error: "Something went wrong. Please log in again." });
+});
+
+app.post("/api/login-2fa", loginLimiter, async (req, res) => {
+  try {
+    const code = req.body && req.body.code;
+    const pendingId = req.session.pending2faBusinessId;
+    if (!pendingId) {
+      return res.status(400).json({ ok: false, error: "No pending login found. Please log in again." });
+    }
+    const business = getBusinessById(pendingId);
+    if (!business || !business.twoFactorSecret) {
+      return res.status(400).json({ ok: false, error: "Something went wrong. Please log in again." });
+    }
+    if (typeof code !== "string" || !verifyTotpCode(business.twoFactorSecret, code)) {
+      return res.status(400).json({ ok: false, error: "Incorrect code. Please check your authenticator app and try again." });
+    }
+    await establishSession(req, {
+      businessId: business.id,
+      role: "owner",
+      teamMemberId: null,
+      sessionVersion: business.sessionVersion || 0
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    return logAndFail(res, err, "[login-2fa]", "Couldn't verify that code. Please try again.");
   }
-  if (!verifyTotpCode(business.twoFactorSecret, code)) {
-    return res.status(400).json({ ok: false, error: "Incorrect code. Please check your authenticator app and try again." });
-  }
-  delete req.session.pending2faBusinessId;
-  req.session.businessId = business.id;
-  req.session.role = "owner";
-  req.session.teamMemberId = null;
-  res.json({ ok: true });
 });
 
 app.post("/api/logout", (req, res) => {
@@ -621,32 +768,46 @@ app.post("/api/logout", (req, res) => {
 // stranger can't use this to check which emails are registered.
 app.post("/api/forgot-password", forgotPasswordLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = req.body && req.body.email;
+    if (typeof email !== "string") {
+      return res.json({ ok: true });
+    }
     const business = getBusinessByEmail(email || "");
-    if (business && !business.isAdmin) {
-      const { rawToken, tokenHash } = generateResetToken();
-      const expiry = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hour
-      setResetToken(business.id, tokenHash, expiry);
-      const resetUrl = `${process.env.BASE_URL}/reset-password.html?token=${rawToken}`;
-      const html = `
+    const resetUrlFor = (rawToken) => `${process.env.BASE_URL}/reset-password.html?token=${rawToken}`;
+    const resetHtml = (resetUrl) => `
         <p>Someone requested a password reset for your RepAnchor account.</p>
         <p><a href="${resetUrl}">Click here to set a new password</a>. This link expires in 1 hour.</p>
         <p>If you didn't request this, you can safely ignore this email.</p>
       `;
-      await sendEmail(business.email, "Reset your RepAnchor password", html).catch((err) => {
+    if (business && !business.isAdmin) {
+      const { rawToken, tokenHash } = generateResetToken();
+      const expiry = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hour
+      setResetToken(business.id, tokenHash, expiry);
+      await sendEmail(business.email, "Reset your RepAnchor password", resetHtml(resetUrlFor(rawToken))).catch((err) => {
         console.error("[forgot-password] Failed to send reset email:", err.message);
       });
+    } else {
+      const teamMatch = findTeamMemberByEmail(email || "");
+      if (teamMatch) {
+        const { rawToken, tokenHash } = generateResetToken();
+        const expiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+        setTeamMemberResetToken(teamMatch.business.id, teamMatch.member.id, tokenHash, expiry);
+        await sendEmail(teamMatch.member.email, "Reset your RepAnchor password", resetHtml(resetUrlFor(rawToken))).catch((err) => {
+          console.error("[forgot-password] Failed to send staff reset email:", err.message);
+        });
+      }
     }
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[forgot-password]");
   }
 });
 
-app.post("/api/reset-password", (req, res) => {
+app.post("/api/reset-password", resetPasswordLimiter, (req, res) => {
   try {
-    const { token, newPassword } = req.body;
-    if (!token || !newPassword) {
+    const token = req.body && req.body.token;
+    const newPassword = req.body && req.body.newPassword;
+    if (typeof token !== "string" || typeof newPassword !== "string" || !token || !newPassword) {
       return res.status(400).json({ ok: false, error: "Missing token or new password." });
     }
     if (newPassword.length < 8) {
@@ -654,14 +815,22 @@ app.post("/api/reset-password", (req, res) => {
     }
     const tokenHash = hashResetToken(token);
     const business = getBusinessByResetTokenHash(tokenHash);
-    if (!business || !business.resetTokenExpiry || new Date(business.resetTokenExpiry) < new Date()) {
-      return res.status(400).json({ ok: false, error: "This reset link is invalid or has expired. Please request a new one." });
+    if (business && business.resetTokenExpiry && new Date(business.resetTokenExpiry) >= new Date()) {
+      updateBusiness(business.id, { passwordHash: hashPassword(newPassword) });
+      clearResetToken(business.id);
+      bumpBusinessSessionVersion(business.id);
+      return res.json({ ok: true });
     }
-    updateBusiness(business.id, { passwordHash: hashPassword(newPassword) });
-    clearResetToken(business.id);
-    res.json({ ok: true });
+    const teamMatch = findTeamMemberByResetTokenHash(tokenHash);
+    if (teamMatch && teamMatch.member.resetTokenExpiry && new Date(teamMatch.member.resetTokenExpiry) >= new Date()) {
+      updateTeamMemberPassword(teamMatch.business.id, teamMatch.member.id, hashPassword(newPassword));
+      clearTeamMemberResetToken(teamMatch.business.id, teamMatch.member.id);
+      bumpTeamMemberSessionVersion(teamMatch.business.id, teamMatch.member.id);
+      return res.json({ ok: true });
+    }
+    return res.status(400).json({ ok: false, error: "This reset link is invalid or has expired. Please request a new one." });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[reset-password]");
   }
 });
 
@@ -671,7 +840,7 @@ app.get("/api/me", requireLogin, (req, res) => {
     id: req.business.id,
     email: req.business.email,
     businessName: req.business.businessName,
-    isAdmin: req.business.isAdmin,
+    isAdmin: !!req.business.isAdmin && !req.isStaff,
     isStaff: req.isStaff,
     isImpersonating: req.isImpersonating,
     subscriptionStatus: req.business.subscriptionStatus
@@ -680,10 +849,7 @@ app.get("/api/me", requireLogin, (req, res) => {
 
 // Admin-only overview of every real customer account - lets you see who's
 // active, trialing, or canceled at a glance without digging through Stripe.
-app.get("/api/admin/businesses", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/businesses", requireLogin, requireAdmin, (req, res) => {
   const businesses = getAllBusinesses()
     .filter((b) => !b.isAdmin)
     .map((b) => ({
@@ -701,47 +867,29 @@ app.get("/api/admin/businesses", requireLogin, (req, res) => {
   res.json({ ok: true, businesses });
 });
 
-app.get("/api/admin/ai-usage", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/ai-usage", requireLogin, requireAdmin, (req, res) => {
   res.json({ ok: true, usage: getAiUsage() });
 });
 
-app.get("/api/admin/support-chats", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/support-chats", requireLogin, requireAdmin, (req, res) => {
   res.json({ ok: true, chats: listSupportChats(150) });
 });
 
-app.post("/api/admin/support-chats/clear", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.post("/api/admin/support-chats/clear", requireLogin, requireAdmin, (req, res) => {
   clearSupportChats();
   res.json({ ok: true });
 });
 
-app.get("/api/admin/backups", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/backups", requireLogin, requireAdmin, (req, res) => {
   res.json({ ok: true, backups: listBackups() });
 });
 
 // Waitlist: see who's signed up, and flip waitlist mode on/off.
-app.get("/api/admin/waitlist", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/waitlist", requireLogin, requireAdmin, (req, res) => {
   res.json({ ok: true, waitlistMode: isWaitlistMode(), waitlist: listWaitlist() });
 });
 
-app.post("/api/admin/waitlist/mode", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.post("/api/admin/waitlist/mode", requireLogin, requireAdmin, (req, res) => {
   const enabled = req.body && req.body.enabled;
   if (typeof enabled !== "boolean") {
     return res.status(400).json({ ok: false, error: "Send enabled as true or false." });
@@ -751,18 +899,12 @@ app.post("/api/admin/waitlist/mode", requireLogin, (req, res) => {
   res.json({ ok: true, waitlistMode: enabled });
 });
 
-app.post("/api/admin/waitlist/:id/delete", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.post("/api/admin/waitlist/:id/delete", requireLogin, requireAdmin, (req, res) => {
   removeFromWaitlist(req.params.id);
   res.json({ ok: true });
 });
 
-app.get("/api/admin/waitlist.csv", requireLogin, (req, res) => {
-  if (!req.business.isAdmin) {
-    return res.status(403).json({ ok: false, error: "Admin access only." });
-  }
+app.get("/api/admin/waitlist.csv", requireLogin, requireAdmin, (req, res) => {
   // Prefix cells that start with = + - @ so a spreadsheet can't treat a signup's text as a formula.
   const cell = (v) => {
     let t = String(v == null ? "" : v);
@@ -780,7 +922,7 @@ app.get("/api/admin/waitlist.csv", requireLogin, (req, res) => {
 
 // A small reusable guard for every /api/admin/business/:id route below.
 function requireAdminAndFindBusiness(req, res) {
-  if (!req.business.isAdmin) {
+  if (!req.business.isAdmin || req.isStaff) {
     res.status(403).json({ ok: false, error: "Admin access only." });
     return null;
   }
@@ -833,6 +975,7 @@ app.post("/api/admin/business/:id/impersonate", requireLogin, (req, res) => {
   req.session.businessId = target.id;
   req.session.role = "owner";
   req.session.teamMemberId = null;
+  req.session.sessionVersion = target.sessionVersion || 0;
   res.json({ ok: true });
 });
 
@@ -841,9 +984,11 @@ app.post("/api/admin/stop-impersonate", requireLogin, (req, res) => {
   if (!adminId) {
     return res.status(400).json({ ok: false, error: "You're not currently viewing as another account." });
   }
+  const admin = getBusinessById(adminId);
   req.session.businessId = adminId;
   req.session.role = "owner";
   req.session.teamMemberId = null;
+  req.session.sessionVersion = admin ? (admin.sessionVersion || 0) : 0;
   delete req.session.impersonatingAdminId;
   res.json({ ok: true });
 });
@@ -858,7 +1003,7 @@ app.post("/api/admin/business/:id/sync", requireLogin, async (req, res) => {
     await syncOneBusiness(target);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[admin-sync]", "Couldn't sync that business right now.");
   }
 });
 
@@ -869,7 +1014,7 @@ app.post("/api/admin/business/:id/digest", requireLogin, async (req, res) => {
     await runDigestForBusiness(target);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[admin-digest]", "Couldn't send that digest right now.");
   }
 });
 
@@ -892,7 +1037,7 @@ app.post("/api/admin/business/:id/delete", requireLogin, async (req, res) => {
     deleteBusiness(target.id);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[admin-delete]", "Couldn't delete that account right now.");
   }
 });
 
@@ -905,7 +1050,7 @@ app.post("/api/create-checkout", requireLogin, requireOwner, async (req, res) =>
     const checkoutUrl = await createCheckoutSession(req.business);
     res.json({ ok: true, checkoutUrl });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[checkout]", "Couldn't start checkout. Please try again.");
   }
 });
 
@@ -919,7 +1064,7 @@ app.post("/api/create-portal-session", requireLogin, requireOwner, async (req, r
     const portalUrl = await createPortalSession(req.business);
     res.json({ ok: true, portalUrl });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[portal]", "Couldn't open billing. Please try again.");
   }
 });
 
@@ -947,21 +1092,25 @@ app.post("/api/request-cancel", requireLogin, requireOwner, cancelCodeLimiter, a
     await sendEmail(business.email, "Confirm your RepAnchor cancellation", html);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[request-cancel]", "Couldn't send a cancellation code. Please try again.");
   }
 });
 
-app.post("/api/confirm-cancel", requireLogin, requireOwner, async (req, res) => {
+app.post("/api/confirm-cancel", requireLogin, requireOwner, cancelCodeLimiter, async (req, res) => {
   try {
-    const business = req.business;
-    const { code } = req.body;
-    if (!code) {
+    const business = getBusinessById(req.business.id);
+    const code = req.body && req.body.code;
+    if (typeof code !== "string" || !code.trim()) {
       return res.status(400).json({ ok: false, error: "Please enter the code from your email." });
     }
     if (!business.cancelCodeHash || !business.cancelCodeExpiry || new Date(business.cancelCodeExpiry) < new Date()) {
       return res.status(400).json({ ok: false, error: "This code has expired. Please request a new one." });
     }
-    if (hashConfirmationCode(code) !== business.cancelCodeHash) {
+    if (!hashesEqual(hashConfirmationCode(code.trim()), business.cancelCodeHash)) {
+      const attempts = recordCancelCodeFailure(business.id);
+      if (attempts === 0) {
+        return res.status(400).json({ ok: false, error: "Too many incorrect codes. Please request a new one." });
+      }
       return res.status(400).json({ ok: false, error: "That code doesn't match. Please check your email and try again." });
     }
     const subscription = await cancelSubscriptionAtPeriodEnd(business);
@@ -971,7 +1120,7 @@ app.post("/api/confirm-cancel", requireLogin, requireOwner, async (req, res) => 
       : null;
     res.json({ ok: true, periodEnd });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[confirm-cancel]", "Couldn't confirm cancellation. Please try again.");
   }
 });
 
@@ -1039,7 +1188,9 @@ app.post("/api/request-refund", requireLogin, requireOwner, refundLimiter, async
     }
     res.json({ ok: true, amount });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    const known = err && /refund window/i.test(err.message || "");
+    if (!known) console.error("[refund] failed:", err.message);
+    return clientError(res, known ? 400 : 500, known ? err.message : "Couldn't process that refund. Please try again.");
   }
 });
 
@@ -1058,7 +1209,7 @@ app.get("/api/report", requireLogin, (req, res) => {
       generatedAt: new Date().toISOString()
     });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[report]");
   }
 });
 
@@ -1108,7 +1259,7 @@ app.get("/api/benchmark", requireLogin, async (req, res) => {
       fetchedAt: cached.fetchedAt
     });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[benchmark]");
   }
 });
 
@@ -1134,8 +1285,8 @@ app.get("/api/settings", requireLogin, (req, res) => {
 
 app.post("/api/settings", requireLogin, requireOwner, (req, res) => {
   try {
-    const { businessName, replyTone, phone, notifyUrgentReviews, digestFrequency } = req.body;
-    if (!businessName || !businessName.trim()) {
+    const { businessName, replyTone, phone, notifyUrgentReviews, digestFrequency } = req.body || {};
+    if (typeof businessName !== "string" || !businessName.trim()) {
       return res.status(400).json({ ok: false, error: "Business name can't be empty." });
     }
     const link = String(req.body.reviewLinkOverride || "").trim();
@@ -1155,7 +1306,7 @@ app.post("/api/settings", requireLogin, requireOwner, (req, res) => {
     });
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[settings]");
   }
 });
 
@@ -1191,7 +1342,7 @@ app.get("/api/competitors", requireLogin, async (req, res) => {
     }));
     res.json({ ok: true, available: true, max: MAX_COMPETITORS, competitors, yourRating: latest ? latest.avgRating : null });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[competitors]");
   }
 });
 
@@ -1209,21 +1360,37 @@ app.post("/api/competitors/search", requireLogin, requireOwner, requireActive, c
   }
 });
 
-app.post("/api/competitors/add", requireLogin, requireOwner, requireActive, (req, res) => {
-  const placeId = String(req.body.placeId || "");
+app.post("/api/competitors/add", requireLogin, requireOwner, requireActive, async (req, res) => {
+  const placeId = String((req.body && req.body.placeId) || "");
   if (!isValidPlaceId(placeId)) return res.status(400).json({ ok: false, error: "That restaurant couldn't be added." });
-  const ids = Array.isArray(req.business.competitorPlaceIds) ? req.business.competitorPlaceIds : [];
-  if (ids.includes(placeId)) return res.json({ ok: true });
-  if (ids.length >= MAX_COMPETITORS) return res.status(400).json({ ok: false, error: `You can track up to ${MAX_COMPETITORS} restaurants. Remove one first.` });
-  updateBusiness(req.business.id, { competitorPlaceIds: [...ids, placeId] });
-  res.json({ ok: true });
+  try {
+    const result = await withBusinessLock(req.business.id, () => {
+      const fresh = getBusinessById(req.business.id);
+      const ids = Array.isArray(fresh.competitorPlaceIds) ? fresh.competitorPlaceIds : [];
+      if (ids.includes(placeId)) return { ok: true };
+      if (ids.length >= MAX_COMPETITORS) return { ok: false, error: `You can track up to ${MAX_COMPETITORS} restaurants. Remove one first.` };
+      updateBusiness(fresh.id, { competitorPlaceIds: [...ids, placeId] });
+      return { ok: true };
+    });
+    if (!result.ok) return res.status(400).json(result);
+    res.json({ ok: true });
+  } catch (err) {
+    return logAndFail(res, err, "[competitors-add]");
+  }
 });
 
-app.post("/api/competitors/remove", requireLogin, requireOwner, (req, res) => {
-  const placeId = String(req.body.placeId || "");
-  const ids = Array.isArray(req.business.competitorPlaceIds) ? req.business.competitorPlaceIds : [];
-  updateBusiness(req.business.id, { competitorPlaceIds: ids.filter((x) => x !== placeId) });
-  res.json({ ok: true });
+app.post("/api/competitors/remove", requireLogin, requireOwner, async (req, res) => {
+  const placeId = String((req.body && req.body.placeId) || "");
+  try {
+    await withBusinessLock(req.business.id, () => {
+      const fresh = getBusinessById(req.business.id);
+      const ids = Array.isArray(fresh.competitorPlaceIds) ? fresh.competitorPlaceIds : [];
+      updateBusiness(fresh.id, { competitorPlaceIds: ids.filter((x) => x !== placeId) });
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    return logAndFail(res, err, "[competitors-remove]");
+  }
 });
 
 // --- Team members: additional logins that can approve replies but can't ---
@@ -1239,17 +1406,23 @@ app.get("/api/team", requireLogin, requireOwner, (req, res) => {
 
 app.post("/api/team/invite", requireLogin, requireOwner, signupLimiter, (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
+    if (req.business.isAdmin) {
+      return res.status(400).json({ ok: false, error: "The admin account can't invite team members." });
+    }
+    const email = req.body && req.body.email;
+    const password = req.body && req.body.password;
+    if (!isNonEmptyString(email) || typeof password !== "string" || !password) {
       return res.status(400).json({ ok: false, error: "Email and password are both required." });
     }
     if (password.length < 8) {
       return res.status(400).json({ ok: false, error: "Password must be at least 8 characters." });
     }
-    const member = addTeamMember(req.business.id, { email, passwordHash: hashPassword(password) });
+    const member = addTeamMember(req.business.id, { email: email.trim(), passwordHash: hashPassword(password) });
     res.json({ ok: true, member: { id: member.id, email: member.email, invitedAt: member.invitedAt } });
   } catch (err) {
-    res.status(400).json({ ok: false, error: err.message });
+    const known = err && err.message === "An account with this email already exists.";
+    if (!known) console.error("[team-invite]", err.message);
+    res.status(400).json({ ok: false, error: known ? err.message : "Couldn't invite that team member." });
   }
 });
 
@@ -1262,7 +1435,7 @@ app.post("/api/team/remove", requireLogin, requireOwner, (req, res) => {
     removeTeamMember(req.business.id, teamMemberId);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[team-remove]");
   }
 });
 
@@ -1271,8 +1444,9 @@ app.post("/api/change-password", requireLogin, loginLimiter, (req, res) => {
     if (req.business.isAdmin) {
       return res.status(400).json({ ok: false, error: "The admin account's password is set via environment variables, not changeable here." });
     }
-    const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword) {
+    const currentPassword = req.body && req.body.currentPassword;
+    const newPassword = req.body && req.body.newPassword;
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" || !currentPassword || !newPassword) {
       return res.status(400).json({ ok: false, error: "Please fill in both fields." });
     }
     if (newPassword.length < 8) {
@@ -1285,15 +1459,17 @@ app.post("/api/change-password", requireLogin, loginLimiter, (req, res) => {
         return res.status(400).json({ ok: false, error: "Current password is incorrect." });
       }
       updateTeamMemberPassword(req.business.id, req.teamMemberId, hashPassword(newPassword));
+      req.session.sessionVersion = bumpTeamMemberSessionVersion(req.business.id, req.teamMemberId);
     } else {
       if (!verifyPassword(currentPassword, req.business.passwordHash)) {
         return res.status(400).json({ ok: false, error: "Current password is incorrect." });
       }
       updateBusiness(req.business.id, { passwordHash: hashPassword(newPassword) });
+      req.session.sessionVersion = bumpBusinessSessionVersion(req.business.id);
     }
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[change-password]");
   }
 });
 
@@ -1303,23 +1479,29 @@ app.get("/api/2fa/status", requireLogin, (req, res) => {
   res.json({ ok: true, enabled: !!req.business.twoFactorEnabled });
 });
 
-app.post("/api/2fa/setup", requireLogin, requireOwner, (req, res) => {
+app.post("/api/2fa/setup", requireLogin, requireOwner, async (req, res) => {
   if (req.business.isAdmin) {
     return res.status(400).json({ ok: false, error: "The admin account can't set up 2FA here." });
   }
-  const secret = generateTotpSecret();
-  updateBusiness(req.business.id, { twoFactorPendingSecret: secret });
-  const otpauthUri = buildOtpauthUri(secret, req.business.email);
-  res.json({ ok: true, secret, otpauthUri });
+  try {
+    const secret = generateTotpSecret();
+    updateBusiness(req.business.id, { twoFactorPendingSecret: secret });
+    const otpauthUri = buildOtpauthUri(secret, req.business.email);
+    const QRCode = (await import("qrcode")).default;
+    const qrDataUrl = await QRCode.toDataURL(otpauthUri, { width: 180, margin: 1, errorCorrectionLevel: "M" });
+    res.json({ ok: true, secret, qrDataUrl });
+  } catch (err) {
+    return logAndFail(res, err, "[2fa-setup]", "Couldn't start two-factor setup. Please try again.");
+  }
 });
 
-app.post("/api/2fa/confirm", requireLogin, requireOwner, (req, res) => {
-  const { code } = req.body;
+app.post("/api/2fa/confirm", requireLogin, requireOwner, twoFactorConfirmLimiter, (req, res) => {
+  const code = req.body && req.body.code;
   const pendingSecret = req.business.twoFactorPendingSecret;
   if (!pendingSecret) {
     return res.status(400).json({ ok: false, error: "No 2FA setup in progress. Please start over." });
   }
-  if (!verifyTotpCode(pendingSecret, code)) {
+  if (typeof code !== "string" || !verifyTotpCode(pendingSecret, code)) {
     return res.status(400).json({ ok: false, error: "That code doesn't match. Check your authenticator app and try again." });
   }
   updateBusiness(req.business.id, {
@@ -1357,7 +1539,7 @@ app.post("/api/delete-account", requireLogin, requireOwner, async (req, res) => 
     req.session.destroy(() => {});
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[delete-account]", "Couldn't delete the account. Please try again.");
   }
 });
 
@@ -1395,7 +1577,7 @@ app.get("/api/export-data", requireLogin, requireOwner, (req, res) => {
     res.setHeader("Content-Disposition", 'attachment; filename="repanchor-data.json"');
     res.send(JSON.stringify(exportData, null, 2));
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[export-data]");
   }
 });
 
@@ -1455,7 +1637,7 @@ app.post("/api/locations/refresh", requireLogin, requireOwner, async (req, res) 
     updateBusiness(business.id, { locations });
     res.json({ ok: true, count: locations.length });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[locations-refresh]", "Couldn't refresh locations. Please try again.");
   }
 });
 
@@ -1490,6 +1672,9 @@ app.get("/api/review-link", requireLogin, async (req, res) => {
 
 // Public: this is what the QR code points at. Counts the scan, then sends the customer to Google.
 app.get("/r/:id", (req, res) => {
+  if (String(req.params.id) === "demo") {
+    return res.redirect(302, "/demo");
+  }
   const business = getBusinessById(String(req.params.id));
   const url = business ? getReviewUrl(business) : null;
   if (!url) {
@@ -1505,12 +1690,19 @@ app.get("/r/:id", (req, res) => {
 
 // --- Google connection, scoped to whoever is logged in ---
 app.get("/auth/google", requireLogin, requireOwner, (req, res) => {
-  res.redirect(getGoogleAuthUrl());
+  const state = crypto.randomBytes(24).toString("hex");
+  req.session.googleOAuthState = state;
+  res.redirect(getGoogleAuthUrl(state));
 });
 
 app.get("/auth/google/callback", requireLogin, requireOwner, async (req, res) => {
   try {
-    const { code } = req.query;
+    const { code, state } = req.query;
+    const expectedState = req.session.googleOAuthState;
+    delete req.session.googleOAuthState;
+    if (!expectedState || typeof state !== "string" || state.length !== expectedState.length || !hashesEqual(state, expectedState)) {
+      return res.status(400).send("Google sign-in could not be verified. Please try connecting again.");
+    }
     if (!code) return res.status(400).send("Missing authorization code.");
     const tokens = await exchangeCodeForTokens(code);
     const locations = await listAllLocations(tokens.access_token);
@@ -1537,7 +1729,7 @@ app.get("/auth/google/callback", requireLogin, requireOwner, async (req, res) =>
       try { updateBusiness(req.business.id, { googleAccessPending: true, googleAccessPendingAt: new Date().toISOString() }); } catch (e) { console.error("[google-pending] note failed:", e.message); }
       return res.redirect("/google-pending");
     }
-    res.status(500).send(`Something went wrong connecting Google: ${err.message}`);
+    res.status(500).send("Something went wrong connecting Google. Please try again.");
   }
 });
 
@@ -1551,7 +1743,8 @@ app.get("/api/reviews-csv", requireLogin, (req, res) => {
   const starValue = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
   const escapeCsv = (val) => {
-    const str = String(val === undefined || val === null ? "" : val);
+    let str = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
     if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -1582,7 +1775,7 @@ app.get("/api/status", requireLogin, (req, res) => {
     locationId: req.business.locationId || null,
     locationCount: getSyncLocations(req.business).length,
     subscriptionStatus: req.business.subscriptionStatus,
-    isAdmin: req.business.isAdmin,
+    isAdmin: !!req.business.isAdmin && !req.isStaff,
     businessName: req.business.businessName,
     lastSyncedAt: req.business.lastSyncedAt || null,
     settingsReviewed: !!req.business.settingsReviewedAt
@@ -1594,7 +1787,7 @@ app.post("/api/sync-now", requireLogin, requireActive, async (req, res) => {
     await syncOneBusiness(req.business);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[sync-now]", "Couldn't check for new reviews right now.");
   }
 });
 
@@ -1603,7 +1796,7 @@ app.post("/api/digest-now", requireLogin, requireActive, async (req, res) => {
     await runDigestForBusiness(req.business);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[digest-now]", "Couldn't send the digest right now.");
   }
 });
 
@@ -1625,7 +1818,7 @@ app.post("/api/post-reply", requireLogin, requireActive, async (req, res) => {
     await postApprovedReply(accessToken, target.accountId, target.locationId, business.id, reviewId, replyText);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[post-reply]", "Couldn't post that reply. Please try again.");
   }
 });
 
@@ -1633,11 +1826,20 @@ app.post("/api/post-reply", requireLogin, requireActive, async (req, res) => {
 // --- own business name and runs them through the real reply/digest logic. ---
 app.post("/api/run-simulation", requireLogin, previewLimiter, requireActive, async (req, res) => {
   try {
-    const business = req.business;
+    const result = await withBusinessLock(req.business.id, () => runSimulationUnlocked(req.business));
+    res.json(result);
+  } catch (err) {
+    return logAndFail(res, err, "[run-simulation]", "Couldn't run the preview right now. Please try again.");
+  }
+});
+
+async function runSimulationUnlocked(business) {
     const bizName = business.businessName;
     const tone = business.replyTone;
 
     clearDemoReviews(business.id);
+    clearDemoRatingHistory(business.id);
+    clearDemoThemeHistory(business.id);
     // Admin preview runs use a random star mix so the rating trend chart actually moves;
     // customers keep the fixed, realistic mix.
     const sampleReviews = await generateSampleReviews(bizName, business.isAdmin ? randomStarPlan(8) : null);
@@ -1713,13 +1915,7 @@ app.post("/api/run-simulation", requireLogin, previewLimiter, requireActive, asy
           isDemo: true
         });
         drafted++;
-        if ((URGENT_ALERT_STARS.includes(result.starRating) || result.heldReason === "sensitive") && business.notifyUrgentReviews !== false) {
-          sendUrgentReviewAlert(business, {
-            reviewer: result.sample.reviewer,
-            comment: result.sample.comment,
-            starRating: result.starRating
-          }).catch((err) => console.error("[run-simulation] urgent alert failed:", err.message));
-        }
+        // Preview reviews are sample data - never send a real urgent-review email for them.
       }
     }
 
@@ -1728,24 +1924,28 @@ app.post("/api/run-simulation", requireLogin, previewLimiter, requireActive, asy
     const avgRating = Math.round((starSum / sampleReviews.length) * 10) / 10;
 
     const existingHistory = getBusinessById(business.id).ratingHistory || [];
-    const nextLabel = `Month ${existingHistory.length + 1}`;
+    const previewCount = existingHistory.filter((h) => h.isDemo).length;
+    const nextLabel = `Preview ${previewCount + 1}`;
     appendRatingSnapshot(business.id, {
       label: nextLabel,
       avgRating,
       reviewCount: sampleReviews.length,
-      date: new Date().toISOString()
+      date: new Date().toISOString(),
+      isDemo: true
     });
     appendThemeSnapshot(business.id, {
       label: nextLabel,
       themes,
-      date: new Date().toISOString()
+      date: new Date().toISOString(),
+      isDemo: true
     });
     updateBusiness(business.id, {
       latestDigest: digest,
-      latestMentions: mentions ? { ...mentions, label: nextLabel, date: new Date().toISOString() } : null
+      latestDigestIsDemo: true,
+      latestMentions: mentions ? { ...mentions, label: nextLabel, date: new Date().toISOString(), isDemo: true } : null
     });
 
-    res.json({
+    return {
       ok: true,
       businessName: bizName,
       avgRating,
@@ -1753,17 +1953,20 @@ app.post("/api/run-simulation", requireLogin, previewLimiter, requireActive, asy
       digest,
       autoPosted,
       drafted
-    });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
+    };
+}
 
 app.post("/api/demo-post-reply", requireLogin, requireActive, (req, res) => {
   try {
-    const { reviewId, replyText } = req.body;
-    if (!reviewId || !replyText) {
+    const reviewId = req.body && req.body.reviewId;
+    const replyText = req.body && req.body.replyText;
+    if (typeof reviewId !== "string" || typeof replyText !== "string" || !reviewId || !replyText) {
       return res.status(400).json({ ok: false, error: "Missing reviewId or replyText." });
+    }
+    const fresh = getBusinessById(req.business.id);
+    const existing = fresh && fresh.reviews ? fresh.reviews[reviewId] : null;
+    if (!existing || existing.isDemo !== true) {
+      return res.status(400).json({ ok: false, error: "That preview review couldn't be updated." });
     }
     upsertReview(req.business.id, {
       reviewId,
@@ -1775,7 +1978,7 @@ app.post("/api/demo-post-reply", requireLogin, requireActive, (req, res) => {
     });
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[demo-post-reply]");
   }
 });
 
@@ -1933,12 +2136,11 @@ app.get("/api/digest-pdf", requireLogin, (req, res) => {
 app.post("/api/demo-clear", requireLogin, requireActive, (req, res) => {
   try {
     clearDemoReviews(req.business.id);
-    clearRatingHistory(req.business.id);
-    clearThemeHistory(req.business.id);
-    updateBusiness(req.business.id, { latestDigest: null });
+    clearDemoRatingHistory(req.business.id);
+    clearDemoThemeHistory(req.business.id);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    return logAndFail(res, err, "[demo-clear]");
   }
 });
 
@@ -1953,6 +2155,25 @@ app.use((req, res) => {
 // takes four arguments - that's required, not stylistic.
 app.use((err, req, res, next) => {
   console.error("[unhandled error]", err);
+  const status = err.status || err.statusCode;
+  if (err.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    if (req.path.startsWith("/api/")) {
+      return res.status(400).json({ ok: false, error: "That request wasn't valid JSON." });
+    }
+    return res.status(400).send("That request wasn't valid.");
+  }
+  if (err.type === "entity.too.large") {
+    if (req.path.startsWith("/api/")) {
+      return res.status(413).json({ ok: false, error: "That request is too large." });
+    }
+    return res.status(413).send("That request is too large.");
+  }
+  if (status && status >= 400 && status < 600) {
+    if (req.path.startsWith("/api/")) {
+      return res.status(status).json({ ok: false, error: status >= 500 ? "Something went wrong on our end. Please try again." : "That request couldn't be processed." });
+    }
+    return res.status(status).sendFile(path.join(__dirname, "public", status === 404 ? "404.html" : "500.html"));
+  }
   if (req.path.startsWith("/api/")) {
     return res.status(500).json({ ok: false, error: "Something went wrong on our end. Please try again." });
   }
