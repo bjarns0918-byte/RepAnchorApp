@@ -17,7 +17,8 @@
   var ANCHOR = '<svg viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><line x1="12" y1="7.2" x2="12" y2="20.5"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><path d="M4.5 14c0 4.2 3.2 6.5 7.5 6.5s7.5-2.3 7.5-6.5"/></svg>';
 
   var css = '\
-#rc-btn{position:fixed;right:18px;bottom:18px;z-index:900;background:#14213D;color:#fff;border:none;border-radius:999px;padding:12px 18px 12px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,33,61,.32),0 1px 3px rgba(20,33,61,.2);display:flex;align-items:center;gap:9px;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease}\
+#rc-btn,#rc-close,#rc-human,#rc-submit,#rc-panel .rc-chip{box-sizing:border-box;width:auto;max-width:none;min-width:0;min-height:0}\
+#rc-btn{position:fixed;right:18px;bottom:18px;z-index:900;background:#14213D;color:#fff;border:none;border-radius:999px;padding:12px 18px 12px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,33,61,.32),0 1px 3px rgba(20,33,61,.2);display:flex;align-items:center;gap:9px;width:auto;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease}\
 #rc-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.38)}\
 #rc-btn.hide{opacity:0;transform:scale(.9);pointer-events:none}\
 #rc-btn .rc-ico{width:26px;height:26px;border-radius:50%;background:#1d2e52;display:flex;align-items:center;justify-content:center}\
@@ -29,9 +30,9 @@
 .rc-logo svg{width:22px;height:22px}\
 #rc-head .rc-t{flex:1;min-width:0}\
 #rc-head b{display:block;font-size:15px;line-height:1.2}\
-#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px}\
-.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22)}\
-#rc-close{background:none;border:none;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}\
+#rc-head .rc-s{display:flex;align-items:center;gap:6px;font-size:12px;color:#E6E9F0;margin-top:2px;white-space:nowrap}\
+.rc-dot{width:8px;height:8px;border-radius:50%;background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22);flex:none}\
+#rc-close{background:none;border:none;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px;width:auto;flex:none}\
 #rc-close:hover{background:#1d2e52}\
 #rc-msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#F5F6F2;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}\
 .rc-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:rc-in .22s ease}\
@@ -56,20 +57,20 @@
 @keyframes rc-b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}\
 @keyframes rc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\
 #rc-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 10px 36px}\
-.rc-chip{background:#fff;border:1px solid #D5D9E0;color:#14213D;border-radius:999px;padding:7px 12px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}\
+.rc-chip{background:#fff;border:1px solid #D5D9E0;color:#14213D;border-radius:999px;padding:7px 12px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;width:auto;transition:border-color .15s,background .15s,transform .15s}\
 .rc-chip:hover{border-color:#E8A33D;background:#FFF9EE;transform:translateY(-1px)}\
 #rc-foot{border-top:1px solid #E2E4DE;background:#fff;padding:10px 10px 8px}\
 #rc-row{display:flex;gap:7px;align-items:center}\
 #rc-in{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:999px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s}\
 #rc-in:focus{border-color:#E8A33D;box-shadow:0 0 0 3px rgba(232,163,61,.2)}\
-#rc-send{background:#14213D;color:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
+#rc-panel #rc-send,#rc-send{background:#14213D;color:#fff;border:none;border-radius:50%;width:40px;height:40px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .15s}\
 #rc-send:hover{background:#1d2e52;transform:scale(1.05)}\
 #rc-send:disabled{opacity:.45;cursor:default;transform:none}\
 #rc-send svg{width:18px;height:18px}\
-#rc-human{background:none;border:none;color:#5B6472;font:12px inherit;text-decoration:underline;cursor:pointer;padding:7px 2px 0}\
+#rc-human{background:none;border:none;color:#5B6472;font:12px inherit;text-decoration:underline;cursor:pointer;padding:7px 2px 0;width:auto}\
 #rc-form{display:none;padding:8px 2px 0}\
 #rc-form input,#rc-form textarea{width:100%;font:inherit;font-size:14px;border:1px solid #D5D9E0;border-radius:10px;padding:9px 11px;margin:0 0 6px;box-sizing:border-box}\
-#rc-form button{background:#14213D;color:#fff;border:none;border-radius:999px;padding:9px 16px;font:600 13px inherit;cursor:pointer}\
+#rc-form button,#rc-submit{background:#14213D;color:#fff;border:none;border-radius:999px;padding:9px 16px;font:600 13px inherit;cursor:pointer;width:auto}\
 .rc-note{font-size:11px;color:#8A93A3;margin:7px 2px 0;text-align:center}\
 @media print{#rc-btn,#rc-panel{display:none!important}}\
 @media(max-width:520px){\

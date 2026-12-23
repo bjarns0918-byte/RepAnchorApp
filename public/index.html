@@ -67,6 +67,7 @@
   }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(20,33,61,0.04); }
+  #reviewsPanel { scroll-margin-top: 16px; }
   .panel h2 { font-family: "Fraunces", Georgia, serif; font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 14px; letter-spacing: 0; }
   button { font-family: "IBM Plex Sans", inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px 18px; background: var(--ink); color: #fff; }
   button:hover { background: #0d1730; }
@@ -735,7 +736,14 @@ function renderFilteredReviews() {
   // 'newest' keeps the original order from the server, which is already newest-first.
 
   if (reviews.length === 0) {
-    out.innerHTML = `
+    const pendingCaughtUp = activeReviewFilter === 'pending_approval' && !reviewSearchQuery.trim();
+    out.innerHTML = pendingCaughtUp ? `
+      <div class="empty-state">
+        <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#8a5a10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>All caught up</h4>
+        <p>No reviews waiting for approval.</p>
+      </div>
+    ` : `
       <div class="empty-state">
         <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10 10l4 4M14 10l-4 4" stroke="#8a5a10" stroke-width="2" stroke-linecap="round"/></svg></div>
         <h4>No matching reviews</h4>
@@ -1068,8 +1076,8 @@ function renderStats() {
   const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   reviews.forEach(r => { if (val[r.starRating]) counts[val[r.starRating]]++; });
   const total = reviews.length;
-  const posted = reviews.filter(r => r.status === 'posted' && r.postedReply);
-  const replyRate = Math.round(posted.length / total * 100);
+  const posted = reviews.filter(r => r.status === 'posted');
+  const replyRate = total ? Math.round(posted.length / total * 100) : 0;
   const hours = posted.filter(r => r.postedAt && r.createTime).map(r => (new Date(r.postedAt) - new Date(r.createTime)) / 36e5).filter(h => h >= 0).sort((a, b) => a - b);
   let speed = '—';
   if (hours.length) {

@@ -583,6 +583,10 @@ fetch('/api/public/config').then(function (r) { return r.json(); }).then(functio
   document.querySelectorAll('.closing-cta p').forEach(function (el) {
     if (/free 7-day trial today/.test(el.textContent)) el.textContent = "We're opening RepAnchor to restaurants in small groups. Join the waitlist and we'll email you when your spot is ready.";
   });
+  var heroNote = document.querySelector('.hero-note');
+  if (heroNote) {
+    heroNote.innerHTML = 'Free to join the waitlist. We\'ll email you when your spot is ready. &nbsp;&middot;&nbsp; <a href="/demo" style="color:inherit; text-decoration:underline;">Look around a live demo</a>';
+  }
 }).catch(function () {});
 </script>
 <script src="/cookie-consent.js"></script>
