@@ -7,19 +7,19 @@
 <title>RepAnchor: Google Review Reply Software for Restaurants</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
+<meta name="description" content="Every Google review answered—without staying up past close. RepAnchor posts warm replies for independent restaurants and holds tougher drafts for approval.">
 <link rel="canonical" href="__ORIGIN__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RepAnchor">
 <meta property="og:title" content="RepAnchor: Google Review Reply Software for Restaurants">
-<meta property="og:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
+<meta property="og:description" content="Every Google review answered—without staying up past close. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta property="og:image" content="__ORIGIN__/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="__ORIGIN__/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RepAnchor: Google Review Reply Software for Restaurants">
-<meta name="twitter:description" content="RepAnchor writes and posts Google review replies for independent restaurants. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
+<meta name="twitter:description" content="Every Google review answered—without staying up past close. Auto-post 4–5 star replies, approve tougher drafts, and get a monthly digest.">
 <meta name="twitter:image" content="__ORIGIN__/og-image.png">
 <!-- JSON_LD -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,8 +129,12 @@
   .mini-badge-stars { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 18px; color: var(--star); line-height: 1; }
   .mini-badge-foot { font-size: 12px; color: var(--muted); }
 
-  section.samples { padding: 20px 0 60px; }
-  .samples-note { font-size: 13px; color: var(--muted); margin: -24px 0 28px; max-width: 68ch; }
+  section.samples { padding: 56px 24px 64px; background: var(--ink); color: #fff; margin: 20px -24px 0; }
+  section.samples .section-title, section.samples .samples-note, section.samples .sample-grid { max-width: 1040px; margin-left: auto; margin-right: auto; }
+  section.samples .section-label { color: #F3C56B; }
+  section.samples .section-title { color: #fff; }
+  section.samples .samples-note { font-size: 13px; color: rgba(255,255,255,0.72); margin: -24px 0 28px; max-width: 68ch; }
+  section.samples .sample-card { background: #fff; color: var(--ink); }
   .sample-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   @media (max-width: 720px) { .sample-grid { grid-template-columns: 1fr; } }
   .sample-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
@@ -264,7 +268,7 @@
     </div>
     <div class="nav-links">
       <a href="/login.html" class="login">Log in</a>
-      <a href="/signup.html" class="btn">Start free trial</a>
+      <a href="/signup.html" class="btn">Start 7-day free trial</a>
     </div>
   </nav>
 </header>
@@ -455,14 +459,14 @@
         <h3>Monthly</h3>
         <div class="price-amount">$40<span>/month</span></div>
         <p class="price-sub">Billed every month. Cancel anytime.</p>
-        <a href="/signup.html?plan=monthly" class="btn secondary">Start free trial</a>
+        <a href="/signup.html?plan=monthly" class="btn secondary">Start 7-day free trial</a>
       </div>
       <div class="price-card featured">
         <span class="price-badge">Save $25</span>
         <h3>Annual</h3>
         <div class="price-amount">$455<span>/year</span></div>
         <p class="price-sub">One payment, one less thing to think about.</p>
-        <a href="/signup.html?plan=annual" class="btn">Start free trial</a>
+        <a href="/signup.html?plan=annual" class="btn">Start 7-day free trial</a>
       </div>
     </div>
 
@@ -530,7 +534,7 @@
   <h2>Take Google reviews off your closing checklist.</h2>
   <p>Try it free for 7 days—no charge until day 8, and you can cancel in two clicks.</p>
   <div class="closing-cta-buttons">
-    <a href="/signup.html" class="btn closing-cta-btn">Start free trial</a>
+    <a href="/signup.html" class="btn closing-cta-btn">Start 7-day free trial</a>
     <a href="#pricing" class="btn closing-cta-btn-secondary">Compare plans</a>
   </div>
 </section>
@@ -550,7 +554,7 @@
         </svg>
         <span>RepAnchor</span>
       </div>
-      <p class="footer-tagline">Never fall behind on Google reviews again.</p>
+      <p class="footer-tagline">Every Google review answered—without staying up past close.</p>
       
       <a href="/status.html" class="footer-status" style="text-decoration:none;">
         <span class="status-dot"></span> All systems operational
@@ -599,27 +603,44 @@
 </footer>
 
 <script>
-// While the site is in waitlist mode, every signup button says "Join the waitlist" (the signup page itself also switches).
-fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
-  if (!cfg || !cfg.waitlistMode) return;
-  document.querySelectorAll('a[href^="/signup.html"]').forEach(function (a) {
-    a.textContent = 'Join the waitlist';
-  });
-  document.querySelectorAll('.closing-cta p').forEach(function (el) {
-    if (/Try it free for 7 days/.test(el.textContent)) el.textContent = "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens.";
-  });
-  document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = true; });
-  document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = false; });
+(function () {
+  var TRIAL_FAQ = {
+    'How does the waitlist work?': ['What does the 7-day free trial include?', 'Everything—auto-replies, drafts for tough reviews, alerts when a low-star review lands, and your monthly recap. No stripped-down tier, no sales call, and no charge if you cancel before day 7.'],
+    'What happens when my spot opens?': ['What happens after the free trial?', "You're charged automatically at the end of 7 days, based on the plan you chose. You can cancel before then and you won't be charged at all."]
+  };
   var WAITLIST_FAQ = {
     'What does the 7-day free trial include?': ['How does the waitlist work?', "Join the waitlist with your restaurant name and email. We're opening RepAnchor to restaurants in small groups and will email you when your spot is ready. Joining is free and nothing is charged."],
     'What happens after the free trial?': ['What happens when my spot opens?', "We'll email you when it's your turn. You can then start a 7-day free trial of RepAnchor. After the trial, the plan you choose is $40/month or $455/year, and you can cancel anytime."]
   };
-  document.querySelectorAll('.faq-item').forEach(function (item) {
-    var h = item.querySelector('h3'), p = item.querySelector('p');
-    var swap = h && WAITLIST_FAQ[h.textContent.trim()];
-    if (swap && p) { h.textContent = swap[0]; p.textContent = swap[1]; }
-  });
-}).catch(function () {});
+  function applyMode(waitlistMode) {
+    document.querySelectorAll('a[href^="/signup.html"]').forEach(function (a) {
+      if (a.classList.contains('closing-cta-btn') || /Start/.test(a.textContent) || /waitlist/i.test(a.textContent) || a.classList.contains('btn')) {
+        a.textContent = waitlistMode ? 'Join the waitlist' : (a.getAttribute('data-trial-label') || a.textContent.replace(/Join the waitlist/i, 'Start 7-day free trial'));
+      }
+    });
+    document.querySelectorAll('a[href="/signup.html"].btn, a[href^="/signup.html?"]').forEach(function (a) {
+      if (a.closest('nav')) a.textContent = waitlistMode ? 'Join the waitlist' : 'Start 7-day free trial';
+      else if (a.closest('.hero-ctas')) a.textContent = waitlistMode ? 'Join the waitlist' : 'Start your 7-day free trial';
+      else if (a.closest('.pricing') || a.closest('.closing-cta')) a.textContent = waitlistMode ? 'Join the waitlist' : 'Start 7-day free trial';
+    });
+    document.querySelectorAll('.closing-cta p').forEach(function (el) {
+      el.textContent = waitlistMode
+        ? "We're onboarding restaurants in small batches so every account gets personal setup help. Join the waitlist and we'll email you when your spot opens."
+        : 'Try it free for 7 days—no charge until day 8, and you can cancel in two clicks.';
+    });
+    document.querySelectorAll('[data-trial-copy]').forEach(function (el) { el.hidden = !!waitlistMode; });
+    document.querySelectorAll('[data-waitlist-copy]').forEach(function (el) { el.hidden = !waitlistMode; });
+    var faqMap = waitlistMode ? WAITLIST_FAQ : TRIAL_FAQ;
+    document.querySelectorAll('.faq-item').forEach(function (item) {
+      var h = item.querySelector('h3'), p = item.querySelector('p');
+      var swap = h && faqMap[h.textContent.trim()];
+      if (swap && p) { h.textContent = swap[0]; p.textContent = swap[1]; }
+    });
+  }
+  fetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    applyMode(!!(cfg && cfg.waitlistMode));
+  }).catch(function () { applyMode(false); });
+})();
 </script>
 <script src="/cookie-consent.js"></script>
 <script src="/support-chat.js" defer></script>

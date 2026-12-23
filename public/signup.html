@@ -27,30 +27,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #E2E4DE;
+    --ink: #14213D; --paper: #F5F6F2; --card: #ffffff; --line: #8A9099;
     --gold: #E8A33D; --gold-light: #FBF0DC; --muted: #5B6472; --coral: #C23B3B; --coral-light: #FBE7E5;
     --teal: #1F7A6B; --teal-light: #E1F5F0;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", -apple-system, sans-serif; line-height: 1.5; }
+  .skip-link { position: absolute; left: 12px; top: -40px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 100; }
+  .skip-link:focus { top: 12px; }
   .wrap { max-width: 440px; margin: 0 auto; padding: 60px 24px; }
-  .brand-mark { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 28px; }
+  .brand-mark { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 28px; color: inherit; text-decoration: none; }
   .brand-mark h1 { font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 600; margin: 0; }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 26px; box-shadow: 0 1px 2px rgba(20,33,61,0.05); }
   h2 { font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; margin: 0 0 6px; }
   p.sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
-  input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
-  input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  form button[type="submit"], #submitBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; }
-  form button[type="submit"]:hover, #submitBtn:hover { background: #0d1730; }
-  form button[type="submit"]:disabled, #submitBtn:disabled { background: #a3a8b5; cursor: default; }
+  input { width: 100%; font-family: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; min-height: 44px; }
+  input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  form button[type="submit"], #submitBtn, #resumeCheckoutBtn { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: none; border-radius: 7px; padding: 12px; background: var(--ink); color: #fff; min-height: 44px; }
+  form button[type="submit"]:hover, #submitBtn:hover, #resumeCheckoutBtn:hover { background: #0d1730; }
+  form button[type="submit"]:disabled, #submitBtn:disabled, #resumeCheckoutBtn:disabled { background: #a3a8b5; cursor: default; }
   .error { font-size: 13px; color: var(--coral); background: var(--coral-light); border-radius: 7px; padding: 10px 12px; margin-bottom: 14px; display: none; }
+  .banner { font-size: 13px; color: var(--ink); background: var(--gold-light); border: 1px solid #E8A33D; border-radius: 7px; padding: 12px 14px; margin-bottom: 14px; }
   .footer-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 18px; }
   .footer-link a { color: var(--ink); font-weight: 600; text-decoration: none; }
 
   .strength-row { display: flex; gap: 4px; margin-bottom: 4px; }
-  .strength-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .strength-bar { flex: 1; height: 4px; border-radius: 2px; background: #E2E4DE; }
   .strength-bar.filled-weak { background: var(--coral); }
   .strength-bar.filled-okay { background: var(--gold); }
   .strength-bar.filled-strong { background: var(--teal); }
@@ -60,7 +63,7 @@
   @media (max-width: 360px) {
     .plan-options { flex-direction: column; }
   }
-  .plan-option { flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 12px; cursor: pointer; position: relative; }
+  .plan-option { flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 12px; cursor: pointer; position: relative; min-height: 44px; }
   .plan-option.selected { border-color: var(--gold); background: var(--gold-light); }
   .plan-option .plan-name { font-size: 13px; font-weight: 700; margin: 0 0 2px; }
   .plan-option .plan-price { font-size: 12px; color: var(--muted); margin: 0; }
@@ -70,7 +73,7 @@
   .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .footer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6472; }
   .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; }
+  .footer-links a { font-size: 12px; color: #5B6472; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .footer-links a:hover { color: #14213D; text-decoration: underline; }
   .footer-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6472; }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1F7A6B; display: inline-block; }
@@ -85,7 +88,7 @@
   .panel:hover, .review-card:hover, .price-card:hover, .feature-card:hover { box-shadow: 0 4px 16px rgba(20,33,61,0.08); transform: translateY(-1px); }
 
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 2px;
+    outline: 2px solid var(--ink); outline-offset: 2px;
   }
 
   ::selection { background: rgba(232,163,61,0.35); color: #14213D; }
@@ -100,15 +103,20 @@
   .pitch h3 { font-family: "Fraunces", Georgia, serif; font-size: 15px; margin: 0 0 12px; }
   .pitch-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3d4659; margin: 0 0 10px; }
   .pitch-check { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
-  .pitch-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pitch-foot { font-size: 12px; color: var(--muted); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid #E2E4DE; }
+  .next-steps { margin: 0 0 16px; padding: 12px 14px; background: #F5F6F2; border-radius: 8px; }
+  .next-steps h3 { font-size: 13px; margin: 0 0 8px; }
+  .next-steps ol { margin: 0; padding-left: 18px; font-size: 13px; color: #3d4659; }
+  .next-steps li { margin: 0 0 6px; }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand-mark">
-    <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+<a class="skip-link" href="#main">Skip to signup form</a>
+<header class="wrap" style="padding-bottom:0;">
+  <a class="brand-mark" href="/">
+    <svg width="30" height="30" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="17" cy="17" r="16" fill="#14213D"/>
       <circle cx="17" cy="9" r="2" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
       <line x1="17" y1="11" x2="17" y2="20" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>
@@ -122,13 +130,28 @@
       <circle cx="23" cy="28.3" r="1" fill="#E8A33D"/>
     </svg>
     <h1>RepAnchor</h1>
-  </div>
+  </a>
   <p class="tagline">Your Google reviews, answered. Set up in about 5 minutes.</p>
+</header>
 
+<main class="wrap" id="main" style="padding-top:0;">
   <div class="panel" id="signupPanel" style="visibility:hidden;">
     <h2 id="formTitle">Create your account</h2>
-    <p class="sub" id="formSub">7-day free trial either way. Cancel anytime.</p>
+    <p class="sub" id="formSub">Start your 7-day free trial. No charge today. Cancel anytime.</p>
     <div class="error" id="errorBox"></div>
+    <div class="banner" id="cancelledBanner" hidden>
+      <p style="margin:0 0 10px;">Checkout was cancelled. Your account is saved, and you can pick a plan and resume your 7-day free trial whenever you're ready.</p>
+      <button type="button" id="resumeCheckoutBtn">Resume 7-day free trial checkout</button>
+    </div>
+
+    <div class="next-steps" id="nextSteps">
+      <h3>What happens next</h3>
+      <ol>
+        <li>Connect Google in about 5 minutes.</li>
+        <li>Your 7-day free trial starts now, with no charge today.</li>
+        <li>Cancel in 2 clicks from Settings if it isn't a fit. Checkout is securely processed by Stripe.</li>
+      </ol>
+    </div>
 
     <p class="sub" id="selectedPlanNote" style="margin-top:-8px;">Selected plan: Monthly — $40 / month</p>
     <div class="plan-options" id="planOptions" role="radiogroup" aria-label="Billing plan">
@@ -146,14 +169,14 @@
 
     <form id="signupForm">
       <label for="businessName">Business name</label>
-      <input type="text" id="businessName" placeholder="Your restaurant's name" autofocus required>
+      <input type="text" id="businessName" placeholder="Your restaurant's name" autofocus required autocomplete="organization">
 
       <label for="email">Email</label>
-      <input type="email" id="email" placeholder="you@example.com" required>
+      <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
 
       <div id="passwordBlock">
       <label for="password">Password</label>
-      <input type="password" id="password" placeholder="At least 8 characters" minlength="8" required>
+      <input type="password" id="password" placeholder="At least 8 characters" minlength="8" required autocomplete="new-password">
       <div class="strength-row">
         <div class="strength-bar" id="bar1"></div>
         <div class="strength-bar" id="bar2"></div>
@@ -163,7 +186,7 @@
       </div>
 
       <label for="phone">Phone number <span style="font-weight:400;">(optional, for text reminders)</span></label>
-      <input type="tel" id="phone" placeholder="(555) 555-5555" style="margin-bottom:14px;">
+      <input type="tel" id="phone" placeholder="(555) 555-5555" style="margin-bottom:14px;" autocomplete="tel">
 
       <div id="turnstileWidget" style="margin-bottom:14px;"></div>
 
@@ -171,7 +194,7 @@
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4z" stroke="#5B6472" stroke-width="2" stroke-linejoin="round"/></svg>
         Payments securely processed by Stripe
       </div>
-      <button type="submit" id="submitBtn">Start free 7-day trial</button>
+      <button type="submit" id="submitBtn">Start your 7-day free trial</button>
     </form>
 
     <div class="footer-link">Already have an account? <a href="/login.html">Log in</a></div>
@@ -194,37 +217,83 @@
     By signing up, you agree to our <a href="/terms.html" style="color:var(--muted);">Terms</a> and
     <a href="/privacy.html" style="color:var(--muted);">Privacy Policy</a>.
   </p>
-</div>
+</main>
 
 <script src="/password-toggle.js"></script>
 <script>
 let selectedPlan = 'monthly';
 let turnstileToken = null;
+let turnstileWidgetId = null;
 let turnstileEnabled = false;
 let waitlistMode = false;
+let resumeCheckout = false;
 
-// Asks the server whether signups are open or the site is in waitlist mode, then shows the matching form.
-async function loadSiteConfig() {
-  try {
-    const cfg = await fetch('/api/public/config').then(r => r.json());
-    waitlistMode = !!cfg.waitlistMode;
-  } catch (err) {
-    waitlistMode = false; // if the check fails, show the normal form; the server still enforces the real setting
+function resetTurnstile() {
+  turnstileToken = null;
+  if (turnstileEnabled && window.turnstile && turnstileWidgetId !== null) {
+    try { window.turnstile.reset(turnstileWidgetId); } catch (e) {}
   }
-  if (waitlistMode) applyWaitlistMode();
-  applyPlanFromQuery();
-  document.getElementById('signupPanel').style.visibility = 'visible';
+}
+
+function applyTrialMode() {
+  waitlistMode = false;
+  document.title = 'Sign up — RepAnchor';
+  document.getElementById('formTitle').textContent = 'Create your account';
+  document.getElementById('formSub').textContent = 'Start your 7-day free trial. No charge today. Cancel anytime.';
+  document.getElementById('passwordBlock').style.display = '';
+  document.getElementById('password').disabled = false;
+  document.getElementById('password').required = true;
+  document.getElementById('planOptions').style.display = '';
+  document.getElementById('selectedPlanNote').style.display = '';
+  document.getElementById('stripeNote').style.display = 'flex';
+  document.getElementById('nextSteps').hidden = false;
+  document.getElementById('submitBtn').textContent = 'Start your 7-day free trial';
+  document.getElementById('pitchFoot').textContent = 'No card is charged for 7 days. Cancel anytime, and a full refund is automatic within 24 hours of any payment.';
 }
 
 function applyWaitlistMode() {
-  document.title = 'Join the waitlist \u2014 RepAnchor';
+  waitlistMode = true;
+  document.title = 'Join the waitlist — RepAnchor';
   document.getElementById('formTitle').textContent = 'Join the waitlist';
   document.getElementById('formSub').textContent = "We're opening RepAnchor to restaurants in small groups. Leave your email and we'll let you know when your spot is ready.";
   document.getElementById('passwordBlock').style.display = 'none';
-  document.getElementById('password').disabled = true; // hidden and not required while on the waitlist
+  document.getElementById('password').disabled = true;
+  document.getElementById('password').required = false;
+  document.getElementById('planOptions').style.display = 'none';
+  document.getElementById('selectedPlanNote').style.display = 'none';
   document.getElementById('stripeNote').style.display = 'none';
+  document.getElementById('nextSteps').hidden = true;
   document.getElementById('submitBtn').textContent = 'Join the waitlist';
   document.getElementById('pitchFoot').textContent = 'Joining is free and nothing is charged. When your spot opens, you get a 7-day free trial, and you can cancel anytime.';
+}
+
+async function loadSiteConfig() {
+  try {
+    const cfg = await fetch('/api/public/config').then(r => r.json());
+    if (cfg.waitlistMode) applyWaitlistMode();
+    else applyTrialMode();
+  } catch (err) {
+    applyTrialMode();
+  }
+  applyPlanFromQuery();
+  await maybeShowCancelledCheckout();
+  document.getElementById('signupPanel').style.visibility = 'visible';
+}
+
+async function maybeShowCancelledCheckout() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') !== 'cancelled') return;
+  try {
+    const me = await fetch('/api/session').then(r => r.json());
+    if (me && me.loggedIn && me.subscriptionStatus === 'pending') {
+      resumeCheckout = true;
+      document.getElementById('cancelledBanner').hidden = false;
+      document.getElementById('signupForm').style.display = 'none';
+      document.getElementById('formTitle').textContent = 'Resume your free trial';
+      document.getElementById('formSub').textContent = 'Your account is ready. Choose a plan and continue to secure checkout.';
+      document.getElementById('nextSteps').hidden = true;
+    }
+  } catch (e) {}
 }
 
 function showWaitlistDone(alreadyOnList) {
@@ -238,7 +307,7 @@ function showWaitlistDone(alreadyOnList) {
 
 async function setupTurnstile() {
   const res = await fetch('/api/turnstile-sitekey').then(r => r.json());
-  if (!res.siteKey) return; // not configured yet - signup works without it
+  if (!res.siteKey) return;
 
   turnstileEnabled = true;
   const script = document.createElement('script');
@@ -246,9 +315,11 @@ async function setupTurnstile() {
   script.async = true;
   script.defer = true;
   script.onload = () => {
-    window.turnstile.render('#turnstileWidget', {
+    turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
       sitekey: res.siteKey,
-      callback: (token) => { turnstileToken = token; }
+      callback: (token) => { turnstileToken = token; },
+      'expired-callback': () => { resetTurnstile(); },
+      'error-callback': () => { resetTurnstile(); }
     });
   };
   document.head.appendChild(script);
@@ -332,6 +403,32 @@ document.getElementById('password').addEventListener('input', (e) => {
   checkPasswordStrength(e.target.value);
 });
 
+document.getElementById('resumeCheckoutBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('resumeCheckoutBtn');
+  const errorBox = document.getElementById('errorBox');
+  errorBox.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Redirecting to checkout...';
+  try {
+    const res = await fetch('/api/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: selectedPlan })
+    }).then(r => r.json());
+    if (res.ok && res.checkoutUrl) {
+      window.location.href = res.checkoutUrl;
+      return;
+    }
+    errorBox.textContent = res.error || 'Could not restart checkout. Please try again.';
+    errorBox.style.display = 'block';
+  } catch (err) {
+    errorBox.textContent = 'Something went wrong. Please try again.';
+    errorBox.style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Resume 7-day free trial checkout';
+});
+
 document.getElementById('signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
@@ -341,6 +438,7 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
   if (turnstileEnabled && !turnstileToken) {
     errorBox.textContent = 'Please complete the verification check above.';
     errorBox.style.display = 'block';
+    resetTurnstile();
     return;
   }
 
@@ -365,6 +463,7 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
         errorBox.style.display = 'block';
         btn.disabled = false;
         btn.textContent = 'Join the waitlist';
+        resetTurnstile();
         return;
       }
       showWaitlistDone(res.alreadyOnList);
@@ -373,6 +472,7 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
       errorBox.style.display = 'block';
       btn.disabled = false;
       btn.textContent = 'Join the waitlist';
+      resetTurnstile();
     }
     return;
   }
@@ -401,7 +501,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
       errorBox.textContent = res.error;
       errorBox.style.display = 'block';
       btn.disabled = false;
-      btn.textContent = 'Start free 7-day trial';
+      btn.textContent = 'Start your 7-day free trial';
+      resetTurnstile();
       return;
     }
     window.location.href = res.checkoutUrl;
@@ -409,7 +510,8 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
     errorBox.textContent = 'Something went wrong. Please try again.';
     errorBox.style.display = 'block';
     btn.disabled = false;
-    btn.textContent = 'Start free 7-day trial';
+    btn.textContent = 'Start your 7-day free trial';
+    resetTurnstile();
   }
 });
 </script>

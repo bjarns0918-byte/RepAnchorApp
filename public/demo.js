@@ -15,12 +15,12 @@
     { reviewId: 'd2', reviewer: 'Alex R.', starRating: 'TWO', comment: 'Waited 40 minutes and nobody told me why. Pizza was fine once it came.', createTime: ago(0.8), status: 'pending_approval', draftReplies: [
       "Really sorry about that wait, Alex—and even more sorry nobody kept you in the loop. You shouldn't be left guessing for 40 minutes. If you're open to it, email me directly so I can follow up with you.",
       "Thanks for letting us know, Alex. A 40-minute wait without a heads-up isn't okay, and we're tightening up how we communicate on busy nights. Please reach out to me directly—I'd like to hear what happened and make it right." ] },
-    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "Appreciate that, Priya! Maria's going to love seeing this—and our dough team will too. Hope to see you back soon.", postedAt: ago(1.4), postedBy: 'auto' },
+    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "Appreciate that, Priya! Maria's going to love seeing this—and our dough team will too.", postedAt: ago(1.4), postedBy: 'auto' },
     { reviewId: 'd4', reviewer: 'Sam P.', starRating: 'FIVE', comment: 'Server mentioned the allergy menu without us asking. Felt really looked after.', createTime: ago(2.2), status: 'pending_approval', heldReason: 'sensitive', draftReplies: [
       "Thanks so much, Sam—I'm really glad our server caught that right away. Everyone at the table should be able to relax and enjoy their meal.",
-      "Really appreciate you sharing this, Sam. We train the whole floor to stay on top of allergies, so hearing you felt taken care of means a lot. Hope to see you back soon!" ] },
+      "Really appreciate you sharing this, Sam. We train the whole floor to stay on top of allergies, so hearing you felt taken care of means a lot." ] },
     { reviewId: 'd5', reviewer: 'Dana L.', starRating: 'FOUR', comment: 'Great garlic knots. Parking is a pain but worth it.', createTime: ago(3.1), status: 'posted', postedReply: "Thanks, Dana! Glad the garlic knots made the parking hunt worth it—we know the lot fills up fast. See you next time!", postedAt: ago(3), postedBy: 'auto' },
-    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "Can't beat a kid-approved margherita! Thanks for bringing the family in, Chris—hope to see you all again soon.", postedAt: ago(4.3), postedBy: 'auto' },
+    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "Can't beat a kid-approved margherita! Thanks for bringing the family in, Chris. We'll have a table ready next time.", postedAt: ago(4.3), postedBy: 'auto' },
     { reviewId: 'd7', reviewer: 'Morgan B.', starRating: 'THREE', comment: 'Food was good but the dining room was loud and a little crowded.', createTime: ago(5.6), status: 'pending_approval', draftReplies: [
       "Thanks for the honest note, Morgan. Glad you enjoyed the food—our dining room definitely gets lively on peak nights. If you come back on a weeknight or ask for a corner booth, it's a lot quieter.",
       "Appreciate you coming in, Morgan. We're glad the food was good, and fair point on the noise—weekends get packed in here. We're looking at our table spacing and hope to give you a more relaxed visit next time." ] },
@@ -49,18 +49,43 @@
     ['Theo C.', 'FIVE', 'Consistently good. This is our Friday place.', 25.4],
     ['Maya E.', 'FIVE', 'Thank you for the extra napkins and a smile.', 27.2]
   ];
+  var extraReplies = {
+    'Nina S.': "Thanks, Nina! Glad the pepperoni had that crisp edge and the crust still had some chew.",
+    'Omar F.': "Appreciate the office order, Omar. We'll keep packing everything so it lands hot.",
+    'Helen W.': "Thanks for the note, Helen. Glad the pies hit the spot, and we'll keep an eye on the dining room temperature.",
+    'Luis G.': "That means a lot, Luis. Maria loves when regulars walk in and she already knows the order.",
+    'Kate B.': "Kate, the garlic knots thank you. We'll keep the garlic butter generous.",
+    'Rita C.': "Thanks, Rita! A quick lunch with a proper margherita is exactly the visit we hope for.",
+    'Evan D.': "Evan, the crust crew will be glad to hear that. It's the part we fuss over most.",
+    'Sofia M.': "Thanks for saying so, Sofia. Glad the salad worked, and we'll watch the salt on the next pie.",
+    'Ben A.': "Love hearing that, Ben. A clean-plate weeknight dinner is a win for us too.",
+    'Tara N.': "Thanks, Tara! Glad the driver got it to you still steaming.",
+    'Will H.': "Will, you're welcome anytime. We'll have a pie ready if you swing by this weekend.",
+    'Ivy R.': "Thanks, Ivy. Sorry parking took a few extra minutes—glad the pizza still made it worth the stop.",
+    'Noah K.': "Appreciate that, Noah. We try to check in without hovering, so this note helps.",
+    'Amelia J.': "Amelia, fresh basil and a blistered crust is the goal every night. Thank you.",
+    'Paul V.': "Thanks for calling ahead, Paul. Glad it was ready right when you walked in.",
+    'Gina L.': "Gina, a warm welcome and a homemade-tasting pie is exactly what we're after.",
+    'Theo C.': "Theo, Friday wouldn't be the same without you. Thanks for making us your regular spot.",
+    'Maya E.': "Maya, thank you for noticing the little things. Extra napkins and a smile are always on the house."
+  };
   extra.forEach(function (row, i) {
     var first = row[0].split(' ')[0];
+    var pendingJonah = row[0] === 'Jonah P.';
     reviews.push({
       reviewId: 'd' + (9 + i),
       reviewer: row[0],
       starRating: row[1],
       comment: row[2],
       createTime: ago(row[3]),
-      status: 'posted',
-      postedReply: 'Thanks, ' + first + '! We appreciate you taking the time to write, and we hope to see you again soon.',
-      postedAt: ago(row[3] - 0.05),
-      postedBy: 'auto'
+      status: pendingJonah ? 'pending_approval' : 'posted',
+      draftReplies: pendingJonah ? [
+        "Thanks for the honest note, Jonah. Glad the pizza was good, and sorry the wait ran past the quote. We're tightening how we time orders on busy nights.",
+        "Appreciate you telling us, Jonah. A longer wait than promised isn't the visit we want. If you come back, ask for me and I'll make sure your order is tracked closely."
+      ] : undefined,
+      postedReply: pendingJonah ? undefined : (extraReplies[row[0]] || ('Thanks, ' + first + '! Glad you stopped in.')),
+      postedAt: pendingJonah ? undefined : ago(row[3] - 0.05),
+      postedBy: pendingJonah ? undefined : 'auto'
     });
   });
 
@@ -95,7 +120,7 @@
     // Your results
     '/api/report': { ok: true, generatedAt: new Date(now).toISOString(),
       mentions: { people: [ { name: 'Maria', sentiment: 'positive', mentions: 4 }, { name: 'Dev', sentiment: 'positive', mentions: 2 } ], dishes: [ { name: 'Margherita', sentiment: 'positive', mentions: 6 }, { name: 'Garlic knots', sentiment: 'positive', mentions: 4 } ] },
-      report: { periodLabel: 'Last 30 days', businessName: 'Demo Restaurant', reviewsReceived: 27, repliesPosted: 24, autoReplies: 21, approvedReplies: 3, waitingForApproval: 3, minutesSaved: 72, hoursSavedText: '1.2 hours', avgRating: 4.6, ratingChange: 0.1,
+      report: { periodLabel: 'Last 30 days', businessName: 'Demo Restaurant', reviewsReceived: 27, repliesPosted: 23, autoReplies: 20, approvedReplies: 3, waitingForApproval: 4, minutesSaved: 69, hoursSavedText: '1.2 hours', avgRating: 4.6, ratingChange: 0.1,
         bestReviews: [
           { reviewer: 'Priya K.', comment: "Best pizza I've had in years, the crust is perfect. Maria at the counter was lovely." },
           { reviewer: 'Sam P.', comment: 'Server mentioned the allergy menu without us asking. Felt really looked after.' },
@@ -113,16 +138,19 @@
   }
   var DEMO_MSG = 'Preview only. Saving changes is available in your RepAnchor account.';
   var waitlistMode = null; // null until /api/public/config answers
-  function ctaLabel() { return waitlistMode === false ? 'Start your free trial' : 'Join the waitlist'; }
+  function ctaLabel() { return waitlistMode === false ? 'Start your 7-day free trial' : 'Join the waitlist'; }
   function interceptMsg() {
     return waitlistMode === false
-      ? 'That part needs an account. Start a free trial to try it.'
+      ? 'That part needs an account. Start your 7-day free trial to try it.'
       : 'That part needs an account. Join the waitlist and we\'ll email you when your spot is ready.';
   }
   function demoMsg() {
     return waitlistMode === false
-      ? 'This is a demo with sample data. Start your free trial to use it on your own reviews.'
+      ? 'This is a demo with sample data. Start your 7-day free trial to use it on your own reviews.'
       : 'This is a demo with sample data. Join the waitlist to use it on your own reviews.';
+  }
+  function previewOnlyMsg() {
+    return 'Preview only. This action is available in your RepAnchor account.';
   }
 
   var realFetch = window.fetch.bind(window);
@@ -139,13 +167,27 @@
     if (path.indexOf('/api/') !== 0) return realFetch(input, init);
     if (path === '/api/public/config') return realFetch(input, init);
     if (path === '/api/reviews') return json(reviews);
+    if (path === '/api/checkout-status') return json({ ok: true, subscriptionStatus: 'active', active: true });
     if (path === '/api/post-reply' || path === '/api/demo-post-reply') {
       try {
         var b = JSON.parse(init.body);
         reviews.forEach(function (r) { if (r.reviewId === b.reviewId) { r.status = 'posted'; r.postedReply = b.replyText; r.postedAt = new Date().toISOString(); r.postedBy = 'owner'; } });
       } catch (e) {}
+      setTimeout(refreshNudge, 50);
       return json({ ok: true });
     }
+    if (path === '/api/sync-now') return json({ ok: true, preview: true, message: 'Preview only. In your account this checks Google for new reviews.' });
+    if (path === '/api/digest-now') return json({ ok: true, preview: true, message: 'Preview only. In your account this emails your digest.' });
+    if (path === '/api/competitors/search') {
+      var query = '';
+      try { query = String(JSON.parse((init && init.body) || '{}').query || '').toLowerCase(); } catch (e) {}
+      var results = [
+        { placeId: 'demo-search-pizza', name: 'Slice House Pizza', address: '214 Chicago Avenue, Oak Park, IL' },
+        { placeId: 'demo-search-pie', name: 'Lake Street Pie Co.', address: '90 Lake Street, Oak Park, IL' }
+      ].filter(function (p) { return !query || p.name.toLowerCase().indexOf(query) !== -1 || query.indexOf('pizza') !== -1; });
+      return json({ ok: true, results: results });
+    }
+    if (path === '/api/export-data') return json({ ok: false, error: previewOnlyMsg() }, 400);
     if (path === '/api/competitors') {
       return json({ ok: true, available: true, max: 5, yourRating: 4.6, competitors: competitors.slice() });
     }
@@ -166,10 +208,9 @@
     if (path.indexOf('/api/support-') === 0) return realFetch(input, init); // the help chat is real, so visitors can ask questions
     var method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
     var isDemoAction = path === '/api/post-reply' || path === '/api/demo-post-reply' || path === '/api/settings/preview-reply';
-    if (method !== 'GET' && method !== 'HEAD' && !isDemoAction) return json({ ok: false, error: DEMO_MSG }); // nothing in the demo is saved or sent
+    if (method !== 'GET' && method !== 'HEAD' && !isDemoAction) return json({ ok: false, error: previewOnlyMsg() }); // nothing in the demo is saved or sent
     if (API[path]) return json(API[path]);
     if (path === '/api/public/config') return realFetch(input, init); // tells the demo whether the site is in waitlist mode
-    if (path === '/api/sync-now' || path === '/api/digest-now') return json({ ok: true });
     if (path === '/api/review-link') return json({ ok: true, businessName: 'Demo Restaurant', hasLink: true, shortUrl: location.origin + '/r/demo', qrSvg: DEMO_QR, scans: 42, connected: true });
     if (path === '/api/settings/preview-reply') return json({ ok: true, sampleReview: 'The crust was perfect and the staff were so friendly.', reply: "Thanks so much for coming in! Glad the crust hit the mark, and I'll make sure the crew sees this. Hope to have you back soon." });
     return json({ ok: false, error: demoMsg() });
@@ -271,13 +312,41 @@
       if (a.id === 'logoutLink' || /^\/(admin|auth|api\/)/.test(h)) {
         e.preventDefault();
         e.stopPropagation();
-        if (typeof showToast === 'function') showToast(interceptMsg());
+        if (typeof showToast === 'function') {
+          showToast(/export-data/.test(h) ? previewOnlyMsg() : interceptMsg());
+        }
       }
     }, true);
 
     if (isDemoDashboard) addNudge();
     else if (here === '/demo/settings') makeSettingsReadOnly();
   });
+
+  function pendingCount() {
+    var list = [];
+    try { list = (typeof allReviews !== 'undefined' && allReviews && allReviews.length) ? allReviews : reviews; } catch (e) { list = reviews; }
+    return list.filter(function (r) { return r.status === 'pending_approval'; }).length;
+  }
+
+  function refreshNudge() {
+    var n = document.getElementById('demoNudge');
+    if (!n) return;
+    var count = pendingCount();
+    var badge = document.getElementById('pendingCount');
+    if (count === 0 && (!badge || badge.style.display === 'none' || badge.textContent === '0')) {
+      n.hidden = true;
+      n.style.display = 'none';
+      return;
+    }
+    n.hidden = false;
+    n.style.display = 'flex';
+    var msg = n.querySelector('span');
+    if (msg) {
+      msg.innerHTML = count
+        ? '<strong>Try it:</strong> ' + count + ' review' + (count === 1 ? ' is' : 's are') + ' waiting for owner approval. Open <strong>Needs approval</strong> to edit and post a reply, or use the links above to explore Settings, Get reviews, Your results and Your recap.'
+        : '<strong>Try it:</strong> Use the links above to explore Settings, Get reviews, Your results and Your recap with sample data.';
+    }
+  }
 
   // Friendly nudge so first-time visitors know what to try.
   function addNudge() {
@@ -286,7 +355,7 @@
       var reviews = [];
       try { reviews = (typeof allReviews !== 'undefined' && allReviews) || []; } catch (e) {}
       if (!reviews.length && tries++ < 40) return setTimeout(wait, 150);
-      var count = reviews.filter(function (r) { return r.status === 'pending_approval'; }).length;
+      var count = pendingCount();
       var n = document.createElement('div');
       n.id = 'demoNudge';
       n.setAttribute('role', 'note');
@@ -322,6 +391,23 @@
     note.style.cssText = 'margin:0 0 16px; padding:10px 14px; border:1px solid #E8A33D; background:#FDF6EA; border-radius:8px; font-size:13px; color:#14213D;';
     note.textContent = 'Preview only. These are sample settings for the demo restaurant, and changes are not saved. Saving settings is available in your RepAnchor account.';
     var tabs = document.getElementById('tabBar');
-    if (tabs) tabs.parentNode.insertBefore(note, tabs);
+    if (tabs) {
+      tabs.parentNode.insertBefore(note, tabs);
+      if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+        tabs.style.boxShadow = 'inset -18px 0 12px -12px rgba(20,33,61,0.28)';
+        tabs.setAttribute('aria-description', 'Swipe sideways to see more settings tabs');
+        var cue = document.createElement('p');
+        cue.id = 'demoTabCue';
+        cue.style.cssText = 'margin:-10px 0 14px; font-size:12px; color:#5B6472;';
+        cue.textContent = 'Swipe the tabs sideways to see every settings section.';
+        tabs.parentNode.insertBefore(cue, tabs.nextSibling);
+      }
+    }
+    document.querySelectorAll('a[href="/api/export-data"], a[download="repanchor-data.json"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (typeof showToast === 'function') showToast(previewOnlyMsg());
+      });
+    });
   }
 })();

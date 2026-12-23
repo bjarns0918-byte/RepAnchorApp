@@ -355,6 +355,10 @@
   <div id="banner"></div>
 
   <main id="main">
+  <div class="panel" id="checkoutConfirmPanel" style="display:none;" hidden>
+    <h2>Confirming your 7-day free trial…</h2>
+    <p style="font-size:14px; color:var(--muted);">Hang tight while we confirm checkout. This usually takes just a few seconds.</p>
+  </div>
   <div class="panel" id="paymentPanel" style="display:none;" hidden>
     <h2>Finish setting up your subscription</h2>
     <p style="font-size:14px; color:var(--muted);">Your account is created, but you haven't started your free trial yet. Complete checkout to unlock your dashboard - you won't be charged for 7 days.</p>
@@ -632,6 +636,36 @@ async function loadMe() {
   return res;
 }
 
+function showCheckoutConfirming(on) {
+  setShown(document.getElementById('checkoutConfirmPanel'), !!on, 'block');
+  if (on) {
+    setShown(document.getElementById('paymentPanel'), false);
+    setShown(document.getElementById('mainContent'), false);
+  }
+}
+
+async function confirmCheckoutIfNeeded() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('checkout') !== 'success') return null;
+  showCheckoutConfirming(true);
+  const sessionId = params.get('session_id') || '';
+  for (let i = 0; i < 12; i++) {
+    try {
+      if (sessionId) {
+        await fetch('/api/checkout-status?session_id=' + encodeURIComponent(sessionId)).then(r => r.json());
+      }
+      const me = await fetch('/api/me').then(r => r.json());
+      if (me && (me.subscriptionStatus === 'active' || me.subscriptionStatus === 'past_due' || me.isAdmin)) {
+        showCheckoutConfirming(false);
+        return me;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  showCheckoutConfirming(false);
+  return null;
+}
+
 async function loadStatus() {
   const status = await fetch('/api/status').then(r => r.json());
   lastStatus = status;
@@ -664,8 +698,30 @@ async function loadStatus() {
   }
 
   const params = new URLSearchParams(window.location.search);
+  const banners = [];
   if (params.get('connected')) {
-    document.getElementById('banner').innerHTML = '<div class="banner">Google connected. Click "Check for new reviews now" to pull your first batch.</div>';
+    banners.push('<div class="banner">Google connected. Click "Check for new reviews now" to pull your first batch.</div>');
+  }
+  if (status.googleReconnectRequired) {
+    banners.push('<div class="banner">Google needs to be reconnected before RepAnchor can keep checking reviews. <a href="/auth/google">Reconnect Google</a></div>');
+  }
+  if (status.subscriptionStatus === 'past_due') {
+    banners.push('<div class="banner">Your last payment did not go through. Update your card in the <a href="#" id="pastDuePortalLink">Billing Portal</a> to keep replies running.</div>');
+  }
+  const googleState = params.get('google');
+  if (googleState === 'denied') banners.push('<div class="banner">Google access was cancelled. You can connect again whenever you are ready.</div>');
+  if (googleState === 'expired') banners.push('<div class="banner">That Google sign-in expired. Click Connect Google and try again.</div>');
+  if (googleState === 'nolocations') banners.push('<div class="banner">No Google Business locations were found for that login. Try the Google account that manages your restaurant.</div>');
+  if (googleState === 'error') banners.push('<div class="banner">Something went wrong connecting Google. Please try again.</div>');
+  if (banners.length) document.getElementById('banner').innerHTML = banners.join('');
+  const portalLink = document.getElementById('pastDuePortalLink');
+  if (portalLink) {
+    portalLink.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/create-portal-session', { method: 'POST' }).then(r => r.json());
+      if (res.ok && res.portalUrl) window.location.href = res.portalUrl;
+      else showToast(res.error || 'Could not open billing.', 'error');
+    });
   }
 }
 
@@ -935,12 +991,22 @@ function renderFilteredReviews() {
       </div>
     `;
     if (r.status === 'posted') {
+      const postedLabel = r.postedBy === 'google' ? 'Already replied on Google' : (r.postedBy === 'owner' ? 'Posted' : 'Auto-posted');
       return `
         <div class="review-card">
           ${head}
           <p class="orig">"${escapeHtml(r.comment || '')}"</p>
-          <span class="badge posted">Auto-posted</span>
+          <span class="badge posted">${postedLabel}</span>
           <p class="reply-text" style="margin-top:8px;">${escapeHtml(r.postedReply || '')}</p>
+        </div>
+      `;
+    }
+    if (r.status === 'history') {
+      return `
+        <div class="review-card">
+          ${head}
+          <p class="orig">"${escapeHtml(r.comment || '')}"</p>
+          <span class="badge posted">Imported from Google</span>
         </div>
       `;
     }
@@ -1075,14 +1141,14 @@ document.getElementById('completePaymentBtn').addEventListener('click', async ()
 document.getElementById('syncBtn')?.addEventListener('click', async () => {
   document.getElementById('controlStatus').textContent = 'Checking for new reviews...';
   const res = await fetch('/api/sync-now', { method: 'POST' }).then(r => r.json());
-  document.getElementById('controlStatus').textContent = res.ok ? 'Done.' : ('Error: ' + res.error);
+  document.getElementById('controlStatus').textContent = res.ok ? (res.message || 'Done.') : ('Error: ' + res.error);
   loadReviews();
 });
 
 document.getElementById('digestBtn')?.addEventListener('click', async () => {
   document.getElementById('controlStatus').textContent = 'Building and sending digest...';
   const res = await fetch('/api/digest-now', { method: 'POST' }).then(r => r.json());
-  document.getElementById('controlStatus').textContent = res.ok ? 'Digest sent.' : ('Error: ' + res.error);
+  document.getElementById('controlStatus').textContent = res.ok ? (res.message || 'Digest sent.') : ('Error: ' + res.error);
 });
 
 // Show the final average rating straight away. (This used to count up from 0,
@@ -1419,7 +1485,17 @@ async function loadRatingHistory() {
 (async function init() {
   let me;
   try {
-    me = await loadMe();
+    const confirmed = await confirmCheckoutIfNeeded();
+    me = confirmed || await loadMe();
+    if (confirmed) {
+      currentBusinessName = confirmed.businessName;
+      currentBusinessId = confirmed.id || "";
+      currentIsStaff = !!confirmed.isStaff;
+      currentIsAdmin = !!confirmed.isAdmin;
+      document.getElementById('bizNameHeader').textContent = confirmed.businessName;
+      setShown(document.getElementById('paymentPanel'), false);
+      setShown(document.getElementById('mainContent'), true, 'block');
+    }
   } catch (e) {
     // The server answered with an error (or not at all): say so instead of spinning forever.
     const loader = document.getElementById('initialLoader');
