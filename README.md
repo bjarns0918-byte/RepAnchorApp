@@ -125,7 +125,7 @@ silently in the background.
 
 ## Public site URL (SEO)
 
-Set `SITE_URL` (or `CANONICAL_URL`, or the existing `BASE_URL`) to the public origin, with no trailing slash. Examples: `https://reputation-pulse-test-1.onrender.com` today, or `https://repanchor.com` after a custom domain is connected. Canonical tags, Open Graph URLs, `sitemap.xml`, `robots.txt`, `llms.txt`, and JSON-LD all use that value. If none of those variables are set, the server falls back to the incoming request host, then to `https://reputation-pulse-test-1.onrender.com`.
+Set `SITE_URL` (or `CANONICAL_URL`, or the existing `BASE_URL`) to the public origin, with no trailing slash. Examples: `https://reputation-pulse-test-1.onrender.com` today, or `https://repanchor.com` after a custom domain is connected. Canonical tags, Open Graph URLs, `sitemap.xml`, `robots.txt`, `llms.txt`, and JSON-LD all use that value. Public resource pages live at `/compare/podium-birdeye-alternative-for-restaurants` and `/guides/how-to-respond-to-negative-google-reviews-restaurants`. If none of those variables are set, the server falls back to the incoming request host, then to `https://reputation-pulse-test-1.onrender.com`.
 
 ## Waitlist mode
 
