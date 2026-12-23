@@ -179,6 +179,17 @@
   }
   .bell-pulse { animation: bellPulse 0.8s ease-out 2; border-radius: 50%; }
   .bell-wrap:hover { background: var(--gold-light); }
+  .notif-panel { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(20,33,61,0.16); z-index: 1100; text-align: left; overflow: hidden; }
+  .notif-panel[hidden] { display: none; }
+  .notif-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .notif-item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 10px 14px; cursor: pointer; font: inherit; color: var(--ink); }
+  .notif-item:hover, .notif-item:focus-visible { background: var(--gold-light); }
+  .notif-item .notif-who { display: block; font-size: 13px; font-weight: 600; }
+  .notif-item .notif-text { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .notif-empty { padding: 16px 14px; font-size: 13px; color: var(--muted); margin: 0; }
+  .notif-foot { display: block; width: 100%; background: none; border: none; padding: 10px 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: center; }
+  .notif-foot:hover { background: var(--gold-light); }
+  @media (max-width: 560px) { .notif-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-width: none; } }
   .pending-count { position: absolute; top: 0px; right: 0px; background: var(--coral); color: #fff; font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
   @keyframes skeleton-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
@@ -293,13 +304,14 @@
       <span class="badge admin" id="adminBadge" style="display:none;">Free admin access</span>
       <span class="badge admin" id="staffBadge" style="display:none;">Staff view</span>
       <a href="/admin-overview.html" class="logout" id="adminOverviewLink" style="display:none;">All customers</a>
-      <button type="button" class="bell-wrap" id="bellBtn" title="Reviews needing a reply" style="display:none;">
+      <button type="button" class="bell-wrap" id="bellBtn" title="Reviews needing a reply" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel" style="display:none;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         <span class="pending-count" id="pendingCount" style="display:none;">0</span>
       </button>
+      <div class="notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden></div>
       <a href="/get-reviews.html" class="logout">Get reviews</a>
       <a href="/settings.html" class="logout">Settings</a>
       <a href="#" class="logout" id="logoutLink">Log out</a>
@@ -623,13 +635,13 @@ function escapeHtml(text) {
 }
 
 function starIconsHtml(count) {
-  let html = '';
+  let html = '<span class="stars-icons" role="img" aria-label="' + count + ' out of 5 stars" style="white-space:nowrap;">';
   for (let i = 1; i <= 5; i++) {
     html += i <= count
-      ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>'
-      : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
+      ? '<svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="#E8A33D" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>'
+      : '<svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D6D8D2" stroke-width="1.5" style="vertical-align:-2px;"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.5 21 12 17.5 6.5 21 8 13.6 3 9l6.1-0.7L12 2z"/></svg>';
   }
-  return html;
+  return html + '</span>';
 }
 
 let previousPendingCount = 0;
@@ -653,9 +665,61 @@ function updatePendingCount(count) {
   previousPendingCount = count;
 }
 
-document.getElementById('bellBtn').addEventListener('click', () => {
-  document.getElementById('reviewsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+// Notification bell: toggles a small panel listing reviews that need approval.
+(function () {
+  const bell = document.getElementById('bellBtn');
+  const panel = document.getElementById('notifPanel');
+  const STAR_NUM = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function showPendingReviews() {
+    const btn = document.querySelector('.filter-btn[data-filter="pending_approval"]');
+    if (btn) btn.click();
+    document.getElementById('reviewsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function render() {
+    const pending = (allReviews || []).filter(r => r.status === 'pending_approval');
+    let html = '<div class="notif-head"><span>Notifications</span><span style="font-weight:500; color:var(--muted);">' + pending.length + ' waiting</span></div>';
+    if (!pending.length) {
+      html += '<p class="notif-empty">You\u2019re all caught up. No reviews are waiting for your approval.</p>';
+    } else {
+      html += pending.slice(0, 6).map(r => {
+        const stars = STAR_NUM[r.starRating] || 0;
+        const reason = r.heldReason === 'sensitive' ? 'Held for your approval' : 'Needs your approval';
+        return '<button type="button" class="notif-item" data-review-id="' + esc(r.reviewId) + '">' +
+          '<span class="notif-who">' + esc(r.reviewer || 'A customer') + ' &middot; ' + stars + (stars === 1 ? ' star' : ' stars') + ' &middot; ' + reason + '</span>' +
+          '<span class="notif-text">' + esc(r.comment || '(No comment left)') + '</span></button>';
+      }).join('');
+      html += '<button type="button" class="notif-foot" id="notifShowAll">Show all reviews needing approval</button>';
+    }
+    panel.innerHTML = html;
+  }
+  function positionPanel() {
+    // Anchor under the bell; on narrow screens the CSS pins it to the viewport instead.
+    if (window.innerWidth <= 560) { panel.style.top = ''; return; }
+    const wrap = bell.parentElement;
+    if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+    panel.style.top = (bell.offsetTop + bell.offsetHeight + 8) + 'px';
+    panel.style.right = Math.max(0, wrap.clientWidth - (bell.offsetLeft + bell.offsetWidth)) + 'px';
+  }
+  function open() { render(); positionPanel(); panel.hidden = false; bell.setAttribute('aria-expanded', 'true'); }
+  function close(refocus) { if (panel.hidden) return; panel.hidden = true; bell.setAttribute('aria-expanded', 'false'); if (refocus) bell.focus(); }
+  bell.addEventListener('click', (e) => { e.stopPropagation(); panel.hidden ? open() : close(false); });
+  panel.addEventListener('click', (e) => {
+    const item = e.target.closest('.notif-item, #notifShowAll');
+    if (!item) return;
+    close(false);
+    showPendingReviews();
+    const id = item.getAttribute('data-review-id');
+    if (id) {
+      const field = [...document.querySelectorAll('#reviewsOut [data-review-id]')].find(c => c.getAttribute('data-review-id') === id);
+      const card = field && (field.closest('.review-card') || field);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== bell) close(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+  window.addEventListener('resize', () => { if (!panel.hidden) positionPanel(); });
+})();
 
 function skeletonReviewCards(count) {
   let html = '';
@@ -931,17 +995,11 @@ document.getElementById('digestBtn')?.addEventListener('click', async () => {
   document.getElementById('controlStatus').textContent = res.ok ? 'Digest sent.' : ('Error: ' + res.error);
 });
 
-function animateCountUp(el, target, duration = 900) {
-  const startTime = performance.now();
-  function tick(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = (target * eased).toFixed(1);
-    el.textContent = current + ' ★';
-    if (progress < 1) requestAnimationFrame(tick);
-    else el.textContent = target.toFixed(1) + ' ★';
-  }
-  requestAnimationFrame(tick);
+// Show the final average rating straight away. (This used to count up from 0,
+// which briefly flashed wrong numbers and confused screen readers.)
+function showRating(el, target) {
+  const n = Number(target);
+  el.textContent = (Number.isFinite(n) ? n.toFixed(1) : target) + ' \u2605';
 }
 
 document.getElementById('runSimBtn').addEventListener('click', async () => {
@@ -966,7 +1024,7 @@ document.getElementById('runSimBtn').addEventListener('click', async () => {
   document.getElementById('digestBad').textContent = res.digest.improvements;
   ratingPanel.style.display = 'flex';
   digestPanel.style.display = 'block';
-  animateCountUp(document.getElementById('ratingStars'), res.avgRating);
+  showRating(document.getElementById('ratingStars'), res.avgRating);
   loadReviews();
   loadRatingHistory();
 });
@@ -1250,7 +1308,7 @@ async function loadRatingHistory() {
       document.getElementById('heroBizName').textContent = currentBusinessName;
       document.getElementById('ratingReviewCount').textContent = latest.reviewCount;
       ratingPanel.style.display = 'flex';
-      animateCountUp(document.getElementById('ratingStars'), latest.avgRating);
+      showRating(document.getElementById('ratingStars'), latest.avgRating);
     }
 
     // Restore the digest too, for the same reason.

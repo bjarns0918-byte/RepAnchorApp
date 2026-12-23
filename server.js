@@ -432,6 +432,23 @@ app.get("/", (req, res) => {
 app.get("/demo", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
+// Demo versions of the account pages linked from /demo. They serve the same page with demo.js added,
+// which answers every /api call with sample data, so visitors never hit a login or "session expired" screen.
+const DEMO_SUBPAGES = { settings: "settings.html", "get-reviews": "get-reviews.html", report: "report.html", recap: "recap.html" };
+app.get("/demo/:page", (req, res, next) => {
+  const file = DEMO_SUBPAGES[req.params.page];
+  if (!file) return next();
+  fs.readFile(path.join(__dirname, "public", file), "utf8", (err, html) => {
+    if (err) return next(err);
+    // Put demo.js first in <head> so it swaps in sample data before the page's own scripts run.
+    const tag = '<script src="/demo.js"></script>';
+    html = html.includes("<head>") ? html.replace("<head>", "<head>\n" + tag) : tag + html;
+    res.set("Cache-Control", "no-cache").type("html").send(html);
+  });
+});
+app.get(["/demo/settings.html", "/demo/get-reviews.html", "/demo/report.html", "/demo/recap.html"], (req, res) => {
+  res.redirect(301, req.path.replace(/\.html$/, ""));
+});
 app.get("/google-pending", requireLogin, (req, res) => sendPublicPage(req, res, "google-pending"));
 app.get("/landing.html", (req, res) => {
   res.redirect(301, "/");
@@ -1641,6 +1658,10 @@ app.get("/api/export-data", requireLogin, requireOwner, (req, res) => {
 // --- Public embeddable rating badge - no login required, minimal data exposed ---
 app.get("/api/public/badge/:businessId", (req, res) => {
   const business = getBusinessById(req.params.businessId);
+  // The demo settings page previews the badge for the made-up demo restaurant.
+  if (req.params.businessId === "demo") {
+    return res.json({ ok: true, businessName: "Demo Restaurant", avgRating: 4.6, reviewCount: 27 });
+  }
   if (!business) {
     return res.status(404).json({ ok: false, error: "Not found." });
   }

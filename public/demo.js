@@ -1,7 +1,11 @@
 /* Demo mode: runs only on /demo. The real dashboard page is shown with made-up data for a fictional restaurant.
    Every /api call is answered here in the browser, so nothing touches a real account. */
 (function () {
-  if (location.pathname !== '/demo') return;
+  // Demo pages: /demo (dashboard) plus /demo/settings, /demo/get-reviews, /demo/report and /demo/recap.
+  var DEMO_PAGES = { '/demo/settings': 1, '/demo/get-reviews': 1, '/demo/report': 1, '/demo/recap': 1 };
+  var here = location.pathname.replace(/\/+$/, '') || '/';
+  var isDemoDashboard = here === '/demo';
+  if (!isDemoDashboard && !DEMO_PAGES[here]) return;
 
   var DAY = 864e5, now = Date.now();
   function ago(d) { return new Date(now - d * DAY).toISOString(); }
@@ -9,16 +13,16 @@
   var reviews = [
     { reviewId: 'd1', reviewer: 'Jordan M.', starRating: 'FIVE', comment: 'Amazing food, in and out fast, best pizza in town.', createTime: ago(0.3), status: 'posted', postedReply: "Thanks so much, Jordan! We're glad the fast service matched the food. See you next time!", postedAt: ago(0.25), postedBy: 'auto' },
     { reviewId: 'd2', reviewer: 'Alex R.', starRating: 'TWO', comment: 'Waited 40 minutes and nobody told me why. Pizza was fine once it came.', createTime: ago(0.8), status: 'pending_approval', draftReplies: [
-      "Alex, I'm sorry about the wait. That's not the experience we want for anyone, and we should have kept you updated. Please reach out to me directly so I can hear more.",
+      "I'm sorry about the wait, Alex. That's not the experience we want for anyone, and we should have kept you updated. Please reach out to me directly so I can hear more.",
       "Thank you for telling us, Alex. A 40 minute wait with no update isn't okay. We're looking at how we handle busy nights. I'd love to hear more if you're willing to contact me." ] },
-    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "Priya, that means a lot to us! I'll pass your kind words to Maria. Come back soon!", postedAt: ago(1.4), postedBy: 'auto' },
+    { reviewId: 'd3', reviewer: 'Priya K.', starRating: 'FIVE', comment: 'Best pizza I\'ve had in years, the crust is perfect. Maria at the counter was lovely.', createTime: ago(1.5), status: 'posted', postedReply: "That means a lot to us, Priya! I'll pass your kind words to Maria. Come back soon!", postedAt: ago(1.4), postedBy: 'auto' },
     { reviewId: 'd4', reviewer: 'Sam P.', starRating: 'FIVE', comment: 'Server mentioned the allergy menu without us asking. Felt really looked after.', createTime: ago(2.2), status: 'pending_approval', heldReason: 'sensitive', draftReplies: [
       "Thank you, Sam! We take allergies seriously and are so glad you felt looked after.",
-      "Sam, this made our day. Keeping guests safe matters a lot to us. Thanks for coming in!" ] },
+      "This made our day, Sam. Keeping guests safe matters a lot to us. Thanks for coming in!" ] },
     { reviewId: 'd5', reviewer: 'Dana L.', starRating: 'FOUR', comment: 'Great garlic knots. Parking is a pain but worth it.', createTime: ago(3.1), status: 'posted', postedReply: "Thanks, Dana! We agree the garlic knots are special. Sorry about the parking, and we'll see you again!", postedAt: ago(3), postedBy: 'auto' },
-    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "Chris, we love hearing the kids enjoyed it! Thanks for bringing the family in.", postedAt: ago(4.3), postedBy: 'auto' },
+    { reviewId: 'd6', reviewer: 'Chris T.', starRating: 'FIVE', comment: 'Family-friendly and the kids loved the margherita.', createTime: ago(4.4), status: 'posted', postedReply: "We love hearing the kids enjoyed it! Thanks for bringing the family in.", postedAt: ago(4.3), postedBy: 'auto' },
     { reviewId: 'd7', reviewer: 'Morgan B.', starRating: 'THREE', comment: 'Food was good but the dining room was loud and a little crowded.', createTime: ago(5.6), status: 'pending_approval', draftReplies: [
-      "Morgan, thanks for the honest feedback. We love that the food hit the spot, and we'll think about how to make the dining room more comfortable on busy nights.",
+      "Thanks for the honest feedback, Morgan. We love that the food hit the spot, and we'll think about how to make the dining room more comfortable on busy nights.",
       "Thank you for coming in, Morgan. Busy nights can get loud, and we appreciate you letting us know. We hope to earn a higher rating next time." ] },
     { reviewId: 'd8', reviewer: 'Lee H.', starRating: 'FIVE', comment: 'Friendly staff, quick delivery, still hot when it arrived.', createTime: ago(6.8), status: 'posted', postedReply: "Thanks, Lee! We work hard to get every delivery to you hot. Appreciate the kind words!", postedAt: ago(6.7), postedBy: 'auto' }
   ];
@@ -40,13 +44,35 @@
       latestDigest: { strengths: 'Guests keep praising the crust and how fast orders come out. Maria is named in four reviews, and the margherita is the most mentioned dish.', improvements: 'Waits on busy Friday nights came up twice, and two guests mentioned parking. A quick text update when a table is running late could turn those 2 and 3 star reviews around.' } },
     '/api/benchmark': { ok: true, configured: true, available: true, enough: true, area: 'River Forest, IL', yourRating: 4.6, comparison: { diff: 0.3, percentile: 78 }, stats: { avgRating: 4.3, medianReviewCount: 96, n: 24 } },
     '/api/competitors': { ok: true, available: true, max: 5, yourRating: 4.6, competitors: [ { placeId: 'demo-a', name: 'Sample Competitor A', address: 'Sample address', rating: 4.4, count: 312 }, { placeId: 'demo-b', name: 'Sample Competitor B', address: 'Sample address', rating: 4.1, count: 188 }, { placeId: 'demo-c', name: 'Sample Competitor C', address: 'Sample address', rating: 4.7, count: 96 } ] },
-    '/api/reviews': null
+    '/api/reviews': null,
+    // Settings (read-only preview)
+    '/api/settings': { ok: true, businessName: 'Demo Restaurant', replyTone: 'warm and casual', phone: '', email: 'demo@example.com', notifyUrgentReviews: true, digestFrequency: 'monthly', replySignOff: 'The Demo Restaurant team', replyAlwaysUse: '', replyNeverUse: '', noCompensation: true, approvalMode: 'auto', benchmarkArea: 'River Forest, IL', reviewLinkOverride: '' },
+    '/api/team': { ok: true, members: [] },
+    '/api/2fa/status': { ok: true, enabled: false },
+    '/api/refund-eligibility': { ok: true, eligible: false },
+    '/api/locations': { ok: true, connected: true, locations: [ { locationId: 'demo', title: 'Demo Restaurant', selected: true } ] },
+    // Your results
+    '/api/report': { ok: true, generatedAt: new Date(now).toISOString(),
+      mentions: { people: [ { name: 'Maria', sentiment: 'positive', mentions: 4 }, { name: 'Dev', sentiment: 'positive', mentions: 2 } ], dishes: [ { name: 'Margherita', sentiment: 'positive', mentions: 6 }, { name: 'Garlic knots', sentiment: 'positive', mentions: 4 } ] },
+      report: { periodLabel: 'Last 30 days', businessName: 'Demo Restaurant', reviewsReceived: 27, repliesPosted: 24, autoReplies: 21, approvedReplies: 3, waitingForApproval: 3, minutesSaved: 72, hoursSavedText: '1.2 hours', avgRating: 4.6, ratingChange: 0.1,
+        bestReviews: [
+          { reviewer: 'Priya K.', comment: "Best pizza I've had in years, the crust is perfect. Maria at the counter was lovely." },
+          { reviewer: 'Sam P.', comment: 'Server mentioned the allergy menu without us asking. Felt really looked after.' },
+          { reviewer: 'Jordan M.', comment: 'Amazing food, in and out fast, best pizza in town.' } ],
+        needsAttention: { lowStarReviews: 1, lowStarReplied: 0 } } },
+    // Your recap
+    '/api/recap': { ok: true, available: true, isFullYear: false, periodCount: 6, firstLabel: 'May', latestLabel: 'Oct', firstRating: 4.2, latestRating: 4.6, ratingChange: 0.4, bestLabel: 'Oct', bestRating: 4.6, totalReviews: 137 }
   };
+
+  // Sample QR code for the demo review sign (a placeholder link, not a real business).
+  var DEMO_QR = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 31 31\" shape-rendering=\"crispEdges\"><path fill=\"#ffffff\" d=\"M0 0h31v31H0z\"/><path stroke=\"#000000\" d=\"M1 1.5h7m1 0h4m1 0h3m3 0h2m1 0h7M1 2.5h1m5 0h1m1 0h2m1 0h3m2 0h2m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h1m1 0h1m3 0h1m2 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m3 0h1m2 0h1m1 0h2m2 0h1m2 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m3 0h1m2 0h6M1 9.5h1m1 0h2m1 0h3m3 0h3m1 0h6m1 0h1m2 0h1m1 0h2M4 10.5h1m1 0h1m2 0h2m3 0h3m1 0h4m1 0h3m3 0h1M2 11.5h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m7 0h2M1 12.5h2m1 0h2m2 0h3m1 0h1m3 0h1m4 0h1m1 0h3m3 0h1M1 13.5h2m1 0h1m2 0h2m4 0h1m1 0h1m2 0h1m1 0h1m5 0h2M1 14.5h2m6 0h1m2 0h1m2 0h4m1 0h2m1 0h1m3 0h3M2 15.5h1m2 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m2 0h3M1 16.5h1m1 0h4m2 0h2m1 0h2m1 0h3m3 0h2m2 0h1m2 0h1M1 17.5h1m1 0h1m3 0h1m2 0h4m1 0h2m2 0h4m1 0h3m1 0h1M3 18.5h2m4 0h2m1 0h2m1 0h2m1 0h1m2 0h1m2 0h1m1 0h3M1 19.5h1m3 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h1m1 0h1m3 0h1m1 0h1M3 20.5h1m4 0h4m2 0h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1M2 21.5h1m1 0h2m1 0h1m4 0h1m1 0h2m1 0h3m1 0h7M9 22.5h2m6 0h3m1 0h1m3 0h5M1 23.5h7m1 0h5m1 0h1m3 0h3m1 0h1m1 0h2m1 0h1M1 24.5h1m5 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h1m3 0h2M1 25.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h5m4 0h2m2 0h1M1 27.5h1m1 0h3m1 0h1m1 0h5m4 0h1m1 0h1m3 0h1m2 0h1m1 0h1M1 28.5h1m5 0h1m3 0h7m1 0h1m1 0h1m1 0h4m1 0h1M1 29.5h7m1 0h1m3 0h1m2 0h1m3 0h2m1 0h1m4 0h1\"/></svg>\n";
 
   function json(body, status) {
     return Promise.resolve(new Response(JSON.stringify(body), { status: status || 200, headers: { 'Content-Type': 'application/json' } }));
   }
-  var DEMO_MSG = 'This is a demo with sample data. Start your free trial to use it on your own reviews.';
+  var DEMO_MSG = 'Preview only. Saving changes is available in your RepAnchor account.';
+  var waitlistMode = null; // null until /api/public/config answers
+  function ctaLabel() { return waitlistMode === false ? 'Start your free trial' : 'Join the waitlist'; }
   var realFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -61,8 +87,14 @@
       return json({ ok: true });
     }
     if (path.indexOf('/api/support-') === 0) return realFetch(input, init); // the help chat is real, so visitors can ask questions
+    var method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
+    var isDemoAction = path === '/api/post-reply' || path === '/api/demo-post-reply' || path === '/api/settings/preview-reply';
+    if (method !== 'GET' && method !== 'HEAD' && !isDemoAction) return json({ ok: false, error: DEMO_MSG }); // nothing in the demo is saved or sent
     if (API[path]) return json(API[path]);
+    if (path === '/api/public/config') return realFetch(input, init); // tells the demo whether the site is in waitlist mode
     if (path === '/api/sync-now' || path === '/api/digest-now') return json({ ok: true });
+    if (path === '/api/review-link') return json({ ok: true, businessName: 'Demo Restaurant', hasLink: true, shortUrl: location.origin + '/r/demo', qrSvg: DEMO_QR, scans: 42, connected: true });
+    if (path === '/api/settings/preview-reply') return json({ ok: true, sampleReview: 'The crust was perfect and the staff were so friendly.', reply: "Thank you so much! We're thrilled you loved the crust, and we'll pass your kind words along to the team. See you next time!" });
     return json({ ok: false, error: DEMO_MSG });
   };
 
@@ -71,24 +103,119 @@
   Storage.prototype.getItem = function (k) { return /^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k) ? null : origGet.call(this, k); };
   Storage.prototype.setItem = function (k, v) { if (/^repanchor_(cached_reviews|cached_history|last_visited_reviews)/.test(k)) return; return origSet.call(this, k, v); };
 
+  // Where each account-only page lives inside the demo.
+  var DEMO_LINKS = { '/settings.html': '/demo/settings', '/get-reviews.html': '/demo/get-reviews', '/report.html': '/demo/report', '/recap.html': '/demo/recap' };
+  function demoHref(h) {
+    if (!h) return null;
+    if (h === '/' || h === '/index.html') return '/demo';
+    var hash = '', i = h.indexOf('#');
+    if (i >= 0) { hash = h.slice(i); h = h.slice(0, i); }
+    return DEMO_LINKS[h] ? DEMO_LINKS[h] + hash : null;
+  }
+  function rewriteLinks(root) {
+    (root || document).querySelectorAll('a[href]').forEach(function (a) {
+      var d = demoHref(a.getAttribute('href'));
+      if (d) a.setAttribute('href', d);
+    });
+  }
+
+  function loadConfig() {
+    return realFetch('/api/public/config').then(function (r) { return r.json(); }).then(function (cfg) {
+      waitlistMode = !!(cfg && cfg.waitlistMode);
+    }).catch(function () { waitlistMode = true; });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var bar = document.createElement('div');
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Demo notice');
     bar.style.cssText = 'position:sticky; top:0; z-index:1001; background:#E8A33D; color:#14213D; text-align:center; font:600 13px "IBM Plex Sans",-apple-system,sans-serif; padding:9px 14px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:center;';
-    bar.innerHTML = '<span>You\'re viewing a demo with sample data for a made-up restaurant.</span><a href="/signup.html" style="background:#14213D; color:#fff; text-decoration:none; padding:5px 12px; border-radius:6px;">Start your free trial</a>';
+    var barText = document.createElement('span');
+    barText.textContent = isDemoDashboard
+      ? "You're viewing a demo with sample data for a made-up restaurant."
+      : "Demo preview with sample data. Changes here aren't saved.";
+    var barCta = document.createElement('a');
+    barCta.href = '/signup.html';
+    barCta.style.cssText = 'background:#14213D; color:#fff; text-decoration:none; padding:5px 12px; border-radius:6px;';
+    barCta.textContent = ctaLabel();
+    bar.appendChild(barText);
+    bar.appendChild(barCta);
+    if (!isDemoDashboard) {
+      var back = document.createElement('a');
+      back.href = '/demo';
+      back.textContent = 'Back to demo dashboard';
+      back.style.cssText = 'color:#14213D; text-decoration:underline;';
+      bar.appendChild(back);
+    }
     document.body.insertBefore(bar, document.body.firstChild);
 
-    // Anything that would leave the demo goes to sign up instead.
+    rewriteLinks(document);
+    // Pages add links later (for example inside rendered panels), so keep rewriting them.
+    if (window.MutationObserver) {
+      new MutationObserver(function () { rewriteLinks(document); }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    loadConfig().then(function () { barCta.textContent = ctaLabel(); });
+
+    // Logout and admin/Google-connect links have no meaning in the demo.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a) return;
-      var h = a.getAttribute('href');
-      if (/^\/(settings|get-reviews|report|recap|admin|auth|api)/.test(h) || a.id === 'logoutLink') {
+      var h = a.getAttribute('href') || '';
+      if (a.id === 'logoutLink' || /^\/(admin|auth|api\/)/.test(h)) {
         e.preventDefault();
         e.stopPropagation();
-        if (typeof showToast === 'function') showToast('That part needs an account. Start a free trial to try it.');
+        if (typeof showToast === 'function') showToast('Preview only. This is available in your RepAnchor account.');
       }
     }, true);
+
+    if (isDemoDashboard) addNudge();
+    else if (here === '/demo/settings') makeSettingsReadOnly();
   });
+
+  // Friendly nudge so first-time visitors know what to try.
+  function addNudge() {
+    var tries = 0;
+    (function wait() {
+      var reviews = [];
+      try { reviews = (typeof allReviews !== 'undefined' && allReviews) || []; } catch (e) {}
+      if (!reviews.length && tries++ < 40) return setTimeout(wait, 150);
+      var count = reviews.filter(function (r) { return r.status === 'pending_approval'; }).length;
+      var n = document.createElement('div');
+      n.id = 'demoNudge';
+      n.setAttribute('role', 'note');
+      n.style.cssText = 'margin:14px 0 4px; padding:12px 16px; border:1px solid #E8A33D; background:#FDF6EA; border-radius:10px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; font:14px "IBM Plex Sans",-apple-system,sans-serif; color:#14213D;';
+      var msg = document.createElement('span');
+      msg.innerHTML = count
+        ? '<strong>Try it:</strong> ' + count + ' review' + (count === 1 ? ' is' : 's are') + ' waiting for owner approval. Open <strong>Needs approval</strong> to edit and post a reply, or use the links above to explore Settings, Get reviews, Your results and Your recap.'
+        : '<strong>Try it:</strong> Use the links above to explore Settings, Get reviews, Your results and Your recap with sample data.';
+      n.appendChild(msg);
+      if (count) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Show the ' + count + ' waiting review' + (count === 1 ? '' : 's');
+        btn.style.cssText = 'background:#14213D; color:#fff; border:none; cursor:pointer; padding:7px 14px; border-radius:6px; font:600 13px "IBM Plex Sans",-apple-system,sans-serif;';
+        btn.addEventListener('click', function () {
+          var f = document.querySelector('.filter-btn[data-filter="pending_approval"]');
+          if (f) f.click();
+          var rp = document.getElementById('reviewsPanel');
+          if (rp) rp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        n.appendChild(btn);
+      }
+      var anchor = document.querySelector('.wave-divider');
+      if (anchor) anchor.parentNode.insertBefore(n, anchor.nextSibling);
+      else document.body.appendChild(n);
+    })();
+  }
+
+  // Settings in the demo: show the sample values, but make it clear nothing is saved.
+  function makeSettingsReadOnly() {
+    var note = document.createElement('p');
+    note.id = 'demoSettingsNote';
+    note.style.cssText = 'margin:0 0 16px; padding:10px 14px; border:1px solid #E8A33D; background:#FDF6EA; border-radius:8px; font-size:13px; color:#14213D;';
+    note.textContent = 'Preview only. These are sample settings for the demo restaurant, and changes are not saved. Saving settings is available in your RepAnchor account.';
+    var tabs = document.getElementById('tabBar');
+    if (tabs) tabs.parentNode.insertBefore(note, tabs);
+  }
 })();
