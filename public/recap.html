@@ -77,9 +77,18 @@
 </div>
 
 <script>
+function isDemoPath() {
+  return location.pathname === '/demo' || location.pathname.indexOf('/demo/') === 0;
+}
+
 async function load() {
-  const res = await fetch('/api/recap').then(r => r.json());
   const content = document.getElementById('content');
+  const response = await fetch('/api/recap');
+  if (response.status === 401 && !isDemoPath()) {
+    window.location.replace('/login.html');
+    return;
+  }
+  const res = await response.json();
 
   if (!res.ok || !res.available) {
     content.innerHTML = `
