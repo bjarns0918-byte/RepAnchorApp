@@ -67,11 +67,11 @@
   .reassure h2 { color: #fff; font-size: 28px; line-height: 1.2; margin: 0 0 22px; }
   .reassure-list { margin: 0; padding: 0; list-style: none; }
   .reassure-item { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; }
-  .icon-badge { width: 36px; height: 36px; border-radius: 50%; background: rgba(232,163,61,0.18); display: flex; align-items: center; justify-content: center; flex: none; }
-  .reassure-item strong { display: block; font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 2px; }
-  .reassure-item span { display: block; font-size: 13px; color: rgba(255,255,255,0.78); line-height: 1.45; }
+  .icon-badge { width: 36px; height: 36px; border-radius: 50%; background: #E8A33D; display: flex; align-items: center; justify-content: center; flex: none; }
+  .reassure-copy strong { display: block; font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 2px; }
+  .reassure-copy span { display: block; font-size: 13px; color: rgba(255,255,255,0.78); line-height: 1.45; }
   .support-bar { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 13px; color: rgba(255,255,255,0.78); white-space: nowrap; }
-  .support-bar a { color: #fff; font-weight: 600; text-decoration: none; }
+  .support-bar a { color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .support-bar a:hover { text-decoration: underline; }
   .anchor-watermark { position: absolute; right: -18px; bottom: -22px; width: 168px; height: 168px; opacity: 0.10; pointer-events: none; }
 
@@ -94,14 +94,16 @@
     .split { grid-template-columns: 1fr; }
     .topbar { flex-wrap: wrap; padding-top: 12px; padding-bottom: 4px; }
     .panel { padding: 24px 20px 22px; }
-    .reassure { padding: 24px 22px 96px; }
-    .shell { padding-bottom: 96px; }
+    .reassure { padding: 24px 22px 128px; }
+    .shell { padding-bottom: 120px; }
+    .site-footer { padding-bottom: 128px; }
     h2, .reassure h2 { font-size: 24px; }
-    .support-bar { white-space: normal; }
+    .support-bar { white-space: normal; padding-right: 56px; }
   }
   @media (max-width: 420px) {
     .topbar-cta { width: 100%; }
     .brand-mark span { font-size: 18px; }
+    .reassure { padding-right: 20px; }
   }
 :root{color-scheme:light}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
@@ -167,19 +169,19 @@
       <h2>Your Google reviews are covered.</h2>
       <ul class="reassure-list">
         <li class="reassure-item">
-          <span class="icon-badge" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#E8A33D"><path d="M12 2.6l2.7 5.47 6.04.88-4.37 4.26 1.03 6.02L12 16.9 6.6 19.23l1.03-6.02L3.26 8.95l6.04-.88L12 2.6z"/></svg>
-          </span>
-          <div>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#14213D"><path d="M12 2.6l2.7 5.47 6.04.88-4.37 4.26 1.03 6.02L12 16.9 6.6 19.23l1.03-6.02L3.26 8.95l6.04-.88L12 2.6z"/></svg>
+          </div>
+          <div class="reassure-copy">
             <strong>4–5★ reviews</strong>
             <span>Auto-replied in your restaurant's voice.</span>
           </div>
         </li>
         <li class="reassure-item">
-          <span class="icon-badge" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3.2v5.3c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5V6.2L12 3z" stroke="#E8A33D" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-          <div>
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3.2v5.3c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5V6.2L12 3z" stroke="#14213D" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#14213D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="reassure-copy">
             <strong>1–3★ reviews</strong>
             <span>Held for your approval before anything posts.</span>
           </div>
